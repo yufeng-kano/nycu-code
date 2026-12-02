@@ -1,0 +1,9 @@
+body { font-family: sans-serif; margin: 16px; }
+h2 { margin: 0 0 8px; }
+.controls { margin-bottom: 8px; }
+.controls input { width: 70px; }
+legend { font-weight: bold; margin-bottom: 4px; }
+#console {
+  background: #1e1e1e; color: #d4d4d4; font: 13px/1.4 Menlo, Consolas, monospace;
+  padding: 8px; height: calc(100vh - 140px); overflow-y: auto; margin: 0;
+}

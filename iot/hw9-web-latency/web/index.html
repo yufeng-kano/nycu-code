@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>HW9 End-to-End Latency</title>
+  <style>
+    body { margin: 0; font-family: sans-serif; }
+    .row { display: flex; height: 100vh; }
+    iframe { flex: 1; border: 0; border-right: 1px solid #ccc; }
+  </style>
+</head>
+<body>
+  <!-- Two independent pages side by side in one visible tab, so neither is throttled as a background tab -->
+  <div class="row">
+    <iframe id="sender" src="sender.html"></iframe>
+    <iframe id="receiver" src="receiver.html"></iframe>
+  </div>
+</body>
+</html>

@@ -18,3 +18,7 @@
 	path = iot/hw8-latency/Dummy_Device_IoTtalk_v1_py
 	url = https://github.com/IoTtalk/Dummy_Device_IoTtalk_v1_py.git
 	ignore = untracked
+[submodule "iot/hw9-web-latency/Dummy_Device_IoTtalk_v1_py"]
+	path = iot/hw9-web-latency/Dummy_Device_IoTtalk_v1_py
+	url = https://github.com/IoTtalk/Dummy_Device_IoTtalk_v1_py.git
+	ignore = untracked

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Sender</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="js/sender.js"></script>
+</head>
+<body>
+  <h2>Sender</h2>
+  <div class="controls">
+    Interval <input id="interval" type="number" value="500" min="50"> ms
+    &nbsp; Samples <input id="samples" type="number" value="120" min="1">
+    <button id="start" onclick="startPOST()">Start</button>
+    <button id="stop" onclick="stopPOST()" disabled>Stop</button>
+  </div>
+  <legend>Sender timestamp:</legend>
+  <pre id="console"></pre>
+</body>
+</html>
