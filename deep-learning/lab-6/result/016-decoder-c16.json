@@ -1,0 +1,3083 @@
+{
+ "run": "016-decoder-c16",
+ "config": {
+  "encoder_run": "001-dino-vit",
+  "last_k": 4,
+  "latent_channels": 16,
+  "width": 384,
+  "depth": 8,
+  "heads": 6,
+  "perceptual_weight": 1.0,
+  "perceptual_layers": [
+   3,
+   6,
+   9,
+   12
+  ],
+  "gan_weight": 0.0,
+  "gan_start_epoch": 100,
+  "discriminator_warmup_epochs": 1,
+  "gan_scale_max": 10000.0,
+  "init_run": "",
+  "discriminator_layers": [
+   3,
+   6,
+   9,
+   12
+  ],
+  "discriminator_width": 256,
+  "noise_tau": 0.3,
+  "epochs": 300,
+  "batch_size": 128,
+  "lr": 0.0002,
+  "min_lr": 2e-05,
+  "warmup_epochs": 5,
+  "betas": [
+   0.5,
+   0.9
+  ],
+  "ema_decay": 0.999,
+  "seed": 0,
+  "eval_every": 50
+ },
+ "decoder_parameters": 14301504,
+ "epochs": 300,
+ "updates": 18900,
+ "minutes": 28.3,
+ "rfid": 34.03971427649026,
+ "psnr": 23.565918876433525,
+ "evaluations": [
+  {
+   "epoch": 50,
+   "rfid": 115.82971089423518,
+   "psnr": 20.181121835859447
+  },
+  {
+   "epoch": 100,
+   "rfid": 61.75665375542587,
+   "psnr": 22.0783638447896
+  },
+  {
+   "epoch": 150,
+   "rfid": 46.749050205154845,
+   "psnr": 22.79341783223643
+  },
+  {
+   "epoch": 200,
+   "rfid": 39.556517888440226,
+   "psnr": 23.189355071897243
+  },
+  {
+   "epoch": 250,
+   "rfid": 36.19878246799334,
+   "psnr": 23.437446448926043
+  },
+  {
+   "epoch": 300,
+   "rfid": 34.03971427649026,
+   "psnr": 23.565918876433525
+  }
+ ],
+ "history": [
+  {
+   "epoch": 1,
+   "l1": 0.48996571226725505,
+   "perceptual": 1.1134740473732117,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 2,
+   "l1": 0.34800880910858273,
+   "perceptual": 0.7397206652732122,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 3,
+   "l1": 0.29683989381033277,
+   "perceptual": 0.6052948898739285,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 4,
+   "l1": 0.2712407400683751,
+   "perceptual": 0.521941855313286,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 5,
+   "l1": 0.2560032738579644,
+   "perceptual": 0.46583800041486345,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 6,
+   "l1": 0.24346805020930276,
+   "perceptual": 0.4176188650585356,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 7,
+   "l1": 0.23250146210193634,
+   "perceptual": 0.3732580310768551,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 8,
+   "l1": 0.2247285052897438,
+   "perceptual": 0.3475109438101451,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 9,
+   "l1": 0.2171671927448303,
+   "perceptual": 0.32516241546661134,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 10,
+   "l1": 0.21125919525585476,
+   "perceptual": 0.30772694519587923,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 11,
+   "l1": 0.20571693494206383,
+   "perceptual": 0.29355361726548934,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 12,
+   "l1": 0.20058197610908085,
+   "perceptual": 0.27983098323383027,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 13,
+   "l1": 0.19569644497500527,
+   "perceptual": 0.26947540281310917,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 14,
+   "l1": 0.1921618457824465,
+   "perceptual": 0.26147766103820197,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 15,
+   "l1": 0.18884180226023234,
+   "perceptual": 0.25359299116664463,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 16,
+   "l1": 0.18524850479194097,
+   "perceptual": 0.24571119769225044,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 17,
+   "l1": 0.1814797395278537,
+   "perceptual": 0.24013219892032564,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 18,
+   "l1": 0.17914178470770517,
+   "perceptual": 0.23270485254507217,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 19,
+   "l1": 0.17634225199146877,
+   "perceptual": 0.22729950055243478,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 20,
+   "l1": 0.17388463942777543,
+   "perceptual": 0.22317638307336776,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 21,
+   "l1": 0.172469838034539,
+   "perceptual": 0.21943722949141548,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 22,
+   "l1": 0.17022348751151373,
+   "perceptual": 0.21466632092755938,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 23,
+   "l1": 0.16781347351414816,
+   "perceptual": 0.2115512036141895,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 24,
+   "l1": 0.16657251427097927,
+   "perceptual": 0.20705463678117783,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 25,
+   "l1": 0.16470101191883996,
+   "perceptual": 0.2026368755669821,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 26,
+   "l1": 0.16281605192593165,
+   "perceptual": 0.200651124356285,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 27,
+   "l1": 0.16137701533143484,
+   "perceptual": 0.1969312173979623,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 28,
+   "l1": 0.16095720562669966,
+   "perceptual": 0.1941046253556297,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 29,
+   "l1": 0.15885971273694718,
+   "perceptual": 0.1911277137105427,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 30,
+   "l1": 0.15806722167938475,
+   "perceptual": 0.19000983332830762,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 31,
+   "l1": 0.1567187730282072,
+   "perceptual": 0.18733822968271044,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 32,
+   "l1": 0.15575650334358215,
+   "perceptual": 0.1851212006239664,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 33,
+   "l1": 0.1538536042448074,
+   "perceptual": 0.1815813540939301,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 34,
+   "l1": 0.15319551030794779,
+   "perceptual": 0.179776901763583,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 35,
+   "l1": 0.15150228048127795,
+   "perceptual": 0.17680976102276455,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 36,
+   "l1": 0.1509833818390256,
+   "perceptual": 0.17556397569557977,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 37,
+   "l1": 0.15013913360853043,
+   "perceptual": 0.17229422903250133,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 38,
+   "l1": 0.1482695166080717,
+   "perceptual": 0.16991573643116725,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 39,
+   "l1": 0.147417018810908,
+   "perceptual": 0.16775248211527627,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 40,
+   "l1": 0.14591218058079009,
+   "perceptual": 0.16532948423945715,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 41,
+   "l1": 0.14577766117595492,
+   "perceptual": 0.164173557881325,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 42,
+   "l1": 0.14469023143488263,
+   "perceptual": 0.16293788003543067,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 43,
+   "l1": 0.1435463246372011,
+   "perceptual": 0.16057018604543474,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 44,
+   "l1": 0.1426759889674565,
+   "perceptual": 0.15962853152600545,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 45,
+   "l1": 0.1416754580679394,
+   "perceptual": 0.1569260744348405,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 46,
+   "l1": 0.14141658610767788,
+   "perceptual": 0.15597747975871676,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 47,
+   "l1": 0.14016131157912906,
+   "perceptual": 0.1549420761210578,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 48,
+   "l1": 0.14016434053579965,
+   "perceptual": 0.15376497639550102,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 49,
+   "l1": 0.13922403823761714,
+   "perceptual": 0.15200560646397726,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 50,
+   "l1": 0.13904188313181437,
+   "perceptual": 0.15404809987734233,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 51,
+   "l1": 0.138608428693953,
+   "perceptual": 0.15033696497243548,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 52,
+   "l1": 0.13825238744417825,
+   "perceptual": 0.1494999456973303,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 53,
+   "l1": 0.13641353921284752,
+   "perceptual": 0.14799731047380538,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 54,
+   "l1": 0.13635191605204627,
+   "perceptual": 0.147902764261715,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 55,
+   "l1": 0.13642401945969415,
+   "perceptual": 0.14711055679926796,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 56,
+   "l1": 0.13589954943883986,
+   "perceptual": 0.14638558243002212,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 57,
+   "l1": 0.13431699029983035,
+   "perceptual": 0.1436372957532368,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 58,
+   "l1": 0.1345933796394439,
+   "perceptual": 0.14323410155281188,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 59,
+   "l1": 0.13479721404257275,
+   "perceptual": 0.14409812480684311,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 60,
+   "l1": 0.13335402901210483,
+   "perceptual": 0.1422020092843071,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 61,
+   "l1": 0.13345540847097123,
+   "perceptual": 0.14135758294945672,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 62,
+   "l1": 0.13292546381079962,
+   "perceptual": 0.1413397668373017,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 63,
+   "l1": 0.13224684766360692,
+   "perceptual": 0.1395745005399462,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 64,
+   "l1": 0.13217637628789933,
+   "perceptual": 0.13870199615993198,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 65,
+   "l1": 0.1319849238036171,
+   "perceptual": 0.13955739329731653,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 66,
+   "l1": 0.1319618939407288,
+   "perceptual": 0.1373320548307328,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 67,
+   "l1": 0.13126189687422343,
+   "perceptual": 0.13850798233160896,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 68,
+   "l1": 0.13093994723425972,
+   "perceptual": 0.13647064022601596,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 69,
+   "l1": 0.1303692041408448,
+   "perceptual": 0.13577981080327714,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 70,
+   "l1": 0.12983883822721148,
+   "perceptual": 0.13386421284032246,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 71,
+   "l1": 0.12953742487089975,
+   "perceptual": 0.13508081365199315,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 72,
+   "l1": 0.1291395321724907,
+   "perceptual": 0.13477922313743168,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 73,
+   "l1": 0.12910344404360605,
+   "perceptual": 0.13368699758771865,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 74,
+   "l1": 0.12875946102634309,
+   "perceptual": 0.13227179386312998,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 75,
+   "l1": 0.12900010401767398,
+   "perceptual": 0.13326191760244824,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 76,
+   "l1": 0.12846646114947305,
+   "perceptual": 0.13205181700842722,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 77,
+   "l1": 0.12747521048027372,
+   "perceptual": 0.13024562124222044,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 78,
+   "l1": 0.12764043443732792,
+   "perceptual": 0.13072221879921261,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 79,
+   "l1": 0.1275220032012652,
+   "perceptual": 0.13094592342774072,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 80,
+   "l1": 0.12737815082073212,
+   "perceptual": 0.12862463295459747,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 81,
+   "l1": 0.1266395921508471,
+   "perceptual": 0.12911050045301045,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 82,
+   "l1": 0.12626751701510142,
+   "perceptual": 0.127986031392264,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 83,
+   "l1": 0.12609515646620403,
+   "perceptual": 0.12771173980500963,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 84,
+   "l1": 0.12600037183553453,
+   "perceptual": 0.1281055910956292,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 85,
+   "l1": 0.12542247606648338,
+   "perceptual": 0.12733232501953368,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 86,
+   "l1": 0.12626620523986362,
+   "perceptual": 0.12719470132437963,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 87,
+   "l1": 0.12578863804302517,
+   "perceptual": 0.127158998023896,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 88,
+   "l1": 0.12504997033448445,
+   "perceptual": 0.12660469777054256,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 89,
+   "l1": 0.12498328444503602,
+   "perceptual": 0.12544414460185974,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 90,
+   "l1": 0.12513131530038893,
+   "perceptual": 0.1259994905382868,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 91,
+   "l1": 0.12441467375509323,
+   "perceptual": 0.12561999911826754,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 92,
+   "l1": 0.1249061750750693,
+   "perceptual": 0.12498154160049227,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 93,
+   "l1": 0.12466472990456082,
+   "perceptual": 0.12439464257350044,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 94,
+   "l1": 0.12377523701815378,
+   "perceptual": 0.12371362331840727,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 95,
+   "l1": 0.12349720452986067,
+   "perceptual": 0.12347319994180922,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 96,
+   "l1": 0.1231316900442517,
+   "perceptual": 0.12190222172510057,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 97,
+   "l1": 0.12316591458188163,
+   "perceptual": 0.12221242345514752,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 98,
+   "l1": 0.12289143211784817,
+   "perceptual": 0.12182964762998005,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 99,
+   "l1": 0.12265553916730577,
+   "perceptual": 0.12258680626040414,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 100,
+   "l1": 0.12219953335939891,
+   "perceptual": 0.12081871867652923,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 101,
+   "l1": 0.12240923385298441,
+   "perceptual": 0.12099773188432057,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 102,
+   "l1": 0.12246921445642199,
+   "perceptual": 0.12085527950336063,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 103,
+   "l1": 0.12213446294504499,
+   "perceptual": 0.1200053622088735,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 104,
+   "l1": 0.12250898175296329,
+   "perceptual": 0.12133994450171788,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 105,
+   "l1": 0.12234260780470711,
+   "perceptual": 0.1201390139167271,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 106,
+   "l1": 0.12188042948643367,
+   "perceptual": 0.1193336881105862,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 107,
+   "l1": 0.12144444327032755,
+   "perceptual": 0.11947882766761476,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 108,
+   "l1": 0.12081149551603529,
+   "perceptual": 0.11812227905269652,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 109,
+   "l1": 0.12173563147348071,
+   "perceptual": 0.11943568029100933,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 110,
+   "l1": 0.12059869191476277,
+   "perceptual": 0.11744972211974007,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 111,
+   "l1": 0.12089682642429594,
+   "perceptual": 0.11774183206614994,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 112,
+   "l1": 0.12074334481878886,
+   "perceptual": 0.11757300533945599,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 113,
+   "l1": 0.12049904986033363,
+   "perceptual": 0.1173931441846348,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 114,
+   "l1": 0.12043683810366525,
+   "perceptual": 0.11668800255135885,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 115,
+   "l1": 0.12011351933081944,
+   "perceptual": 0.11677254523549761,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 116,
+   "l1": 0.12002657980672897,
+   "perceptual": 0.11624811495107318,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 117,
+   "l1": 0.1195717929374604,
+   "perceptual": 0.11604503719579606,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 118,
+   "l1": 0.11946089743148713,
+   "perceptual": 0.11572232262955771,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 119,
+   "l1": 0.11958604554335277,
+   "perceptual": 0.11614556102052567,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 120,
+   "l1": 0.11919172238262873,
+   "perceptual": 0.11523452223766417,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 121,
+   "l1": 0.11950886403284376,
+   "perceptual": 0.11502688484532493,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 122,
+   "l1": 0.11895524875985251,
+   "perceptual": 0.11503088793584279,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 123,
+   "l1": 0.11929023183054394,
+   "perceptual": 0.1150100656918117,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 124,
+   "l1": 0.11854584243089433,
+   "perceptual": 0.11427130845804064,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 125,
+   "l1": 0.11857493907686263,
+   "perceptual": 0.11324285041718256,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 126,
+   "l1": 0.11864184753762351,
+   "perceptual": 0.11369373448311336,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 127,
+   "l1": 0.11848713031836919,
+   "perceptual": 0.11347269207712203,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 128,
+   "l1": 0.11833000939989848,
+   "perceptual": 0.11328425400313877,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 129,
+   "l1": 0.11794716640124245,
+   "perceptual": 0.11224938964559919,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 130,
+   "l1": 0.11828625805321194,
+   "perceptual": 0.11376739707258013,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 131,
+   "l1": 0.11799416821154338,
+   "perceptual": 0.11290225031830016,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 132,
+   "l1": 0.11806247513445597,
+   "perceptual": 0.11189150077009959,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 133,
+   "l1": 0.11743315321112437,
+   "perceptual": 0.11240522598936445,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 134,
+   "l1": 0.11777568632175052,
+   "perceptual": 0.11234008899283787,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 135,
+   "l1": 0.11773551338248783,
+   "perceptual": 0.11224199192864555,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 136,
+   "l1": 0.11682750048145416,
+   "perceptual": 0.11035488806073628,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 137,
+   "l1": 0.11709571594283694,
+   "perceptual": 0.11142695801598686,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 138,
+   "l1": 0.1173682166706948,
+   "perceptual": 0.11132434329816274,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 139,
+   "l1": 0.1166408033598037,
+   "perceptual": 0.11057516033687288,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 140,
+   "l1": 0.11703647708608991,
+   "perceptual": 0.11066612719543396,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 141,
+   "l1": 0.11655626481487638,
+   "perceptual": 0.10963074543646403,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 142,
+   "l1": 0.11642005330040342,
+   "perceptual": 0.10888843498532734,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 143,
+   "l1": 0.11615559707085292,
+   "perceptual": 0.1092902369915493,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 144,
+   "l1": 0.1163623124834091,
+   "perceptual": 0.10932856537992992,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 145,
+   "l1": 0.11579163171469219,
+   "perceptual": 0.1086942417517541,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 146,
+   "l1": 0.11605631571913523,
+   "perceptual": 0.10843996549882585,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 147,
+   "l1": 0.1157702866291243,
+   "perceptual": 0.10795818056379046,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 148,
+   "l1": 0.11560118399442189,
+   "perceptual": 0.10904156582223044,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 149,
+   "l1": 0.11526298274596532,
+   "perceptual": 0.10776433809882119,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 150,
+   "l1": 0.11558975988910311,
+   "perceptual": 0.10841594660092914,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 151,
+   "l1": 0.11537700241047238,
+   "perceptual": 0.10833980249507087,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 152,
+   "l1": 0.11561349211704164,
+   "perceptual": 0.10886381672961372,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 153,
+   "l1": 0.11507046045291991,
+   "perceptual": 0.10699563698163109,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 154,
+   "l1": 0.11482925748541242,
+   "perceptual": 0.10688286404761058,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 155,
+   "l1": 0.11470248100776521,
+   "perceptual": 0.10690912899989931,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 156,
+   "l1": 0.11496048054051777,
+   "perceptual": 0.10655078268240369,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 157,
+   "l1": 0.1146746516700775,
+   "perceptual": 0.10691397826349924,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 158,
+   "l1": 0.11452340949622411,
+   "perceptual": 0.10619687064299507,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 159,
+   "l1": 0.11441794073297865,
+   "perceptual": 0.10626818440736287,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 160,
+   "l1": 0.11495846663675612,
+   "perceptual": 0.10768103114669285,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 161,
+   "l1": 0.11441043717047525,
+   "perceptual": 0.10603087442734885,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 162,
+   "l1": 0.11381265615660047,
+   "perceptual": 0.10508280483976243,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 163,
+   "l1": 0.11455898057846796,
+   "perceptual": 0.10633735713504609,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 164,
+   "l1": 0.11413115937085379,
+   "perceptual": 0.10537468429122653,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 165,
+   "l1": 0.11401422853980746,
+   "perceptual": 0.10508009732242614,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 166,
+   "l1": 0.11402863973662966,
+   "perceptual": 0.10519505587835161,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 167,
+   "l1": 0.1137787995357362,
+   "perceptual": 0.1051266057387231,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 168,
+   "l1": 0.11354388994356943,
+   "perceptual": 0.10413648176287847,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 169,
+   "l1": 0.11342762044024846,
+   "perceptual": 0.10463623454173406,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 170,
+   "l1": 0.11352963911162482,
+   "perceptual": 0.1038150880781431,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 171,
+   "l1": 0.11323770703304381,
+   "perceptual": 0.1041246142888826,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 172,
+   "l1": 0.1129857511037872,
+   "perceptual": 0.10340998570124309,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 173,
+   "l1": 0.1131657971039651,
+   "perceptual": 0.10421799371639888,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 174,
+   "l1": 0.11306069200001066,
+   "perceptual": 0.10293523482387028,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 175,
+   "l1": 0.11281188813939927,
+   "perceptual": 0.10297453462604493,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 176,
+   "l1": 0.11289277282499131,
+   "perceptual": 0.10282172168058062,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 177,
+   "l1": 0.11290428775643545,
+   "perceptual": 0.1032564929789967,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 178,
+   "l1": 0.11295091455417966,
+   "perceptual": 0.10394681588051811,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 179,
+   "l1": 0.11249185412649125,
+   "perceptual": 0.10213921479289494,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 180,
+   "l1": 0.11261667902507479,
+   "perceptual": 0.10291645770508145,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 181,
+   "l1": 0.1122570267272374,
+   "perceptual": 0.10214746081166798,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 182,
+   "l1": 0.11238374289066072,
+   "perceptual": 0.10221325298623433,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 183,
+   "l1": 0.11234983328789,
+   "perceptual": 0.10245331908975329,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 184,
+   "l1": 0.11237269072305589,
+   "perceptual": 0.10240437019438971,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 185,
+   "l1": 0.11209143059594291,
+   "perceptual": 0.1019553370655529,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 186,
+   "l1": 0.1124853492965774,
+   "perceptual": 0.1024720651053247,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 187,
+   "l1": 0.11178694369774016,
+   "perceptual": 0.10130718929900064,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 188,
+   "l1": 0.11189991259385669,
+   "perceptual": 0.10202373848074958,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 189,
+   "l1": 0.11191403380935154,
+   "perceptual": 0.10122327612979072,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 190,
+   "l1": 0.11151650961902407,
+   "perceptual": 0.10105183850678187,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 191,
+   "l1": 0.11158564024501377,
+   "perceptual": 0.10101394662781367,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 192,
+   "l1": 0.11152459231633989,
+   "perceptual": 0.10054478723378409,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 193,
+   "l1": 0.11154755748926647,
+   "perceptual": 0.1008188088261892,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 194,
+   "l1": 0.11145395832875418,
+   "perceptual": 0.10090447394620805,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 195,
+   "l1": 0.11151974636410909,
+   "perceptual": 0.10114795797401005,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 196,
+   "l1": 0.11144990533117265,
+   "perceptual": 0.10036725610021562,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 197,
+   "l1": 0.11148036578817973,
+   "perceptual": 0.10037519002244585,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 198,
+   "l1": 0.11118631313244502,
+   "perceptual": 0.10013367791497518,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 199,
+   "l1": 0.11118797153707534,
+   "perceptual": 0.10028247594360322,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 200,
+   "l1": 0.11093826213526348,
+   "perceptual": 0.09991861785215045,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 201,
+   "l1": 0.11108185752989753,
+   "perceptual": 0.10064732224222213,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 202,
+   "l1": 0.11111768630761949,
+   "perceptual": 0.100392508956175,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 203,
+   "l1": 0.11080137545627261,
+   "perceptual": 0.09955542416326583,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 204,
+   "l1": 0.11091283141147523,
+   "perceptual": 0.09994317780411432,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 205,
+   "l1": 0.11038873155438711,
+   "perceptual": 0.09881346093283759,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 206,
+   "l1": 0.11049310685623259,
+   "perceptual": 0.09885131532237643,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 207,
+   "l1": 0.11042981381927218,
+   "perceptual": 0.09892002836106316,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 208,
+   "l1": 0.11007773923495459,
+   "perceptual": 0.0979303630098464,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 209,
+   "l1": 0.11041317761890472,
+   "perceptual": 0.09877260514195003,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 210,
+   "l1": 0.11043058974402291,
+   "perceptual": 0.09884591057660087,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 211,
+   "l1": 0.10969339973396725,
+   "perceptual": 0.09692697061432733,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 212,
+   "l1": 0.11016711569021619,
+   "perceptual": 0.09836361841076896,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 213,
+   "l1": 0.11038004737051707,
+   "perceptual": 0.09905401901120231,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 214,
+   "l1": 0.11001722006097672,
+   "perceptual": 0.09808391107926293,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 215,
+   "l1": 0.1098717770406178,
+   "perceptual": 0.09753209565367017,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 216,
+   "l1": 0.1099201865375988,
+   "perceptual": 0.09809258036197178,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 217,
+   "l1": 0.10994129450548262,
+   "perceptual": 0.09845219895480171,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 218,
+   "l1": 0.1098094443007121,
+   "perceptual": 0.0978663797889437,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 219,
+   "l1": 0.10973421791716227,
+   "perceptual": 0.0975821880357606,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 220,
+   "l1": 0.10954324392572282,
+   "perceptual": 0.09759907932981612,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 221,
+   "l1": 0.10955612728046993,
+   "perceptual": 0.0974543227089776,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 222,
+   "l1": 0.10963342587153117,
+   "perceptual": 0.09747600366198828,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 223,
+   "l1": 0.10935022421772518,
+   "perceptual": 0.09714232136805852,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 224,
+   "l1": 0.10946354920428897,
+   "perceptual": 0.09682078872408185,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 225,
+   "l1": 0.10962557922753077,
+   "perceptual": 0.0978139258093304,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 226,
+   "l1": 0.10959580209520128,
+   "perceptual": 0.09773065942147421,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 227,
+   "l1": 0.10942751973394364,
+   "perceptual": 0.09719101008441713,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 228,
+   "l1": 0.10897521887506757,
+   "perceptual": 0.09651337705907367,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 229,
+   "l1": 0.1094381617648261,
+   "perceptual": 0.0970384862924379,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 230,
+   "l1": 0.10927528757897634,
+   "perceptual": 0.09664705833272329,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 231,
+   "l1": 0.10910022164147998,
+   "perceptual": 0.09615509141059149,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 232,
+   "l1": 0.10907537300908376,
+   "perceptual": 0.09633305420478185,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 233,
+   "l1": 0.10910508556971474,
+   "perceptual": 0.09656701414358049,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 234,
+   "l1": 0.10876941680908203,
+   "perceptual": 0.0956914137516703,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 235,
+   "l1": 0.10858183874497337,
+   "perceptual": 0.09576642879891017,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 236,
+   "l1": 0.10852684991227256,
+   "perceptual": 0.0952111179866488,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 237,
+   "l1": 0.10872558622606217,
+   "perceptual": 0.09563996512738485,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 238,
+   "l1": 0.10877065490635615,
+   "perceptual": 0.09552533841795391,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 239,
+   "l1": 0.10858653190117033,
+   "perceptual": 0.09544182391393752,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 240,
+   "l1": 0.10839313859977419,
+   "perceptual": 0.09516871720552444,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 241,
+   "l1": 0.10861891378012914,
+   "perceptual": 0.09567120765882825,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 242,
+   "l1": 0.10851234209442896,
+   "perceptual": 0.09551261767508491,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 243,
+   "l1": 0.10866608104062458,
+   "perceptual": 0.09561133774973098,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 244,
+   "l1": 0.10837620508576197,
+   "perceptual": 0.0950123199394771,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 245,
+   "l1": 0.10848816212207552,
+   "perceptual": 0.09553177205343096,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 246,
+   "l1": 0.10810799234443241,
+   "perceptual": 0.09471838542866329,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 247,
+   "l1": 0.1082158534536286,
+   "perceptual": 0.09480475220415327,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 248,
+   "l1": 0.10808133239310885,
+   "perceptual": 0.09465430192058048,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 249,
+   "l1": 0.10827288977683537,
+   "perceptual": 0.09496357244631601,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 250,
+   "l1": 0.10844689004478,
+   "perceptual": 0.09573375563772898,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 251,
+   "l1": 0.10830030862301115,
+   "perceptual": 0.0953935319705615,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 252,
+   "l1": 0.10779255664064771,
+   "perceptual": 0.0938971158530977,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 253,
+   "l1": 0.1080368502982079,
+   "perceptual": 0.09471909145987223,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 254,
+   "l1": 0.10824174020025465,
+   "perceptual": 0.09454938118893003,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 255,
+   "l1": 0.10819349698131046,
+   "perceptual": 0.09477516559381334,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 256,
+   "l1": 0.10810339119699267,
+   "perceptual": 0.09453303650731132,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 257,
+   "l1": 0.10798971662445674,
+   "perceptual": 0.09427577328114282,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 258,
+   "l1": 0.10793744831804246,
+   "perceptual": 0.09430125000930968,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 259,
+   "l1": 0.10812519656287299,
+   "perceptual": 0.09521089517881,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 260,
+   "l1": 0.1077253683691933,
+   "perceptual": 0.09415413415621197,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 261,
+   "l1": 0.10809608714448081,
+   "perceptual": 0.09508627889648316,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 262,
+   "l1": 0.10802723372739459,
+   "perceptual": 0.09475532363331507,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 263,
+   "l1": 0.10768699847043507,
+   "perceptual": 0.09363330049174172,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 264,
+   "l1": 0.10773286649159022,
+   "perceptual": 0.09375322763881987,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 265,
+   "l1": 0.10776070623643814,
+   "perceptual": 0.09439105126592848,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 266,
+   "l1": 0.10756217227095649,
+   "perceptual": 0.09422478966769718,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 267,
+   "l1": 0.10796388203189486,
+   "perceptual": 0.09459420269916928,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 268,
+   "l1": 0.10743914627366596,
+   "perceptual": 0.09322269532888655,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 269,
+   "l1": 0.1075976916721889,
+   "perceptual": 0.09413572377155698,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 270,
+   "l1": 0.10786468133566872,
+   "perceptual": 0.09477103205900343,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 271,
+   "l1": 0.10764754764617436,
+   "perceptual": 0.09392143785953522,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 272,
+   "l1": 0.10728147543138927,
+   "perceptual": 0.09260665731770652,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 273,
+   "l1": 0.10742511481992782,
+   "perceptual": 0.09333916611614682,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 274,
+   "l1": 0.10732269145193554,
+   "perceptual": 0.0933822886574836,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 275,
+   "l1": 0.10724493802066833,
+   "perceptual": 0.0930154856944841,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 276,
+   "l1": 0.10745114927727079,
+   "perceptual": 0.09368404367613414,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 277,
+   "l1": 0.10697609245304078,
+   "perceptual": 0.09244982141350942,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 278,
+   "l1": 0.10715248908788438,
+   "perceptual": 0.09282616868851677,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 279,
+   "l1": 0.10723246976969734,
+   "perceptual": 0.09289830792990941,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 280,
+   "l1": 0.10738363365332286,
+   "perceptual": 0.09338496779165571,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 281,
+   "l1": 0.10768883769947385,
+   "perceptual": 0.09464968256061039,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 282,
+   "l1": 0.1073836332985333,
+   "perceptual": 0.0936409304775889,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 283,
+   "l1": 0.10720530589894643,
+   "perceptual": 0.09314034571723333,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 284,
+   "l1": 0.10722315240473974,
+   "perceptual": 0.09369368354479472,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 285,
+   "l1": 0.10714655487783371,
+   "perceptual": 0.0927451994447481,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 286,
+   "l1": 0.10711952369837534,
+   "perceptual": 0.09286068001436809,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 287,
+   "l1": 0.10705092951418861,
+   "perceptual": 0.09297322718397019,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 288,
+   "l1": 0.10704524708645684,
+   "perceptual": 0.09250947797582262,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 289,
+   "l1": 0.10711362390291124,
+   "perceptual": 0.09302188751716463,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 290,
+   "l1": 0.10709085350944883,
+   "perceptual": 0.09293846100095719,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 291,
+   "l1": 0.10726168527016564,
+   "perceptual": 0.09352984184783603,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 292,
+   "l1": 0.10712888943297523,
+   "perceptual": 0.09338691132882285,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 293,
+   "l1": 0.10690710386113515,
+   "perceptual": 0.09283156290886894,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 294,
+   "l1": 0.10686420081626802,
+   "perceptual": 0.09231182743632604,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 295,
+   "l1": 0.10686689508812768,
+   "perceptual": 0.09230961047467731,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 296,
+   "l1": 0.10713524678869853,
+   "perceptual": 0.09328166241683657,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 297,
+   "l1": 0.10691639875608777,
+   "perceptual": 0.09275258592669926,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 298,
+   "l1": 0.10675514808722905,
+   "perceptual": 0.09220728822170741,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 299,
+   "l1": 0.106971851062207,
+   "perceptual": 0.09303520383342864,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  },
+  {
+   "epoch": 300,
+   "l1": 0.10667223613413554,
+   "perceptual": 0.091896700717154,
+   "generator": 0.0,
+   "discriminator": 0.0,
+   "gan_scale": 0.0,
+   "real_logit": 0.0,
+   "fake_logit": 0.0
+  }
+ ]
+}

@@ -1,0 +1,34 @@
+10:53:01 creating dit042 on A100 for 042-pixel-dit-w384d12-long
+session dit042 exists, reusing it
+
+
+ok
+10:53:33 uploaded lab6-code.tar.gz
+
+
+checkpoints
+logs
+resized_flowers102
+result
+scripts
+NVIDIA A100-SXM4-40GB
+ 
+10:56:32 uploaded 040-pixel-dit-w384d12.pt
+
+
+started
+10:56:43 training started
+11:27:55 checkpoint mirrored
+11:59:10 checkpoint mirrored
+12:30:34 checkpoint mirrored
+13:02:10 checkpoint mirrored
+13:33:46 checkpoint mirrored
+14:05:12 checkpoint mirrored
+14:10:15 remote job finished
+-rw-r--r-- 1 root root 521005851 Nov 22 14:11 /jupyter/nycu-code/deep-learning/lab-6/checkpoints/042-pixel-dit-w384d12-long.pt
+-rw-r--r-- 1 root root  70863250 Nov 22 14:10 /jupyter/nycu-code/deep-learning/lab-6/result/042-pixel-dit-w384d12-long.zip
+
+
+14:11:29 session stopped
+042-pixel-dit-w384d12-long | ddim 250 steps, eta 1, seed 12345 | gFID 14.541 | 7.5 min
+wrote /content/lab-6/result/042-pixel-dit-w384d12-long.zip

@@ -1,0 +1,2 @@
+045-pixel-unet-w192-lr2e4 | ddim 250 steps, eta 1, seed 12345 | gFID 10.828 | 35.0 min
+wrote /content/lab-6/result/045-pixel-unet-w192-lr2e4.zip

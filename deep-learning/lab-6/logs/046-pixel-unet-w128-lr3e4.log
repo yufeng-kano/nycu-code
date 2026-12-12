@@ -1,0 +1,35 @@
+run 046-pixel-unet-w128-lr3e4 | unet parameters 72,628,739 | updates 51200
+config {"backbone": "unet", "unet_base": 128, "unet_multipliers": [1, 2, 4, 4], "unet_attention_levels": [], "dit_patch": 4, "dit_hidden": 256, "dit_depth": 8, "dit_heads": 8, "dropout": 0.1, "prediction": "noise", "diffusion_steps": 1000, "beta_start": 0.0001, "beta_end": 0.02, "updates": 51200, "batch_size": 128, "lr": 0.0003, "warmup_updates": 0, "ema_decay": 0.9999, "max_grad_norm": 1.0, "use_amp": true, "seed": 0, "eval_every": 12800, "eval_count": 8189, "sampling_method": "ddim", "sampling_steps": 100, "eta": 1.0, "sample_seed": 12345, "sample_batch": 512, "save_every": 6400}
+update   1600/51200 | noise MSE 0.04801 | 24.6 min
+update   3200/51200 | noise MSE 0.03131 | 49.1 min
+update   4800/51200 | noise MSE 0.03000 | 73.5 min
+update   6400/51200 | noise MSE 0.02926 | 98.0 min
+update   8000/51200 | noise MSE 0.02889 | 122.5 min
+update   9600/51200 | noise MSE 0.02827 | 147.0 min
+update  11200/51200 | noise MSE 0.02818 | 171.4 min
+update  12800/51200 | noise MSE 0.02774 | 195.9 min | gFID 27.199
+update  14400/51200 | noise MSE 0.02761 | 257.9 min
+update  16000/51200 | noise MSE 0.02737 | 282.3 min
+update  17600/51200 | noise MSE 0.02702 | 307.4 min
+update  19200/51200 | noise MSE 0.02702 | 331.8 min
+update  20800/51200 | noise MSE 0.02668 | 356.3 min
+update  22400/51200 | noise MSE 0.02681 | 380.8 min
+update  24000/51200 | noise MSE 0.02642 | 405.3 min
+update  25600/51200 | noise MSE 0.02646 | 431.2 min | gFID 18.239
+update  27200/51200 | noise MSE 0.02627 | 492.0 min
+update  28800/51200 | noise MSE 0.02621 | 516.5 min
+update  30400/51200 | noise MSE 0.02616 | 541.0 min
+update  32000/51200 | noise MSE 0.02593 | 565.5 min
+update  33600/51200 | noise MSE 0.02585 | 589.9 min
+update  35200/51200 | noise MSE 0.02565 | 614.3 min
+update  36800/51200 | noise MSE 0.02561 | 638.7 min
+update  38400/51200 | noise MSE 0.02548 | 663.1 min | gFID 15.900
+update  40000/51200 | noise MSE 0.02548 | 723.5 min
+update  41600/51200 | noise MSE 0.02523 | 747.9 min
+update  43200/51200 | noise MSE 0.02526 | 772.2 min
+update  44800/51200 | noise MSE 0.02518 | 796.6 min
+update  46400/51200 | noise MSE 0.02512 | 821.0 min
+update  48000/51200 | noise MSE 0.02503 | 845.4 min
+update  49600/51200 | noise MSE 0.02487 | 869.8 min
+update  51200/51200 | noise MSE 0.02488 | 894.2 min | gFID 15.460
+done in 930.3 min

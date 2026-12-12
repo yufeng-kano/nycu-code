@@ -1,0 +1,2 @@
+069-pixel-unet-w128-lr2e4-seed3 | ddim 250 steps, eta 1, seed 12345 | gFID 11.617 | 38.2 min
+wrote /home/yufeng/lab-6/result/069-pixel-unet-w128-lr2e4-seed3.zip

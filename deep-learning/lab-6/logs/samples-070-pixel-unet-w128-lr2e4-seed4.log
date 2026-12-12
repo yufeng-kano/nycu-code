@@ -1,0 +1,2 @@
+070-pixel-unet-w128-lr2e4-seed4 | ddim 250 steps, eta 1, seed 12345 | gFID 11.548 | 38.6 min
+wrote /jupyter/nycu-code/deep-learning/lab-6/result/070-pixel-unet-w128-lr2e4-seed4.zip

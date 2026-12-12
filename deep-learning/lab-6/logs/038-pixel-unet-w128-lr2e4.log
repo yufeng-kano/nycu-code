@@ -1,0 +1,38 @@
+run 038-pixel-unet-w128-lr2e4 | unet parameters 72,628,739 | updates 51200
+config {"backbone": "unet", "unet_base": 128, "unet_multipliers": [1, 2, 4, 4], "dit_patch": 4, "dit_hidden": 256, "dit_depth": 8, "dit_heads": 8, "dropout": 0.1, "prediction": "noise", "diffusion_steps": 1000, "beta_start": 0.0001, "beta_end": 0.02, "updates": 51200, "batch_size": 128, "lr": 0.0002, "warmup_updates": 0, "ema_decay": 0.9999, "max_grad_norm": 1.0, "use_amp": true, "seed": 0, "eval_every": 12800, "eval_count": 8189, "sampling_method": "ddim", "sampling_steps": 100, "eta": 1.0, "sample_seed": 12345, "sample_batch": 512, "save_every": 6400}
+update   1600/51200 | noise MSE 0.05009 | 11.6 min
+update   3200/51200 | noise MSE 0.03149 | 23.4 min
+update   4800/51200 | noise MSE 0.03032 | 47.1 min
+update   6400/51200 | noise MSE 0.02927 | 70.8 min
+update   8000/51200 | noise MSE 0.02892 | 94.5 min
+update   9600/51200 | noise MSE 0.02845 | 117.9 min
+update  11200/51200 | noise MSE 0.02826 | 141.6 min
+update  12800/51200 | noise MSE 0.02766 | 164.9 min | gFID 22.773
+update  14400/51200 | noise MSE 0.02739 | 221.4 min
+update  16000/51200 | noise MSE 0.02740 | 244.8 min
+update  17600/51200 | noise MSE 0.02717 | 268.4 min
+update  19200/51200 | noise MSE 0.02695 | 292.0 min
+update  20800/51200 | noise MSE 0.02669 | 315.6 min
+update  22400/51200 | noise MSE 0.02647 | 339.3 min
+update  24000/51200 | noise MSE 0.02633 | 362.8 min
+update  25600/51200 | noise MSE 0.02632 | 386.5 min | gFID 16.416
+resumed from update 25600
+run 038-pixel-unet-w128-lr2e4 | unet parameters 72,628,739 | updates 51200
+config {"backbone": "unet", "unet_base": 128, "unet_multipliers": [1, 2, 4, 4], "dit_patch": 4, "dit_hidden": 256, "dit_depth": 8, "dit_heads": 8, "dropout": 0.1, "prediction": "noise", "diffusion_steps": 1000, "beta_start": 0.0001, "beta_end": 0.02, "updates": 51200, "batch_size": 128, "lr": 0.0002, "warmup_updates": 0, "ema_decay": 0.9999, "max_grad_norm": 1.0, "use_amp": true, "seed": 0, "eval_every": 12800, "eval_count": 8189, "sampling_method": "ddim", "sampling_steps": 100, "eta": 1.0, "sample_seed": 12345, "sample_batch": 512, "save_every": 6400}
+update  27200/51200 | noise MSE 0.02597 | 439.7 min
+update  28800/51200 | noise MSE 0.02606 | 451.0 min
+update  30400/51200 | noise MSE 0.02608 | 462.4 min
+update  32000/51200 | noise MSE 0.02574 | 479.6 min
+update  33600/51200 | noise MSE 0.02579 | 504.1 min
+update  35200/51200 | noise MSE 0.02561 | 524.5 min
+update  36800/51200 | noise MSE 0.02564 | 535.9 min
+update  38400/51200 | noise MSE 0.02526 | 547.2 min | gFID 14.615
+update  40000/51200 | noise MSE 0.02512 | 574.0 min
+update  41600/51200 | noise MSE 0.02523 | 585.4 min
+update  43200/51200 | noise MSE 0.02510 | 596.7 min
+update  44800/51200 | noise MSE 0.02496 | 608.0 min
+update  46400/51200 | noise MSE 0.02478 | 619.3 min
+update  48000/51200 | noise MSE 0.02461 | 630.7 min
+update  49600/51200 | noise MSE 0.02451 | 642.0 min
+update  51200/51200 | noise MSE 0.02453 | 653.3 min | gFID 13.821
+done in 668.6 min

@@ -1,0 +1,20 @@
+resumed from update 51200
+run 029-pixel-unet-b128-long | unet parameters 18,173,187 | updates 102400
+config {"backbone": "unet", "unet_base": 64, "unet_multipliers": [1, 2, 4, 4], "dit_patch": 4, "dit_hidden": 256, "dit_depth": 8, "dit_heads": 8, "dropout": 0.1, "diffusion_steps": 1000, "beta_start": 0.0001, "beta_end": 0.02, "updates": 102400, "batch_size": 128, "lr": 0.0001, "warmup_updates": 0, "ema_decay": 0.9999, "max_grad_norm": 1.0, "use_amp": true, "seed": 0, "eval_every": 12800, "eval_count": 8189, "sampling_method": "ddim", "sampling_steps": 100, "eta": 1.0, "sample_seed": 12345, "sample_batch": 512, "save_every": 6400}
+update  52800/102400 | noise MSE 0.02692 | 186.5 min
+update  54400/102400 | noise MSE 0.02684 | 196.0 min
+update  56000/102400 | noise MSE 0.02678 | 205.5 min
+update  57600/102400 | noise MSE 0.02699 | 215.0 min
+update  59200/102400 | noise MSE 0.02667 | 224.5 min
+update  60800/102400 | noise MSE 0.02658 | 234.0 min
+update  62400/102400 | noise MSE 0.02663 | 243.5 min
+update  64000/102400 | noise MSE 0.02644 | 253.0 min | gFID 17.915
+update  65600/102400 | noise MSE 0.02632 | 274.8 min
+update  67200/102400 | noise MSE 0.02639 | 284.3 min
+update  68800/102400 | noise MSE 0.02636 | 293.8 min
+update  70400/102400 | noise MSE 0.02628 | 303.3 min
+update  72000/102400 | noise MSE 0.02639 | 312.8 min
+update  73600/102400 | noise MSE 0.02621 | 322.3 min
+update  75200/102400 | noise MSE 0.02623 | 331.8 min
+update  76800/102400 | noise MSE 0.02598 | 341.3 min | gFID 17.747
+update  78400/102400 | noise MSE 0.02607 | 364.4 min

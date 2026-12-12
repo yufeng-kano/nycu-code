@@ -1,0 +1,35 @@
+11:00:50 creating unet043 on A100 for 043-pixel-unet-w128-lr2e4-drop02
+ColabRequestError: Failed to issue request POST 
+ColabRequestError: Failed to issue request POST 
+
+
+ok
+11:09:58 uploaded lab6-code.tar.gz
+
+
+checkpoints
+logs
+resized_flowers102
+result
+scripts
+NVIDIA A100-SXM4-40GB
+ 
+
+
+started
+11:10:02 training started
+11:42:20 checkpoint mirrored
+12:16:09 checkpoint mirrored
+12:51:26 checkpoint mirrored
+13:25:17 checkpoint mirrored
+13:57:36 checkpoint mirrored
+14:32:13 checkpoint mirrored
+15:06:58 checkpoint mirrored
+15:12:10 remote job finished
+-rw-r--r-- 1 root root 1162441337 Nov 22 15:13 /jupyter/nycu-code/deep-learning/lab-6/checkpoints/043-pixel-unet-w128-lr2e4-drop02.pt
+-rw-r--r-- 1 root root   69064856 Nov 22 15:12 /jupyter/nycu-code/deep-learning/lab-6/result/043-pixel-unet-w128-lr2e4-drop02.zip
+
+
+15:13:59 session stopped
+043-pixel-unet-w128-lr2e4-drop02 | ddim 250 steps, eta 1, seed 12345 | gFID 11.977 | 20.3 min
+wrote /content/lab-6/result/043-pixel-unet-w128-lr2e4-drop02.zip

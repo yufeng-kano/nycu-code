@@ -1,0 +1,37 @@
+14:11:59 creating unet045 on A100 for 045-pixel-unet-w192-lr2e4
+ColabRequestError: Failed to issue request POST 
+
+
+ok
+14:24:28 uploaded lab6-code.tar.gz
+
+
+checkpoints
+logs
+resized_flowers102
+result
+scripts
+NVIDIA A100-SXM4-40GB
+ 
+
+
+started
+14:24:59 training started
+15:32:08 checkpoint mirrored
+16:06:34 checkpoint mirrored
+16:41:16 checkpoint mirrored
+17:22:17 checkpoint mirrored
+18:05:15 checkpoint mirrored
+18:40:06 checkpoint mirrored
+19:21:10 checkpoint mirrored
+19:57:39 checkpoint mirrored
+20:43:09 checkpoint mirrored
+21:19:13 checkpoint mirrored
+21:24:38 remote job finished
+-rw-r--r-- 1 root root 2614240557 Nov 22 21:27 /jupyter/nycu-code/deep-learning/lab-6/checkpoints/045-pixel-unet-w192-lr2e4.pt
+-rw-r--r-- 1 root root   72219203 Nov 22 21:25 /jupyter/nycu-code/deep-learning/lab-6/result/045-pixel-unet-w192-lr2e4.zip
+
+
+21:27:52 session stopped
+045-pixel-unet-w192-lr2e4 | ddim 250 steps, eta 1, seed 12345 | gFID 10.828 | 35.0 min
+wrote /content/lab-6/result/045-pixel-unet-w192-lr2e4.zip

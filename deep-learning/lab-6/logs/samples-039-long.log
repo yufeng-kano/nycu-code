@@ -1,0 +1,2 @@
+039-pixel-dit-b128-drop0-lr2e4-long | ddim 250 steps, eta 1, seed 12345 | gFID 28.991 | 10.9 min
+039-pixel-dit-b128-drop0-lr2e4-long | ddpm 1000 steps, eta 1, seed 12345 | gFID 30.688 | 42.0 min

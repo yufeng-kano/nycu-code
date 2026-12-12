@@ -1,0 +1,36 @@
+run 018-decoder-c32 | decoder parameters 14,307,648 | steps/epoch 63 | epochs 300
+config {"encoder_run": "001-dino-vit", "last_k": 4, "latent_channels": 32, "width": 384, "depth": 8, "heads": 6, "perceptual_weight": 1.0, "perceptual_layers": [3, 6, 9, 12], "gan_weight": 0.0, "gan_start_epoch": 100, "discriminator_warmup_epochs": 1, "gan_scale_max": 10000.0, "init_run": "", "discriminator_layers": [3, 6, 9, 12], "discriminator_width": 256, "noise_tau": 0.3, "epochs": 300, "batch_size": 128, "lr": 0.0002, "min_lr": 2e-05, "warmup_epochs": 5, "betas": [0.5, 0.9], "ema_decay": 0.999, "seed": 0, "eval_every": 50}
+epoch    1/300 | l1 0.4855 | perceptual 1.0445 | generator 0.0000 | discriminator 0.0000 | logits real +0.000 fake +0.000 | gan scale 0.000 | lr 4.00e-05 | 0.1 min
+epoch    2/300 | l1 0.3240 | perceptual 0.5862 | generator 0.0000 | discriminator 0.0000 | logits real +0.000 fake +0.000 | gan scale 0.000 | lr 8.00e-05 | 0.2 min
+epoch    3/300 | l1 0.2712 | perceptual 0.4631 | generator 0.0000 | discriminator 0.0000 | logits real +0.000 fake +0.000 | gan scale 0.000 | lr 1.20e-04 | 0.3 min
+epoch   10/300 | l1 0.1807 | perceptual 0.2255 | generator 0.0000 | discriminator 0.0000 | logits real +0.000 fake +0.000 | gan scale 0.000 | lr 2.00e-04 | 1.5 min
+epoch   20/300 | l1 0.1468 | perceptual 0.1488 | generator 0.0000 | discriminator 0.0000 | logits real +0.000 fake +0.000 | gan scale 0.000 | lr 1.99e-04 | 3.3 min
+epoch   30/300 | l1 0.1316 | perceptual 0.1194 | generator 0.0000 | discriminator 0.0000 | logits real +0.000 fake +0.000 | gan scale 0.000 | lr 1.97e-04 | 5.0 min
+epoch   40/300 | l1 0.1218 | perceptual 0.1024 | generator 0.0000 | discriminator 0.0000 | logits real +0.000 fake +0.000 | gan scale 0.000 | lr 1.94e-04 | 6.8 min
+epoch   50/300 | l1 0.1159 | perceptual 0.0944 | generator 0.0000 | discriminator 0.0000 | logits real +0.000 fake +0.000 | gan scale 0.000 | lr 1.90e-04 | 8.6 min | rFID 80.133 | PSNR 21.98
+epoch   60/300 | l1 0.1109 | perceptual 0.0857 | generator 0.0000 | discriminator 0.0000 | logits real +0.000 fake +0.000 | gan scale 0.000 | lr 1.85e-04 | 10.3 min
+epoch   70/300 | l1 0.1068 | perceptual 0.0786 | generator 0.0000 | discriminator 0.0000 | logits real +0.000 fake +0.000 | gan scale 0.000 | lr 1.79e-04 | 11.7 min
+epoch   80/300 | l1 0.1040 | perceptual 0.0741 | generator 0.0000 | discriminator 0.0000 | logits real +0.000 fake +0.000 | gan scale 0.000 | lr 1.73e-04 | 13.3 min
+epoch   90/300 | l1 0.1018 | perceptual 0.0718 | generator 0.0000 | discriminator 0.0000 | logits real +0.000 fake +0.000 | gan scale 0.000 | lr 1.66e-04 | 15.0 min
+epoch  100/300 | l1 0.0989 | perceptual 0.0683 | generator 0.0000 | discriminator 0.0000 | logits real +0.000 fake +0.000 | gan scale 0.000 | lr 1.58e-04 | 16.4 min | rFID 32.381 | PSNR 24.21
+epoch  110/300 | l1 0.0971 | perceptual 0.0654 | generator 0.0000 | discriminator 0.0000 | logits real +0.000 fake +0.000 | gan scale 0.000 | lr 1.49e-04 | 18.6 min
+epoch  120/300 | l1 0.0958 | perceptual 0.0639 | generator 0.0000 | discriminator 0.0000 | logits real +0.000 fake +0.000 | gan scale 0.000 | lr 1.41e-04 | 20.5 min
+epoch  130/300 | l1 0.0946 | perceptual 0.0630 | generator 0.0000 | discriminator 0.0000 | logits real +0.000 fake +0.000 | gan scale 0.000 | lr 1.31e-04 | 21.9 min
+epoch  140/300 | l1 0.0935 | perceptual 0.0608 | generator 0.0000 | discriminator 0.0000 | logits real +0.000 fake +0.000 | gan scale 0.000 | lr 1.22e-04 | 23.8 min
+epoch  150/300 | l1 0.0921 | perceptual 0.0594 | generator 0.0000 | discriminator 0.0000 | logits real +0.000 fake +0.000 | gan scale 0.000 | lr 1.12e-04 | 25.2 min | rFID 21.560 | PSNR 25.08
+epoch  160/300 | l1 0.0915 | perceptual 0.0590 | generator 0.0000 | discriminator 0.0000 | logits real +0.000 fake +0.000 | gan scale 0.000 | lr 1.03e-04 | 27.6 min
+epoch  170/300 | l1 0.0902 | perceptual 0.0562 | generator 0.0000 | discriminator 0.0000 | logits real +0.000 fake +0.000 | gan scale 0.000 | lr 9.33e-05 | 28.4 min
+epoch  180/300 | l1 0.0894 | perceptual 0.0558 | generator 0.0000 | discriminator 0.0000 | logits real +0.000 fake +0.000 | gan scale 0.000 | lr 8.40e-05 | 29.4 min
+epoch  190/300 | l1 0.0884 | perceptual 0.0545 | generator 0.0000 | discriminator 0.0000 | logits real +0.000 fake +0.000 | gan scale 0.000 | lr 7.50e-05 | 30.5 min
+epoch  200/300 | l1 0.0879 | perceptual 0.0539 | generator 0.0000 | discriminator 0.0000 | logits real +0.000 fake +0.000 | gan scale 0.000 | lr 6.64e-05 | 32.4 min | rFID 17.526 | PSNR 25.53
+epoch  210/300 | l1 0.0874 | perceptual 0.0533 | generator 0.0000 | discriminator 0.0000 | logits real +0.000 fake +0.000 | gan scale 0.000 | lr 5.83e-05 | 34.7 min
+epoch  220/300 | l1 0.0867 | perceptual 0.0526 | generator 0.0000 | discriminator 0.0000 | logits real +0.000 fake +0.000 | gan scale 0.000 | lr 5.07e-05 | 35.6 min
+epoch  230/300 | l1 0.0865 | perceptual 0.0521 | generator 0.0000 | discriminator 0.0000 | logits real +0.000 fake +0.000 | gan scale 0.000 | lr 4.39e-05 | 36.5 min
+epoch  240/300 | l1 0.0857 | perceptual 0.0511 | generator 0.0000 | discriminator 0.0000 | logits real +0.000 fake +0.000 | gan scale 0.000 | lr 3.78e-05 | 37.3 min
+epoch  250/300 | l1 0.0857 | perceptual 0.0516 | generator 0.0000 | discriminator 0.0000 | logits real +0.000 fake +0.000 | gan scale 0.000 | lr 3.25e-05 | 38.2 min | rFID 15.850 | PSNR 25.78
+epoch  260/300 | l1 0.0852 | perceptual 0.0507 | generator 0.0000 | discriminator 0.0000 | logits real +0.000 fake +0.000 | gan scale 0.000 | lr 2.80e-05 | 39.6 min
+epoch  270/300 | l1 0.0854 | perceptual 0.0512 | generator 0.0000 | discriminator 0.0000 | logits real +0.000 fake +0.000 | gan scale 0.000 | lr 2.46e-05 | 40.5 min
+epoch  280/300 | l1 0.0849 | perceptual 0.0503 | generator 0.0000 | discriminator 0.0000 | logits real +0.000 fake +0.000 | gan scale 0.000 | lr 2.20e-05 | 41.4 min
+epoch  290/300 | l1 0.0846 | perceptual 0.0500 | generator 0.0000 | discriminator 0.0000 | logits real +0.000 fake +0.000 | gan scale 0.000 | lr 2.05e-05 | 42.3 min
+epoch  300/300 | l1 0.0843 | perceptual 0.0494 | generator 0.0000 | discriminator 0.0000 | logits real +0.000 fake +0.000 | gan scale 0.000 | lr 2.00e-05 | 43.1 min | rFID 15.026 | PSNR 25.91
+done in 43.6 min

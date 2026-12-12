@@ -1,0 +1,12 @@
+007-latent-dit-repa-b256 | decoder 002-decoder-l1-perc | DDIM 100 steps, seed 12345, guidance 0.25 | gFID 71.410
+007-latent-dit-repa-b256 | decoder 002-decoder-l1-perc | DDIM 100 steps, seed 12345, guidance 0.5 | gFID 64.803
+007-latent-dit-repa-b256 | decoder 002-decoder-l1-perc | DDIM 100 steps, seed 12345, guidance 0.75 | gFID 61.670
+005-latent-dit-repa | decoder 008-decoder-tau0 | DDIM 100 steps, eta 0.0, seed 12345, guidance 0.0 | gFID 119.518
+005-latent-dit-repa | decoder 008-decoder-tau0 | DDIM 100 steps, eta 0.0, seed 12345, guidance 0.5 | gFID 135.409
+005-latent-dit-repa | decoder 009-decoder-tau05 | DDIM 100 steps, eta 0.0, seed 12345, guidance 0.0 | gFID 96.926
+005-latent-dit-repa | decoder 009-decoder-tau05 | DDIM 100 steps, eta 0.0, seed 12345, guidance 0.5 | gFID 81.910
+023-latent-dit-repa-c32-b256 | decoder 018-decoder-c32 | DDIM 100 steps, eta 0.0, seed 12345, guidance 0.5 | gFID 48.817
+023-latent-dit-repa-c32-b256 | decoder 018-decoder-c32 | DDIM 100 steps, eta 0.0, seed 12345, guidance 1.0 | gFID 48.073
+023-latent-dit-repa-c32-b256 | decoder 018-decoder-c32 | DDIM 100 steps, eta 0.0, seed 12345, guidance 1.5 | gFID 48.839
+023-latent-dit-repa-c32-b256 | decoder 018-decoder-c32 | DDIM 100 steps, eta 1.0, seed 12345, guidance 0.0 | gFID 46.945
+023-latent-dit-repa-c32-b256 | decoder 018-decoder-c32 | DDIM 100 steps, eta 1.0, seed 12345, guidance 1.0 | gFID 39.959

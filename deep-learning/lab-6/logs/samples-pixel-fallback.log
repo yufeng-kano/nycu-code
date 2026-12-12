@@ -1,0 +1,3 @@
+student_outputs/DDPM/outputs/model_weight/DDPM_EMA_weights.pth | ddim 100 steps, eta 0, seed 12345 | gFID 32.631 | 7.1 min
+student_outputs/DDPM/outputs/model_weight/DDPM_EMA_weights.pth | ddim 100 steps, eta 1, seed 12345 | gFID 25.451 | 7.8 min
+student_outputs/DDPM/outputs/model_weight/DDPM_EMA_weights.pth | ddim 250 steps, eta 1, seed 12345 | gFID 23.214 | 15.0 min

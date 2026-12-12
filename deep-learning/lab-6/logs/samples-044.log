@@ -1,0 +1,2 @@
+044-pixel-unet-w128-lr2e4-attn16 | ddim 250 steps, eta 1, seed 12345 | gFID 12.474 | 42.7 min
+wrote /jupyter/nycu-code/deep-learning/lab-6/result/044-pixel-unet-w128-lr2e4-attn16.zip

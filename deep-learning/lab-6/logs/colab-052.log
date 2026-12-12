@@ -1,0 +1,25 @@
+19:25:17 creating unet052 on A100 for 052-pixel-unet-w256-lr2e4
+
+
+ok
+19:26:33 uploaded lab6-code.tar.gz
+
+
+checkpoints
+logs
+resized_flowers102
+result
+scripts
+NVIDIA A100-SXM4-40GB
+ 
+
+
+started
+19:26:51 training started
+20:38:12 checkpoint mirrored
+21:18:52 checkpoint mirrored
+21:58:30 checkpoint mirrored
+22:38:16 checkpoint mirrored
+23:18:26 checkpoint mirrored
+23:58:40 checkpoint mirrored
+00:25:50 stopped by hand at about 30,000 updates: 18.245 at 25,600 (038: 16.42, 045: 15.48); session stopped

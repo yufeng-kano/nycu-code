@@ -1,0 +1,2 @@
+028-pixel-unet-w128 | ddpm 1000 steps, eta 1, seed 12345 | gFID 11.535 | 313.9 min
+wrote /jupyter/nycu-code/deep-learning/lab-6/result/028-pixel-unet-w128-ddpm1000.zip

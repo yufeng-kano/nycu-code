@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/jupyter/nycu-code/deep-learning/lab-6/scripts/train/038-pixel-unet-w128-lr2e4.py", line 20, in <module>
+    train_pixel(
+  File "/jupyter/nycu-code/deep-learning/lab-6/scripts/lib/pixel.py", line 241, in train_pixel
+    scaler.scale(loss).backward()
+  File "/app/.venv/lib/python3.12/site-packages/torch/_tensor.py", line 625, in backward
+    torch.autograd.backward(
+  File "/app/.venv/lib/python3.12/site-packages/torch/autograd/__init__.py", line 354, in backward
+    _engine_run_backward(
+  File "/app/.venv/lib/python3.12/site-packages/torch/autograd/graph.py", line 841, in _engine_run_backward
+    return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 256.00 MiB. GPU 0 has a total capacity of 23.55 GiB of which 83.81 MiB is free. Process 2795123 has 15.10 GiB memory in use. Process 3555216 has 8.35 GiB memory in use. Of the allocated memory 13.97 GiB is allocated by PyTorch, and 813.48 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)

@@ -1,0 +1,8 @@
+2026-11-25T01:36:33Z 064 ended 01:20:48Z; its process stayed as a zombie, so the waiter never fired; 067 started by hand
+2026-11-26T01:34:20Z starting 069-pixel-unet-w128-lr2e4-seed3 on the 3090
+2026-11-26T05:27:44Z 069-pixel-unet-w128-lr2e4-seed3 exited with code 0
+2026-11-26T05:27:44Z starting 070-pixel-unet-w128-lr2e4-seed4 on the 3090
+2026-11-26T08:51:57Z 070-pixel-unet-w128-lr2e4-seed4 exited with code 0
+2026-11-26T08:51:57Z 069 and 070 finished
+2026-11-26T08:52:20Z sampling 070-pixel-unet-w128-lr2e4-seed4 with 250 steps
+2026-11-26T09:31:03Z sampling of 070 exited with code 0

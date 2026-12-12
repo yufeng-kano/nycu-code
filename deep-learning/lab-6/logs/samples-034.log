@@ -1,0 +1,1 @@
+034-pixel-unet-b128-lr2e4 | ddim 250 steps, eta 1, seed 12345 | gFID 14.280 | 31.4 min

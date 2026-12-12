@@ -1,0 +1,51 @@
+new session bench-a100 on A100 at 10:15:35
+session up at 10:15:52
+
+
+ok
+
+
+
+
+
+
+
+
+
+
+started
+usage while running:
+
+
+Current balance: 255.90 compute units
+Usage rate: 8.67/hr
+Active assignments: 2
+
+
+--- out.log
+GPU NVIDIA A100-SXM4-40GB | 39 GB | torch 2.14.1+cu130 | 12 CPU threads
+{"model": "unet128", "batch": 32, "images_per_second": 486.8, "milliseconds_per_step": 65.7, "peak_memory_gb": 4.49, "gpu_utilisation": 95.9, "steps": 122, "processes": 1}
+{"model": "unet128", "batch": 64, "images_per_second": 557.6, "milliseconds_per_step": 114.8, "peak_memory_gb": 7.71, "gpu_utilisation": 98.8, "steps": 70, "processes": 1}
+{"model": "unet128", "batch": 128, "images_per_second": 607.0, "milliseconds_per_step": 210.9, "peak_memory_gb": 14.16, "gpu_utilisation": 99.0, "steps": 38, "processes": 1}
+{"model": "unet128", "batch": 256, "images_per_second": 636.6, "milliseconds_per_step": 402.1, "peak_memory_gb": 27.08, "gpu_utilisation": 99.4, "steps": 20, "processes": 1}
+{"error": "out of memory", "model": "unet128", "batch": 512, "processes": 1}
+{"model": "dit384", "batch": 64, "images_per_second": 1266.3, "milliseconds_per_step": 50.5, "peak_memory_gb": 4.08, "gpu_utilisation": 93.8, "steps": 159, "processes": 1}
+{"model": "dit384", "batch": 128, "images_per_second": 1418.9, "milliseconds_per_step": 90.2, "peak_memory_gb": 7.58, "gpu_utilisation": 98.9, "steps": 89, "processes": 1}
+{"model": "dit384", "batch": 256, "images_per_second": 1529.7, "milliseconds_per_step": 167.3, "peak_memory_gb": 14.58, "gpu_utilisation": 99.3, "steps": 48, "processes": 1}
+{"model": "dit384", "batch": 512, "images_per_second": 1590.5, "milliseconds_per_step": 321.9, "peak_memory_gb": 28.58, "gpu_utilisation": 99.8, "steps": 25, "processes": 1}
+{"error": "out of memory", "model": "dit384", "batch": 1024, "processes": 1}
+{"model": "minisam", "batch": 16, "images_per_second": 215.7, "milliseconds_per_step": 74.2, "peak_memory_gb": 4.26, "gpu_utilisation": 91.9, "steps": 108, "processes": 1}
+{"model": "minisam", "batch": 32, "images_per_second": 252.7, "milliseconds_per_step": 126.6, "peak_memory_gb": 8.02, "gpu_utilisation": 100.0, "steps": 64, "processes": 1}
+{"model": "minisam", "batch": 64, "images_per_second": 270.5, "milliseconds_per_step": 236.6, "peak_memory_gb": 15.56, "gpu_utilisation": 100.0, "steps": 35, "processes": 1}
+{"model": "minisam", "batch": 128, "images_per_second": 281.7, "milliseconds_per_step": 454.4, "peak_memory_gb": 30.6, "gpu_utilisation": 100.0, "steps": 19, "processes": 1}
+{"model": "minisam", "batch": 16, "processes": 2, "images_per_second": 206.8, "each": [{"model": "minisam", "batch": 16, "images_per_second": 103.4, "milliseconds_per_step": 154.7, "peak_memory_gb": 4.26, "gpu_utilisation": 100.0, "steps": 91}, {"model": "minisam", "batch": 16, "images_per_second": 103.4, "milliseconds_per_step": 154.7, "peak_memory_gb": 4.26, "gpu_utilisation": 100.0, "steps": 91}]}
+{"model": "unet128", "batch": 128, "processes": 2, "images_per_second": 536.1, "each": [{"model": "unet128", "batch": 128, "images_per_second": 269.3, "milliseconds_per_step": 475.3, "peak_memory_gb": 14.16, "gpu_utilisation": 100.0, "steps": 30}, {"model": "unet128", "batch": 128, "images_per_second": 266.8, "milliseconds_per_step": 479.8, "peak_memory_gb": 14.16, "gpu_utilisation": 100.0, "steps": 30}]}
+{"model": "dit384", "batch": 128, "processes": 2, "images_per_second": 1251.6, "each": [{"model": "dit384", "batch": 128, "images_per_second": 625.7, "milliseconds_per_step": 204.6, "peak_memory_gb": 7.58, "gpu_utilisation": 100.0, "steps": 69}, {"model": "dit384", "batch": 128, "images_per_second": 625.9, "milliseconds_per_step": 204.5, "peak_memory_gb": 7.58, "gpu_utilisation": 100.0, "steps": 69}]}
+RESULTS [{"model": "unet128", "batch": 32, "images_per_second": 486.8, "milliseconds_per_step": 65.7, "peak_memory_gb": 4.49, "gpu_utilisation": 95.9, "steps": 122, "processes": 1}, {"model": "unet128", "batch": 64, "images_per_second": 557.6, "milliseconds_per_step": 114.8, "peak_memory_gb": 7.71, "gpu_utilisation": 98.8, "steps": 70, "processes": 1}, {"model": "unet128", "batch": 128, "images_per_second": 607.0, "milliseconds_per_step": 210.9, "peak_memory_gb": 14.16, "gpu_utilisation": 99.0, "steps": 38, "processes": 1}, {"model": "unet128", "batch": 256, "images_per_second": 636.6, "milliseconds_per_step": 402.1, "peak_memory_gb": 27.08, "gpu_utilisation": 99.4, "steps": 20, "processes": 1}, {"error": "out of memory", "model": "unet128", "batch": 512, "processes": 1}, {"model": "dit384", "batch": 64, "images_per_second": 1266.3, "milliseconds_per_step": 50.5, "peak_memory_gb": 4.08, "gpu_utilisation": 93.8, "steps": 159, "processes": 1}, {"model": "dit384", "batch": 128, "images_per_second": 1418.9, "milliseconds_per_step": 90.2, "peak_memory_gb": 7.58, "gpu_utilisation": 98.9, "steps": 89, "processes": 1}, {"model": "dit384", "batch": 256, "images_per_second": 1529.7, "milliseconds_per_step": 167.3, "peak_memory_gb": 14.58, "gpu_utilisation": 99.3, "steps": 48, "processes": 1}, {"model": "dit384", "batch": 512, "images_per_second": 1590.5, "milliseconds_per_step": 321.9, "peak_memory_gb": 28.58, "gpu_utilisation": 99.8, "steps": 25, "processes": 1}, {"error": "out of memory", "model": "dit384", "batch": 1024, "processes": 1}, {"model": "minisam", "batch": 16, "images_per_second": 215.7, "milliseconds_per_step": 74.2, "peak_memory_gb": 4.26, "gpu_utilisation": 91.9, "steps": 108, "processes": 1}, {"model": "minisam", "batch": 32, "images_per_second": 252.7, "milliseconds_per_step": 126.6, "peak_memory_gb": 8.02, "gpu_utilisation": 100.0, "steps": 64, "processes": 1}, {"model": "minisam", "batch": 64, "images_per_second": 270.5, "milliseconds_per_step": 236.6, "peak_memory_gb": 15.56, "gpu_utilisation": 100.0, "steps": 35, "processes": 1}, {"model": "minisam", "batch": 128, "images_per_second": 281.7, "milliseconds_per_step": 454.4, "peak_memory_gb": 30.6, "gpu_utilisation": 100.0, "steps": 19, "processes": 1}, {"model": "minisam", "batch": 16, "processes": 2, "images_per_second": 206.8, "each": [{"model": "minisam", "batch": 16, "images_per_second": 103.4, "milliseconds_per_step": 154.7, "peak_memory_gb": 4.26, "gpu_utilisation": 100.0, "steps": 91}, {"model": "minisam", "batch": 16, "images_per_second": 103.4, "milliseconds_per_step": 154.7, "peak_memory_gb": 4.26, "gpu_utilisation": 100.0, "steps": 91}]}, {"model": "unet128", "batch": 128, "processes": 2, "images_per_second": 536.1, "each": [{"model": "unet128", "batch": 128, "images_per_second": 269.3, "milliseconds_per_step": 475.3, "peak_memory_gb": 14.16, "gpu_utilisation": 100.0, "steps": 30}, {"model": "unet128", "batch": 128, "images_per_second": 266.8, "milliseconds_per_step": 479.8, "peak_memory_gb": 14.16, "gpu_utilisation": 100.0, "steps": 30}]}, {"model": "dit384", "batch": 128, "processes": 2, "images_per_second": 1251.6, "each": [{"model": "dit384", "batch": 128, "images_per_second": 625.7, "milliseconds_per_step": 204.6, "peak_memory_gb": 7.58, "gpu_utilisation": 100.0, "steps": 69}, {"model": "dit384", "batch": 128, "images_per_second": 625.9, "milliseconds_per_step": 204.5, "peak_memory_gb": 7.58, "gpu_utilisation": 100.0, "steps": 69}]}]
+FINISHED
+
+--- err.log
+finished at 10:23:34
+
+
+session stopped 10:23:36

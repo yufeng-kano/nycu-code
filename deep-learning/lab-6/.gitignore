@@ -1,0 +1,9 @@
+# Course dataset as shipped (8,189 images, 64 x 64); get it from the Kaggle data page
+resized_flowers102/
+
+# Notebook run outputs: checkpoints, preview grids, images.zip
+student_outputs/
+
+# Experiment weights (the repository root only ignores *.pt)
+checkpoints/
+*.pth

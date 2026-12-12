@@ -1,0 +1,22 @@
+00:38:47 creating unet054 on A100 for 054-pixel-unet-w192-lr2e4-cosine
+ColabRequestError: Failed to issue request POST 
+
+
+ok
+00:44:56 uploaded lab6-code.tar.gz
+
+
+checkpoints
+logs
+resized_flowers102
+result
+scripts
+NVIDIA A100-SXM4-40GB
+ 
+
+
+started
+00:45:01 training started
+01:50:36 checkpoint mirrored
+01:55:39 poll failed (1)
+01:55:41 stopped by hand: 053 (cosine, width 128) ended at 14.73 with 250 steps against 11.42 for 038; session stopped

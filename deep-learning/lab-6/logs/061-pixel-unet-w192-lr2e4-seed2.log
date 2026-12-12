@@ -1,0 +1,38 @@
+run 061-pixel-unet-w192-lr2e4-seed2 | unet parameters 163,366,659 | updates 51200
+config {"backbone": "unet", "unet_base": 192, "unet_multipliers": [1, 2, 4, 4], "unet_attention_levels": [], "dit_patch": 4, "dit_hidden": 256, "dit_depth": 8, "dit_heads": 8, "dropout": 0.1, "prediction": "noise", "diffusion_steps": 1000, "beta_start": 0.0001, "beta_end": 0.02, "schedule": "linear", "updates": 51200, "batch_size": 128, "lr": 0.0002, "warmup_updates": 0, "lr_schedule": "constant", "ema_decay": 0.9999, "extra_ema_decays": [0.9995, 0.9997], "extra_ema_every": 1, "final_steps": 250, "max_grad_norm": 1.0, "use_amp": true, "seed": 2, "eval_every": 12800, "eval_count": 8189, "sampling_method": "ddim", "sampling_steps": 100, "eta": 1.0, "sample_seed": 12345, "sample_batch": 256, "save_every": 6400}
+update   1600/51200 | noise MSE 0.04630 | 42.2 min
+update   3200/51200 | noise MSE 0.03067 | 84.3 min
+update   4800/51200 | noise MSE 0.02969 | 126.4 min
+update   6400/51200 | noise MSE 0.02891 | 169.1 min
+update   8000/51200 | noise MSE 0.02848 | 211.2 min
+update   9600/51200 | noise MSE 0.02802 | 253.3 min
+update  11200/51200 | noise MSE 0.02764 | 295.3 min
+update  12800/51200 | noise MSE 0.02719 | 337.3 min | gFID 22.011
+update  14400/51200 | noise MSE 0.02700 | 438.7 min
+update  16000/51200 | noise MSE 0.02687 | 480.8 min
+update  17600/51200 | noise MSE 0.02675 | 523.0 min
+update  19200/51200 | noise MSE 0.02645 | 565.1 min
+update  20800/51200 | noise MSE 0.02624 | 607.5 min
+update  22400/51200 | noise MSE 0.02608 | 649.6 min
+update  24000/51200 | noise MSE 0.02583 | 691.7 min
+update  25600/51200 | noise MSE 0.02589 | 733.8 min | gFID 17.181
+update  27200/51200 | noise MSE 0.02560 | 834.6 min
+update  28800/51200 | noise MSE 0.02567 | 876.7 min
+update  30400/51200 | noise MSE 0.02558 | 918.9 min
+update  32000/51200 | noise MSE 0.02523 | 961.0 min
+update  33600/51200 | noise MSE 0.02513 | 1003.2 min
+update  35200/51200 | noise MSE 0.02517 | 1045.3 min
+update  36800/51200 | noise MSE 0.02515 | 1087.5 min
+update  38400/51200 | noise MSE 0.02495 | 1129.6 min | gFID 14.679
+update  40000/51200 | noise MSE 0.02479 | 1230.4 min
+update  41600/51200 | noise MSE 0.02476 | 1272.6 min
+update  43200/51200 | noise MSE 0.02476 | 1314.7 min
+update  44800/51200 | noise MSE 0.02457 | 1356.8 min
+update  46400/51200 | noise MSE 0.02425 | 1399.1 min
+update  48000/51200 | noise MSE 0.02404 | 1441.2 min
+update  49600/51200 | noise MSE 0.02412 | 1483.3 min
+update  51200/51200 | noise MSE 0.02404 | 1525.5 min | gFID 13.713
+final | EMA decay 0.9999 | ddim 250 steps, eta 1.0 | gFID 12.113
+final | EMA decay 0.9995 | ddim 250 steps, eta 1.0 | gFID 12.010
+final | EMA decay 0.9997 | ddim 250 steps, eta 1.0 | gFID 12.035
+done in 2021.2 min

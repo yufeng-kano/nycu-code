@@ -1,0 +1,21 @@
+run 052-pixel-unet-w256-lr2e4 | unet parameters 290,386,947 | updates 51200
+config {"backbone": "unet", "unet_base": 256, "unet_multipliers": [1, 2, 4, 4], "unet_attention_levels": [], "dit_patch": 4, "dit_hidden": 256, "dit_depth": 8, "dit_heads": 8, "dropout": 0.1, "prediction": "noise", "diffusion_steps": 1000, "beta_start": 0.0001, "beta_end": 0.02, "updates": 51200, "batch_size": 128, "lr": 0.0002, "warmup_updates": 0, "ema_decay": 0.9999, "extra_ema_decays": [], "final_steps": 250, "max_grad_norm": 1.0, "use_amp": true, "seed": 0, "eval_every": 25600, "eval_count": 8189, "sampling_method": "ddim", "sampling_steps": 100, "eta": 1.0, "sample_seed": 12345, "sample_batch": 256, "save_every": 6400}
+update   1600/51200 | noise MSE 0.04735 | 15.0 min
+update   3200/51200 | noise MSE 0.03131 | 29.7 min
+update   4800/51200 | noise MSE 0.02993 | 44.4 min
+update   6400/51200 | noise MSE 0.02896 | 59.1 min
+update   8000/51200 | noise MSE 0.02859 | 74.0 min
+update   9600/51200 | noise MSE 0.02808 | 88.7 min
+update  11200/51200 | noise MSE 0.02777 | 103.4 min
+update  12800/51200 | noise MSE 0.02748 | 118.1 min
+update  14400/51200 | noise MSE 0.02720 | 133.1 min
+update  16000/51200 | noise MSE 0.02695 | 147.8 min
+update  17600/51200 | noise MSE 0.02673 | 162.6 min
+update  19200/51200 | noise MSE 0.02645 | 177.3 min
+update  20800/51200 | noise MSE 0.02647 | 192.3 min
+update  22400/51200 | noise MSE 0.02606 | 207.0 min
+update  24000/51200 | noise MSE 0.02610 | 221.7 min
+Downloading: "https://github.com/mseitzer/pytorch-fid/releases/download/fid_weights/pt_inception-2015-12-05-6726825d.pth" to /root/.cache/torch/hub/checkpoints/pt_inception-2015-12-05-6726825d.pth
+update  25600/51200 | noise MSE 0.02580 | 236.4 min | gFID 18.245
+update  27200/51200 | noise MSE 0.02567 | 272.2 min
+update  28800/51200 | noise MSE 0.02553 | 286.9 min

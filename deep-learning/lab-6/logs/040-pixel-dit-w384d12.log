@@ -1,0 +1,67 @@
+run 040-pixel-dit-w384d12 | dit parameters 32,499,120 | updates 102400
+config {"backbone": "dit", "unet_base": 64, "unet_multipliers": [1, 2, 4, 4], "dit_patch": 4, "dit_hidden": 384, "dit_depth": 12, "dit_heads": 6, "dropout": 0.0, "prediction": "noise", "diffusion_steps": 1000, "beta_start": 0.0001, "beta_end": 0.02, "updates": 102400, "batch_size": 128, "lr": 0.0002, "warmup_updates": 0, "ema_decay": 0.9999, "max_grad_norm": 1.0, "use_amp": true, "seed": 0, "eval_every": 25600, "eval_count": 8189, "sampling_method": "ddim", "sampling_steps": 100, "eta": 1.0, "sample_seed": 12345, "sample_batch": 512, "save_every": 6400}
+update   1600/102400 | noise MSE 0.06192 | 8.8 min
+update   3200/102400 | noise MSE 0.03614 | 17.8 min
+update   4800/102400 | noise MSE 0.03428 | 26.7 min
+update   6400/102400 | noise MSE 0.03298 | 35.7 min
+update   8000/102400 | noise MSE 0.03222 | 44.7 min
+update   9600/102400 | noise MSE 0.03169 | 53.7 min
+update  11200/102400 | noise MSE 0.03115 | 62.7 min
+update  12800/102400 | noise MSE 0.03049 | 71.7 min
+update  14400/102400 | noise MSE 0.03012 | 80.7 min
+update  16000/102400 | noise MSE 0.02994 | 88.6 min
+update  17600/102400 | noise MSE 0.02944 | 97.6 min
+update  19200/102400 | noise MSE 0.02911 | 106.6 min
+update  20800/102400 | noise MSE 0.02859 | 115.6 min
+update  22400/102400 | noise MSE 0.02865 | 124.6 min
+update  24000/102400 | noise MSE 0.02834 | 133.6 min
+update  25600/102400 | noise MSE 0.02793 | 142.5 min | gFID 49.242
+update  27200/102400 | noise MSE 0.02780 | 163.0 min
+update  28800/102400 | noise MSE 0.02781 | 172.0 min
+update  30400/102400 | noise MSE 0.02746 | 181.0 min
+update  32000/102400 | noise MSE 0.02744 | 190.0 min
+update  33600/102400 | noise MSE 0.02719 | 198.9 min
+update  35200/102400 | noise MSE 0.02698 | 207.9 min
+update  36800/102400 | noise MSE 0.02680 | 216.9 min
+update  38400/102400 | noise MSE 0.02678 | 225.9 min
+update  40000/102400 | noise MSE 0.02663 | 234.9 min
+update  41600/102400 | noise MSE 0.02650 | 243.9 min
+update  43200/102400 | noise MSE 0.02644 | 252.9 min
+update  44800/102400 | noise MSE 0.02640 | 261.9 min
+update  46400/102400 | noise MSE 0.02611 | 270.8 min
+update  48000/102400 | noise MSE 0.02609 | 279.8 min
+update  49600/102400 | noise MSE 0.02618 | 288.8 min
+update  51200/102400 | noise MSE 0.02593 | 297.8 min | gFID 33.669
+update  52800/102400 | noise MSE 0.02575 | 318.1 min
+update  54400/102400 | noise MSE 0.02586 | 327.0 min
+update  56000/102400 | noise MSE 0.02562 | 336.0 min
+update  57600/102400 | noise MSE 0.02581 | 345.0 min
+update  59200/102400 | noise MSE 0.02568 | 354.0 min
+update  60800/102400 | noise MSE 0.02545 | 363.0 min
+update  62400/102400 | noise MSE 0.02570 | 372.0 min
+update  64000/102400 | noise MSE 0.02538 | 381.0 min
+update  65600/102400 | noise MSE 0.02540 | 389.9 min
+update  67200/102400 | noise MSE 0.02514 | 398.9 min
+update  68800/102400 | noise MSE 0.02522 | 407.9 min
+update  70400/102400 | noise MSE 0.02541 | 412.2 min
+update  72000/102400 | noise MSE 0.02521 | 416.4 min
+update  73600/102400 | noise MSE 0.02509 | 420.5 min
+update  75200/102400 | noise MSE 0.02510 | 424.7 min
+update  76800/102400 | noise MSE 0.02503 | 428.8 min | gFID 27.146
+update  78400/102400 | noise MSE 0.02508 | 438.1 min
+update  80000/102400 | noise MSE 0.02493 | 442.3 min
+update  81600/102400 | noise MSE 0.02483 | 446.4 min
+update  83200/102400 | noise MSE 0.02512 | 450.6 min
+update  84800/102400 | noise MSE 0.02488 | 454.8 min
+update  86400/102400 | noise MSE 0.02492 | 458.9 min
+update  88000/102400 | noise MSE 0.02483 | 463.1 min
+update  89600/102400 | noise MSE 0.02471 | 467.2 min
+update  91200/102400 | noise MSE 0.02460 | 471.4 min
+update  92800/102400 | noise MSE 0.02483 | 475.6 min
+update  94400/102400 | noise MSE 0.02486 | 479.7 min
+update  96000/102400 | noise MSE 0.02474 | 483.9 min
+update  97600/102400 | noise MSE 0.02469 | 488.0 min
+update  99200/102400 | noise MSE 0.02451 | 492.2 min
+update 100800/102400 | noise MSE 0.02461 | 496.3 min
+update 102400/102400 | noise MSE 0.02482 | 500.5 min | gFID 22.906
+done in 505.6 min

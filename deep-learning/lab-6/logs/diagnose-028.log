@@ -1,0 +1,7 @@
+028-pixel-unet-w128 | real images noised to t=100 (signal 0.946), 11 steps back, eta 1.0 | FID 6.913
+028-pixel-unet-w128 | real images noised to t=250 (signal 0.722), 26 steps back, eta 1.0 | FID 9.350
+028-pixel-unet-w128 | real images noised to t=400 (signal 0.440), 41 steps back, eta 1.0 | FID 11.194
+028-pixel-unet-w128 | real images noised to t=550 (signal 0.214), 56 steps back, eta 1.0 | FID 13.230
+028-pixel-unet-w128 | real images noised to t=700 (signal 0.083), 71 steps back, eta 1.0 | FID 14.011
+028-pixel-unet-w128 | real images noised to t=850 (signal 0.026), 86 steps back, eta 1.0 | FID 14.552
+028-pixel-unet-w128 | real images noised to t=999 (signal 0.006), 101 steps back, eta 1.0 | FID 14.797

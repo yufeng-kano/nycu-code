@@ -1,0 +1,219 @@
+{
+ "run": "070-pixel-unet-w128-lr2e4-seed4",
+ "config": {
+  "backbone": "unet",
+  "unet_base": 128,
+  "unet_multipliers": [
+   1,
+   2,
+   4,
+   4
+  ],
+  "unet_attention_levels": [],
+  "dit_patch": 4,
+  "dit_hidden": 256,
+  "dit_depth": 8,
+  "dit_heads": 8,
+  "dropout": 0.1,
+  "prediction": "noise",
+  "diffusion_steps": 1000,
+  "beta_start": 0.0001,
+  "beta_end": 0.02,
+  "schedule": "linear",
+  "updates": 51200,
+  "batch_size": 128,
+  "accumulate": 2,
+  "lr": 0.0002,
+  "warmup_updates": 0,
+  "lr_schedule": "constant",
+  "ema_decay": 0.9999,
+  "extra_ema_decays": [],
+  "extra_ema_every": 1,
+  "final_steps": 250,
+  "max_grad_norm": 1.0,
+  "use_amp": true,
+  "seed": 4,
+  "eval_every": 51200,
+  "eval_count": 8189,
+  "sampling_method": "ddim",
+  "sampling_steps": 100,
+  "eta": 1.0,
+  "sample_seed": 12345,
+  "sample_batch": 128,
+  "save_every": 800
+ },
+ "parameters": 72628739,
+ "updates": 51200,
+ "minutes": 839.9,
+ "gfid": 13.696545582806834,
+ "sampler": "ddim 100 steps, eta 1.0, seed 12345, EMA weights",
+ "evaluations": [
+  {
+   "update": 51200,
+   "gfid": 13.696545582806834
+  }
+ ],
+ "final_scores": {},
+ "history": [
+  {
+   "update": 1600,
+   "noise_mse": 0.05054400419467129,
+   "minutes": 39.65786676009496
+  },
+  {
+   "update": 3200,
+   "noise_mse": 0.031127523207105698,
+   "minutes": 79.14030701716742
+  },
+  {
+   "update": 4800,
+   "noise_mse": 0.030186910799820908,
+   "minutes": 118.64984061320622
+  },
+  {
+   "update": 6400,
+   "noise_mse": 0.02937828281777911,
+   "minutes": 158.2226565718651
+  },
+  {
+   "update": 8000,
+   "noise_mse": 0.02871215240971651,
+   "minutes": 197.82508864005408
+  },
+  {
+   "update": 9600,
+   "noise_mse": 0.028082325108116493,
+   "minutes": 237.51831448872883
+  },
+  {
+   "update": 11200,
+   "noise_mse": 0.02814860019891057,
+   "minutes": 277.2527151624362
+  },
+  {
+   "update": 12800,
+   "noise_mse": 0.02775752646208275,
+   "minutes": 317.0686452229818
+  },
+  {
+   "update": 14400,
+   "noise_mse": 0.027594343030359597,
+   "minutes": 356.9147260069847
+  },
+  {
+   "update": 16000,
+   "noise_mse": 0.02720622112683486,
+   "minutes": 396.78281519412997
+  },
+  {
+   "update": 17600,
+   "noise_mse": 0.02714340936334338,
+   "minutes": 436.62879074017206
+  },
+  {
+   "update": 19200,
+   "noise_mse": 0.026636212141020223,
+   "minutes": 476.44434938033424
+  },
+  {
+   "update": 20800,
+   "noise_mse": 0.02669847787474282,
+   "minutes": 516.2827287515005
+  },
+  {
+   "update": 22400,
+   "noise_mse": 0.026458165579242632,
+   "minutes": 556.0943869789442
+  },
+  {
+   "update": 24000,
+   "noise_mse": 0.02633207494742237,
+   "minutes": 595.9118282159169
+  },
+  {
+   "update": 25600,
+   "noise_mse": 0.026322555254446343,
+   "minutes": 635.7279370943705
+  },
+  {
+   "update": 27200,
+   "noise_mse": 0.026100019182194956,
+   "minutes": 647.7028725584348
+  },
+  {
+   "update": 28800,
+   "noise_mse": 0.02579974056687206,
+   "minutes": 659.4408225258192
+  },
+  {
+   "update": 30400,
+   "noise_mse": 0.025913122571073473,
+   "minutes": 671.177940706412
+  },
+  {
+   "update": 32000,
+   "noise_mse": 0.025690114989993164,
+   "minutes": 682.9198597510656
+  },
+  {
+   "update": 33600,
+   "noise_mse": 0.025671636611223222,
+   "minutes": 694.6624875386556
+  },
+  {
+   "update": 35200,
+   "noise_mse": 0.02552630571764894,
+   "minutes": 706.4060544292132
+  },
+  {
+   "update": 36800,
+   "noise_mse": 0.02533993303484749,
+   "minutes": 718.2693763971329
+  },
+  {
+   "update": 38400,
+   "noise_mse": 0.02552612252358813,
+   "minutes": 730.0108298222224
+  },
+  {
+   "update": 40000,
+   "noise_mse": 0.025292919733328745,
+   "minutes": 741.7522311607996
+  },
+  {
+   "update": 41600,
+   "noise_mse": 0.02531121314270422,
+   "minutes": 753.4945063908895
+  },
+  {
+   "update": 43200,
+   "noise_mse": 0.025087816841551102,
+   "minutes": 765.3743535677592
+  },
+  {
+   "update": 44800,
+   "noise_mse": 0.024819372204947284,
+   "minutes": 777.1204689860344
+  },
+  {
+   "update": 46400,
+   "noise_mse": 0.024830198016134092,
+   "minutes": 788.8679953694343
+  },
+  {
+   "update": 48000,
+   "noise_mse": 0.024709136093151757,
+   "minutes": 800.612450671196
+  },
+  {
+   "update": 49600,
+   "noise_mse": 0.024751177534926682,
+   "minutes": 812.3535531878472
+  },
+  {
+   "update": 51200,
+   "noise_mse": 0.024377065747394226,
+   "minutes": 824.0915329138438
+  }
+ ]
+}

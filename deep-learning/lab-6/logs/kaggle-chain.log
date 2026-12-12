@@ -1,0 +1,180 @@
+2026-11-25T10:18:06Z session 1 (kernel a) pushed
+2026-11-25T10:22:11Z session 1 (kernel a): idksilver/lab6-unet-seeds-a has status "KernelWorkerStatus.ERROR"
+    [    0.0 min] inputs: ['/kaggle/input/datasets'] | bundle: [PosixPath('/kaggle/input/datasets/idksilver/lab6-bundle/bundle.tgz')]
+    [    0.0 min] restored 0 files: []
+    [    0.0 min] 0, Tesla T4, 15360 MiB
+    [    0.1 min]
+    [    0.1 min] 069-pixel-unet-w128-lr2e4-seed3: started on GPU 0
+    [    0.1 min] 070-pixel-unet-w128-lr2e4-seed4: started on GPU 1
+    [    0.4 min] 069-pixel-unet-w128-lr2e4-seed3:  "batch_size": 128, "accumulate": 1, "lr": 0.0002, "warmup_updates": 0, "lr_schedule": "constant", "ema_decay": 0.9999, "extra_ema_decays": [], "extra_ema_every": 1, "final_steps": 250, "max_grad_norm": 1.0, "use_amp": true, "seed": 3, "eval_every": 512
+    [    0.4 min] 070-pixel-unet-w128-lr2e4-seed4:  "batch_size": 128, "accumulate": 1, "lr": 0.0002, "warmup_updates": 0, "lr_schedule": "constant", "ema_decay": 0.9999, "extra_ema_decays": [], "extra_ema_every": 1, "final_steps": 250, "max_grad_norm": 1.0, "use_amp": true, "seed": 4, "eval_every": 512
+    [    0.4 min] 0, 961 MiB, 0 %
+    [    2.7 min] 069-pixel-unet-w128-lr2e4-seed3: exited with code 1 |  "batch_size": 128, "accumulate": 1, "lr": 0.0002, "warmup_updates": 0, "lr_schedule": "constant", "ema_decay": 0.9999, "extra_ema_decays": [], "extra_ema_every": 1, "final_steps": 250, "max_grad_norm": 1.0, "use_amp": true, "seed":
+    [    2.7 min] 069-pixel-unet-w128-lr2e4-seed3: stderr: in use. Of the allocated memory 13.88 GiB is allocated by PyTorch, and 319.14 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmenta
+    [    2.7 min] 070-pixel-unet-w128-lr2e4-seed4: exited with code 1 |  "batch_size": 128, "accumulate": 1, "lr": 0.0002, "warmup_updates": 0, "lr_schedule": "constant", "ema_decay": 0.9999, "extra_ema_decays": [], "extra_ema_every": 1, "final_steps": 250, "max_grad_norm": 1.0, "use_amp": true, "seed":
+    [    2.7 min] 070-pixel-unet-w128-lr2e4-seed4: stderr: in use. Of the allocated memory 13.88 GiB is allocated by PyTorch, and 319.14 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmenta
+    [    2.7 min] finished runs: [] of ['069-pixel-unet-w128-lr2e4-seed3', '070-pixel-unet-w128-lr2e4-seed4']
+    [    2.7 min] 32K	/kaggle/working/lab-6
+    [    2.7 min] MORE
+2026-11-25T10:22:12Z stopping the chain: the session did not complete
+2026-11-25T10:36:03Z session 1 again (kernel a, batch in two halves) pushed
+2026-11-25T21:59:16Z session 1 (kernel a): idksilver/lab6-unet-seeds-a has status "KernelWorkerStatus.COMPLETE"
+    [    0.0 min] inputs: ['/kaggle/input/datasets'] | bundle: [PosixPath('/kaggle/input/datasets/idksilver/lab6-bundle/bundle.tgz')]
+    [    0.1 min] restored 0 files: []
+    [    0.1 min] 0, Tesla T4, 15360 MiB
+    [    0.1 min]
+    [    0.1 min] 069-pixel-unet-w128-lr2e4-seed3: started on GPU 0
+    [    0.1 min] 070-pixel-unet-w128-lr2e4-seed4: started on GPU 1
+    [    0.4 min] 069-pixel-unet-w128-lr2e4-seed3:  "batch_size": 128, "accumulate": 2, "lr": 0.0002, "warmup_updates": 0, "lr_schedule": "constant", "ema_decay": 0.9999, "extra_ema_decays": [], "extra_ema_every": 1, "final_steps": 250, "max_grad_norm": 1.0, "use_amp": true, "seed": 3, "eval_every": 512
+    [    0.4 min] 070-pixel-unet-w128-lr2e4-seed4:  "batch_size": 128, "accumulate": 2, "lr": 0.0002, "warmup_updates": 0, "lr_schedule": "constant", "ema_decay": 0.9999, "extra_ema_decays": [], "extra_ema_every": 1, "final_steps": 250, "max_grad_norm": 1.0, "use_amp": true, "seed": 4, "eval_every": 512
+    [    0.4 min] 0, 805 MiB, 3 %
+    [   30.4 min] 069-pixel-unet-w128-lr2e4-seed3:  "batch_size": 128, "accumulate": 2, "lr": 0.0002, "warmup_updates": 0, "lr_schedule": "constant", "ema_decay": 0.9999, "extra_ema_decays": [], "extra_ema_every": 1, "final_steps": 250, "max_grad_norm": 1.0, "use_amp": true, "seed": 3, "eval_every": 512
+    [   30.4 min] 070-pixel-unet-w128-lr2e4-seed4:  "batch_size": 128, "accumulate": 2, "lr": 0.0002, "warmup_updates": 0, "lr_schedule": "constant", "ema_decay": 0.9999, "extra_ema_decays": [], "extra_ema_every": 1, "final_steps": 250, "max_grad_norm": 1.0, "use_amp": true, "seed": 4, "eval_every": 512
+    [   30.4 min] 0, 8573 MiB, 100 %
+    [   60.4 min] 069-pixel-unet-w128-lr2e4-seed3: update   1600/51200 | noise MSE 0.05023 | 46.7 min
+    [   60.4 min] 070-pixel-unet-w128-lr2e4-seed4: update   1600/51200 | noise MSE 0.05054 | 39.7 min
+    [   60.4 min] 0, 8573 MiB, 100 %
+    [   90.4 min] 069-pixel-unet-w128-lr2e4-seed3: update   1600/51200 | noise MSE 0.05023 | 46.7 min
+    [   90.4 min] 070-pixel-unet-w128-lr2e4-seed4: update   3200/51200 | noise MSE 0.03113 | 79.1 min
+    [   90.4 min] 0, 8573 MiB, 99 %
+    [  120.4 min] 069-pixel-unet-w128-lr2e4-seed3: update   3200/51200 | noise MSE 0.03125 | 93.1 min
+    [  120.4 min] 070-pixel-unet-w128-lr2e4-seed4: update   4800/51200 | noise MSE 0.03019 | 118.6 min
+    [  120.4 min] 0, 8573 MiB, 99 %
+    [  150.4 min] 069-pixel-unet-w128-lr2e4-seed3: update   4800/51200 | noise MSE 0.03034 | 139.6 min
+    [  150.4 min] 070-pixel-unet-w128-lr2e4-seed4: update   4800/51200 | noise MSE 0.03019 | 118.6 min
+    [  150.4 min] 0, 8573 MiB, 100 %
+    [  180.4 min] 069-pixel-unet-w128-lr2e4-seed3: update   4800/51200 | noise MSE 0.03034 | 139.6 min
+    [  180.4 min] 070-pixel-unet-w128-lr2e4-seed4: update   6400/51200 | noise MSE 0.02938 | 158.2 min
+    [  180.4 min] 0, 8573 MiB, 100 %
+    [  210.4 min] 069-pixel-unet-w128-lr2e4-seed3: update   6400/51200 | noise MSE 0.02921 | 186.3 min
+    [  210.4 min] 070-pixel-unet-w128-lr2e4-seed4: update   8000/51200 | noise MSE 0.02871 | 197.8 min
+    [  210.4 min] 0, 8573 MiB, 100 %
+    [  240.4 min] 069-pixel-unet-w128-lr2e4-seed3: update   8000/51200 | noise MSE 0.02910 | 233.2 min
+    [  240.4 min] 070-pixel-unet-w128-lr2e4-seed4: update   9600/51200 | noise MSE 0.02808 | 237.5 min
+    [  240.4 min] 0, 8573 MiB, 100 %
+    [  270.4 min] 069-pixel-unet-w128-lr2e4-seed3: update   8000/51200 | noise MSE 0.02910 | 233.2 min
+    [  270.4 min] 070-pixel-unet-w128-lr2e4-seed4: update   9600/51200 | noise MSE 0.02808 | 237.5 min
+    [  270.4 min] 0, 8573 MiB, 100 %
+    [  300.4 min] 069-pixel-unet-w128-lr2e4-seed3: update   9600/51200 | noise MSE 0.02843 | 280.1 min
+    [  300.4 min] 070-pixel-unet-w128-lr2e4-seed4: update  11200/51200 | noise MSE 0.02815 | 277.3 min
+    [  300.4 min] 0, 8573 MiB, 99 %
+    [  330.4 min] 069-pixel-unet-w128-lr2e4-seed3: update  11200/51200 | noise MSE 0.02800 | 327.1 min
+    [  330.4 min] 070-pixel-unet-w128-lr2e4-seed4: update  12800/51200 | noise MSE 0.02776 | 317.1 min
+    [  330.4 min] 0, 8573 MiB, 100 %
+    [  360.4 min] 069-pixel-unet-w128-lr2e4-seed3: update  11200/51200 | noise MSE 0.02800 | 327.1 min
+    [  360.4 min] 070-pixel-unet-w128-lr2e4-seed4: update  14400/51200 | noise MSE 0.02759 | 356.9 min
+    [  360.4 min] 0, 8573 MiB, 99 %
+    [  390.4 min] 069-pixel-unet-w128-lr2e4-seed3: update  12800/51200 | noise MSE 0.02776 | 374.1 min
+    [  390.4 min] 070-pixel-unet-w128-lr2e4-seed4: update  14400/51200 | noise MSE 0.02759 | 356.9 min
+    [  390.4 min] 0, 8573 MiB, 99 %
+    [  420.4 min] 069-pixel-unet-w128-lr2e4-seed3: update  12800/51200 | noise MSE 0.02776 | 374.1 min
+    [  420.4 min] 070-pixel-unet-w128-lr2e4-seed4: update  16000/51200 | noise MSE 0.02721 | 396.8 min
+    [  420.4 min] 0, 8573 MiB, 99 %
+    [  450.4 min] 069-pixel-unet-w128-lr2e4-seed3: update  14400/51200 | noise MSE 0.02756 | 421.2 min
+    [  450.4 min] 070-pixel-unet-w128-lr2e4-seed4: update  17600/51200 | noise MSE 0.02714 | 436.6 min
+    [  450.4 min] 0, 8573 MiB, 99 %
+    [  480.4 min] 069-pixel-unet-w128-lr2e4-seed3: update  16000/51200 | noise MSE 0.02721 | 468.2 min
+    [  480.4 min] 070-pixel-unet-w128-lr2e4-seed4: update  19200/51200 | noise MSE 0.02664 | 476.4 min
+    [  480.4 min] 0, 8573 MiB, 100 %
+    [  510.4 min] 069-pixel-unet-w128-lr2e4-seed3: update  16000/51200 | noise MSE 0.02721 | 468.2 min
+    [  510.4 min] 070-pixel-unet-w128-lr2e4-seed4: update  19200/51200 | noise MSE 0.02664 | 476.4 min
+    [  510.4 min] 0, 8573 MiB, 100 %
+    [  540.4 min] 069-pixel-unet-w128-lr2e4-seed3: update  17600/51200 | noise MSE 0.02709 | 515.3 min
+    [  540.4 min] 070-pixel-unet-w128-lr2e4-seed4: update  20800/51200 | noise MSE 0.02670 | 516.3 min
+    [  540.4 min] 0, 8573 MiB, 100 %
+    [  570.4 min] 069-pixel-unet-w128-lr2e4-seed3: update  19200/51200 | noise MSE 0.02686 | 562.3 min
+    [  570.4 min] 070-pixel-unet-w128-lr2e4-seed4: update  22400/51200 | noise MSE 0.02646 | 556.1 min
+    [  570.4 min] 0, 8573 MiB, 99 %
+    [  600.4 min] 069-pixel-unet-w128-lr2e4-seed3: update  19200/51200 | noise MSE 0.02686 | 562.3 min
+    [  600.4 min] 070-pixel-unet-w128-lr2e4-seed4: update  24000/51200 | noise MSE 0.02633 | 595.9 min
+    [  600.4 min] 0, 8573 MiB, 100 %
+    [  630.4 min] 069-pixel-unet-w128-lr2e4-seed3: update  20800/51200 | noise MSE 0.02679 | 609.4 min
+    [  630.4 min] 070-pixel-unet-w128-lr2e4-seed4: update  24000/51200 | noise MSE 0.02633 | 595.9 min
+    [  630.4 min] 0, 8573 MiB, 99 %
+    [  633.5 min] 069-pixel-unet-w128-lr2e4-seed3: stopped for the session limit | update  20800/51200 | noise MSE 0.02679 | 609.4 min
+    [  636.5 min] 070-pixel-unet-w128-lr2e4-seed4: stopped for the session limit | update  25600/51200 | noise MSE 0.02632 | 635.7 min
+    [  636.5 min] finished runs: [] of ['069-pixel-unet-w128-lr2e4-seed3', '070-pixel-unet-w128-lr2e4-seed4']
+    [  636.5 min] 2.2G	/kaggle/working/lab-6
+    [  636.5 min] MORE
+/tmp/claude-0/-jupyter-nycu-code-deep-learning-lab-6/ea34519e-07c9-44c2-9789-16e94ae8da8c/scratchpad/kaggle/b idksilver/lab6-unet-seeds-b real 11.0 h source: lab6-unet-seeds-a
+2026-11-25T21:59:19Z session 2 (kernel b) pushed: Kernel version 1 successfully pushed.  Please check progress at https://www.kaggle.com/code/idksilver/lab6-unet-seeds-b
+2026-11-26T08:34:51Z session 2 (kernel b): idksilver/lab6-unet-seeds-b has status "KernelWorkerStatus.COMPLETE"
+    [    0.0 min] inputs: ['/kaggle/input/datasets', '/kaggle/input/notebooks'] | bundle: [PosixPath('/kaggle/input/datasets/idksilver/lab6-bundle/bundle.tgz')]
+    [    0.3 min] restored 6 files: ['checkpoints/070-pixel-unet-w128-lr2e4-seed4.pt', 'checkpoints/069-pixel-unet-w128-lr2e4-seed3.pt', 'logs/070-pixel-unet-w128-lr2e4-seed4.err', 'logs/069-pixel-unet-w128-lr2e4-seed3.log', 'logs/070-pixel-unet-w128-lr2e4-seed4.log', 'logs/069-pixel-unet-w128-lr2e4-see
+    [    0.3 min] 0, Tesla T4, 15360 MiB
+    [    0.3 min]
+    [    0.3 min] 069-pixel-unet-w128-lr2e4-seed3: started on GPU 0
+    [    0.3 min] 070-pixel-unet-w128-lr2e4-seed4: started on GPU 1
+    [    0.6 min] 069-pixel-unet-w128-lr2e4-seed3: update  20800/51200 | noise MSE 0.02679 | 609.4 min
+    [    0.6 min] 070-pixel-unet-w128-lr2e4-seed4: update  25600/51200 | noise MSE 0.02632 | 635.7 min
+    [    0.6 min] 0, 769 MiB, 13 %
+    [   30.6 min] 069-pixel-unet-w128-lr2e4-seed3: update  22400/51200 | noise MSE 0.02641 | 654.7 min
+    [   30.6 min] 070-pixel-unet-w128-lr2e4-seed4:  "batch_size": 128, "accumulate": 2, "lr": 0.0002, "warmup_updates": 0, "lr_schedule": "constant", "ema_decay": 0.9999, "extra_ema_decays": [], "extra_ema_every": 1, "final_steps": 250, "max_grad_norm": 1.0, "use_amp": true, "seed": 4, "eval_every": 512
+    [   30.6 min] 0, 8613 MiB, 100 %
+    [   60.6 min] 069-pixel-unet-w128-lr2e4-seed3: update  22400/51200 | noise MSE 0.02641 | 654.7 min
+    [   60.6 min] 070-pixel-unet-w128-lr2e4-seed4: update  27200/51200 | noise MSE 0.02614 | 676.6 min
+    [   60.7 min] 0, 8613 MiB, 100 %
+    [   90.7 min] 069-pixel-unet-w128-lr2e4-seed3: update  24000/51200 | noise MSE 0.02631 | 698.1 min
+    [   90.7 min] 070-pixel-unet-w128-lr2e4-seed4: update  28800/51200 | noise MSE 0.02581 | 717.4 min
+    [   90.7 min] 0, 8613 MiB, 100 %
+    [  120.7 min] 069-pixel-unet-w128-lr2e4-seed3: update  25600/51200 | noise MSE 0.02634 | 741.5 min
+    [  120.7 min] 070-pixel-unet-w128-lr2e4-seed4: update  28800/51200 | noise MSE 0.02581 | 717.4 min
+    [  120.7 min] 0, 8613 MiB, 98 %
+    [  150.7 min] 069-pixel-unet-w128-lr2e4-seed3: update  25600/51200 | noise MSE 0.02634 | 741.5 min
+    [  150.7 min] 070-pixel-unet-w128-lr2e4-seed4: update  30400/51200 | noise MSE 0.02600 | 758.1 min
+    [  150.7 min] 0, 8613 MiB, 100 %
+    [  180.7 min] 069-pixel-unet-w128-lr2e4-seed3: update  27200/51200 | noise MSE 0.02630 | 784.8 min
+    [  180.7 min] 070-pixel-unet-w128-lr2e4-seed4: update  32000/51200 | noise MSE 0.02585 | 798.9 min
+    [  180.7 min] 0, 8613 MiB, 100 %
+    [  210.7 min] 069-pixel-unet-w128-lr2e4-seed3: update  28800/51200 | noise MSE 0.02617 | 828.0 min
+    [  210.7 min] 070-pixel-unet-w128-lr2e4-seed4: update  33600/51200 | noise MSE 0.02560 | 839.7 min
+    [  210.7 min] 0, 8613 MiB, 99 %
+    [  240.7 min] 069-pixel-unet-w128-lr2e4-seed3: update  30400/51200 | noise MSE 0.02592 | 871.0 min
+    [  240.7 min] 070-pixel-unet-w128-lr2e4-seed4: update  33600/51200 | noise MSE 0.02560 | 839.7 min
+    [  240.7 min] 0, 8613 MiB, 100 %
+    [  270.7 min] 069-pixel-unet-w128-lr2e4-seed3: update  30400/51200 | noise MSE 0.02592 | 871.0 min
+    [  270.7 min] 070-pixel-unet-w128-lr2e4-seed4: update  35200/51200 | noise MSE 0.02530 | 880.5 min
+    [  270.7 min] 0, 8613 MiB, 100 %
+    [  300.7 min] 069-pixel-unet-w128-lr2e4-seed3: update  32000/51200 | noise MSE 0.02576 | 914.0 min
+    [  300.7 min] 070-pixel-unet-w128-lr2e4-seed4: update  36800/51200 | noise MSE 0.02552 | 921.3 min
+    [  300.7 min] 0, 8613 MiB, 100 %
+    [  330.7 min] 069-pixel-unet-w128-lr2e4-seed3: update  33600/51200 | noise MSE 0.02551 | 957.1 min
+    [  330.7 min] 070-pixel-unet-w128-lr2e4-seed4: update  38400/51200 | noise MSE 0.02534 | 962.0 min
+    [  330.7 min] 0, 8613 MiB, 100 %
+    [  360.7 min] 069-pixel-unet-w128-lr2e4-seed3: update  33600/51200 | noise MSE 0.02551 | 957.1 min
+    [  360.7 min] 070-pixel-unet-w128-lr2e4-seed4: update  38400/51200 | noise MSE 0.02534 | 962.0 min
+    [  360.7 min] 0, 8613 MiB, 99 %
+    [  390.7 min] 069-pixel-unet-w128-lr2e4-seed3: update  35200/51200 | noise MSE 0.02559 | 1000.3 min
+    [  390.7 min] 070-pixel-unet-w128-lr2e4-seed4: update  40000/51200 | noise MSE 0.02532 | 1002.8 min
+    [  390.7 min] 0, 8613 MiB, 100 %
+    [  420.7 min] 069-pixel-unet-w128-lr2e4-seed3: update  36800/51200 | noise MSE 0.02548 | 1043.5 min
+    [  420.7 min] 070-pixel-unet-w128-lr2e4-seed4: update  41600/51200 | noise MSE 0.02506 | 1043.6 min
+    [  420.7 min] 0, 8613 MiB, 100 %
+    [  450.7 min] 069-pixel-unet-w128-lr2e4-seed3: update  36800/51200 | noise MSE 0.02548 | 1043.5 min
+    [  450.7 min] 070-pixel-unet-w128-lr2e4-seed4: update  43200/51200 | noise MSE 0.02508 | 1084.4 min
+    [  450.7 min] 0, 8613 MiB, 100 %
+    [  480.7 min] 069-pixel-unet-w128-lr2e4-seed3: update  38400/51200 | noise MSE 0.02524 | 1086.7 min
+    [  480.7 min] 070-pixel-unet-w128-lr2e4-seed4: update  43200/51200 | noise MSE 0.02508 | 1084.4 min
+    [  480.7 min] 0, 8613 MiB, 100 %
+    [  510.7 min] 069-pixel-unet-w128-lr2e4-seed3: update  40000/51200 | noise MSE 0.02513 | 1130.0 min
+    [  510.7 min] 070-pixel-unet-w128-lr2e4-seed4: update  44800/51200 | noise MSE 0.02467 | 1125.2 min
+    [  510.7 min] 0, 8613 MiB, 99 %
+    [  540.7 min] 069-pixel-unet-w128-lr2e4-seed3: update  40000/51200 | noise MSE 0.02513 | 1130.0 min
+    [  540.7 min] 070-pixel-unet-w128-lr2e4-seed4: update  46400/51200 | noise MSE 0.02478 | 1166.0 min
+    [  540.7 min] 0, 8613 MiB, 100 %
+    [  570.7 min] 069-pixel-unet-w128-lr2e4-seed3: update  41600/51200 | noise MSE 0.02515 | 1173.2 min
+    [  570.7 min] 070-pixel-unet-w128-lr2e4-seed4: update  46400/51200 | noise MSE 0.02478 | 1166.0 min
+    [  570.7 min] 0, 8613 MiB, 100 %
+    [  600.7 min] 069-pixel-unet-w128-lr2e4-seed3: update  43200/51200 | noise MSE 0.02495 | 1216.5 min
+    [  600.7 min] 070-pixel-unet-w128-lr2e4-seed4: update  48000/51200 | noise MSE 0.02461 | 1206.8 min
+    [  600.7 min] 0, 8613 MiB, 100 %
+    [  627.7 min] 069-pixel-unet-w128-lr2e4-seed3: stopped for the session limit | update  44800/51200 | noise MSE 0.02503 | 1259.7 min
+    [  630.7 min] 070-pixel-unet-w128-lr2e4-seed4: update  49600/51200 | noise MSE 0.02451 | 1247.6 min
+    [  630.7 min] 0, 0 MiB, 0 %
+    [  633.0 min] 070-pixel-unet-w128-lr2e4-seed4: stopped for the session limit | update  49600/51200 | noise MSE 0.02451 | 1247.6 min
+    [  633.0 min] finished runs: [] of ['069-pixel-unet-w128-lr2e4-seed3', '070-pixel-unet-w128-lr2e4-seed4']
+    [  633.0 min] 2.2G	/kaggle/working/lab-6
+    [  633.0 min] MORE
+/tmp/claude-0/-jupyter-nycu-code-deep-learning-lab-6/ea34519e-07c9-44c2-9789-16e94ae8da8c/scratchpad/kaggle/a idksilver/lab6-unet-seeds-a real 11.0 h source: lab6-unet-seeds-b
+2026-11-26T08:34:55Z session 3 (kernel a) pushed: Kernel version 3 successfully pushed.  Please check progress at https://www.kaggle.com/code/idksilver/lab6-unet-seeds-a
+2026-11-26T08:38:35Z chain driver stopped by hand: the 3090 finished the same runs, no further session will be pushed

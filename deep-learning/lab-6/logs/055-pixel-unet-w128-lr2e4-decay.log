@@ -1,0 +1,36 @@
+run 055-pixel-unet-w128-lr2e4-decay | unet parameters 72,628,739 | updates 51200
+config {"backbone": "unet", "unet_base": 128, "unet_multipliers": [1, 2, 4, 4], "unet_attention_levels": [], "dit_patch": 4, "dit_hidden": 256, "dit_depth": 8, "dit_heads": 8, "dropout": 0.1, "prediction": "noise", "diffusion_steps": 1000, "beta_start": 0.0001, "beta_end": 0.02, "schedule": "linear", "updates": 51200, "batch_size": 128, "lr": 0.0002, "warmup_updates": 0, "lr_schedule": "cosine", "ema_decay": 0.9999, "extra_ema_decays": [], "final_steps": 250, "max_grad_norm": 1.0, "use_amp": true, "seed": 0, "eval_every": 12800, "eval_count": 8189, "sampling_method": "ddim", "sampling_steps": 100, "eta": 1.0, "sample_seed": 12345, "sample_batch": 512, "save_every": 6400}
+update   1600/51200 | noise MSE 0.05115 | 6.2 min
+update   3200/51200 | noise MSE 0.03130 | 12.0 min
+update   4800/51200 | noise MSE 0.03003 | 17.9 min
+update   6400/51200 | noise MSE 0.02933 | 23.7 min
+update   8000/51200 | noise MSE 0.02886 | 29.6 min
+update   9600/51200 | noise MSE 0.02854 | 35.5 min
+update  11200/51200 | noise MSE 0.02814 | 41.3 min
+Downloading: "https://github.com/mseitzer/pytorch-fid/releases/download/fid_weights/pt_inception-2015-12-05-6726825d.pth" to /root/.cache/torch/hub/checkpoints/pt_inception-2015-12-05-6726825d.pth
+update  12800/51200 | noise MSE 0.02781 | 47.2 min | gFID 22.792
+update  14400/51200 | noise MSE 0.02750 | 61.6 min
+update  16000/51200 | noise MSE 0.02734 | 67.5 min
+update  17600/51200 | noise MSE 0.02699 | 73.3 min
+update  19200/51200 | noise MSE 0.02675 | 79.2 min
+update  20800/51200 | noise MSE 0.02690 | 85.1 min
+update  22400/51200 | noise MSE 0.02658 | 90.9 min
+update  24000/51200 | noise MSE 0.02627 | 96.8 min
+update  25600/51200 | noise MSE 0.02617 | 102.6 min | gFID 15.746
+update  27200/51200 | noise MSE 0.02595 | 116.8 min
+update  28800/51200 | noise MSE 0.02586 | 122.7 min
+update  30400/51200 | noise MSE 0.02567 | 128.5 min
+update  32000/51200 | noise MSE 0.02574 | 134.4 min
+update  33600/51200 | noise MSE 0.02548 | 140.3 min
+update  35200/51200 | noise MSE 0.02547 | 146.1 min
+update  36800/51200 | noise MSE 0.02511 | 152.0 min
+update  38400/51200 | noise MSE 0.02501 | 157.8 min | gFID 13.734
+update  40000/51200 | noise MSE 0.02482 | 172.0 min
+update  41600/51200 | noise MSE 0.02487 | 177.9 min
+update  43200/51200 | noise MSE 0.02490 | 183.7 min
+update  44800/51200 | noise MSE 0.02485 | 189.6 min
+update  46400/51200 | noise MSE 0.02469 | 195.5 min
+update  48000/51200 | noise MSE 0.02451 | 201.3 min
+update  49600/51200 | noise MSE 0.02460 | 207.2 min
+update  51200/51200 | noise MSE 0.02462 | 213.0 min | gFID 13.414
+done in 221.3 min

@@ -1,0 +1,2 @@
+040-pixel-dit-w384d12 | ddim 250 steps, eta 1, seed 12345 | gFID 20.590 | 26.9 min
+040-pixel-dit-w384d12 | ddim 200 steps, eta 1, seed 12345 | gFID 20.733 | 21.5 min

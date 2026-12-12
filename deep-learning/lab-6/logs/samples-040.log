@@ -1,0 +1,3 @@
+040-pixel-dit-w384d12 | ddim 150 steps, eta 1, seed 12345 | gFID 21.034 | 15.9 min
+040-pixel-dit-w384d12 | ddim 100 steps, eta 1, seed 12345 | gFID 22.908 | 11.0 min
+wrote /jupyter/nycu-code/deep-learning/lab-6/result/040-pixel-dit-w384d12.zip

@@ -1,0 +1,2 @@
+027-pixel-unet-b128 | ddim 250 steps, eta 1, seed 12345 | gFID 15.986 | 32.1 min
+wrote /jupyter/nycu-code/deep-learning/lab-6/result/027-pixel-unet-b128.zip

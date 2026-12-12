@@ -1,0 +1,2 @@
+059-pixel-unet-w128-lr2e4-seed2 | ddim 250 steps, eta 1, seed 12345 | gFID 10.866 | 20.4 min
+wrote /content/lab-6/result/059-pixel-unet-w128-lr2e4-seed2.zip

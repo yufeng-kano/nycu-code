@@ -1,0 +1,35 @@
+run 017-latent-dit-repa-c16 | dit parameters 32,480,672 | latents (16378, 16, 8, 8) std 1.000 | updates 51200
+config {"decoder_run": "016-decoder-c16", "backbone": "dit", "dit_hidden": 384, "dit_depth": 12, "dit_heads": 6, "unet_base": 256, "unet_multipliers": [1, 2], "dropout": 0.1, "repa_weight": 0.5, "repa_block": 4, "diffusion_steps": 1000, "beta_start": 0.0001, "beta_end": 0.02, "updates": 51200, "batch_size": 32, "lr": 0.0001, "ema_decay": 0.9999, "max_grad_norm": 1.0, "use_amp": true, "seed": 0, "eval_every": 12800, "sampling_steps": 100, "sample_seed": 12345, "sample_batch": 512}
+update   1600/51200 | noise MSE 0.26689 | repa MSE 0.71247 | 0.6 min
+update   3200/51200 | noise MSE 0.23495 | repa MSE 0.68075 | 1.1 min
+update   4800/51200 | noise MSE 0.22732 | repa MSE 0.67622 | 1.6 min
+update   6400/51200 | noise MSE 0.22483 | repa MSE 0.67184 | 2.2 min
+update   8000/51200 | noise MSE 0.22395 | repa MSE 0.67027 | 2.7 min
+update   9600/51200 | noise MSE 0.21986 | repa MSE 0.67027 | 3.3 min
+update  11200/51200 | noise MSE 0.22123 | repa MSE 0.66699 | 3.8 min
+update  12800/51200 | noise MSE 0.21842 | repa MSE 0.66667 | 4.3 min | gFID 89.739
+update  14400/51200 | noise MSE 0.21790 | repa MSE 0.66574 | 6.4 min
+update  16000/51200 | noise MSE 0.21714 | repa MSE 0.66484 | 6.9 min
+update  17600/51200 | noise MSE 0.21528 | repa MSE 0.66496 | 7.5 min
+update  19200/51200 | noise MSE 0.21567 | repa MSE 0.66336 | 8.0 min
+update  20800/51200 | noise MSE 0.21470 | repa MSE 0.66289 | 8.6 min
+update  22400/51200 | noise MSE 0.21633 | repa MSE 0.66104 | 9.1 min
+update  24000/51200 | noise MSE 0.21640 | repa MSE 0.66068 | 9.7 min
+update  25600/51200 | noise MSE 0.21627 | repa MSE 0.65868 | 10.2 min | gFID 81.158
+update  27200/51200 | noise MSE 0.21182 | repa MSE 0.66246 | 12.3 min
+update  28800/51200 | noise MSE 0.21243 | repa MSE 0.66057 | 12.9 min
+update  30400/51200 | noise MSE 0.21224 | repa MSE 0.65982 | 13.4 min
+update  32000/51200 | noise MSE 0.21319 | repa MSE 0.65779 | 13.9 min
+update  33600/51200 | noise MSE 0.21371 | repa MSE 0.65588 | 14.5 min
+update  35200/51200 | noise MSE 0.21235 | repa MSE 0.65847 | 15.0 min
+update  36800/51200 | noise MSE 0.21029 | repa MSE 0.65938 | 15.6 min
+update  38400/51200 | noise MSE 0.21143 | repa MSE 0.65953 | 16.1 min | gFID 75.730
+update  40000/51200 | noise MSE 0.21082 | repa MSE 0.65811 | 18.2 min
+update  41600/51200 | noise MSE 0.21016 | repa MSE 0.65927 | 18.7 min
+update  43200/51200 | noise MSE 0.21007 | repa MSE 0.65839 | 19.2 min
+update  44800/51200 | noise MSE 0.21053 | repa MSE 0.65757 | 19.8 min
+update  46400/51200 | noise MSE 0.20995 | repa MSE 0.65661 | 20.3 min
+update  48000/51200 | noise MSE 0.21015 | repa MSE 0.65606 | 20.9 min
+update  49600/51200 | noise MSE 0.20981 | repa MSE 0.65528 | 21.4 min
+update  51200/51200 | noise MSE 0.20843 | repa MSE 0.65735 | 22.0 min | gFID 72.506
+done in 23.5 min

@@ -1,0 +1,2 @@
+055-pixel-unet-w128-lr2e4-decay | ddim 250 steps, eta 1, seed 12345 | gFID 12.500 | 20.5 min
+wrote /content/lab-6/result/055-pixel-unet-w128-lr2e4-decay.zip

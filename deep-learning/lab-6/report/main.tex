@@ -1,0 +1,243 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[a4paper,top=1.6cm,bottom=1.6cm,left=2.2cm,right=2.2cm,footskip=0.8cm]{geometry}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage[table]{xcolor}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+
+% Fonts: PingFang TC for CJK, SF Pro for Latin
+\setmainfont{SF Pro Text}[BoldFont={* Semibold}, ItalicFont={* Regular Italic}, BoldItalicFont={* Semibold Italic}]
+\setsansfont{SF Pro Display}[BoldFont={* Semibold}]
+\setmonofont{SFNSMono.ttf}[Path=/jupyter/fonts/等寬/, Scale=0.88]
+\setCJKmainfont{PingFang.ttc}[Path=/jupyter/fonts/中文/, FontIndex=2, BoldFont=PingFang.ttc, BoldFeatures={FontIndex=10}]
+\setCJKsansfont{PingFang.ttc}[Path=/jupyter/fonts/中文/, FontIndex=2, BoldFont=PingFang.ttc, BoldFeatures={FontIndex=10}]
+\setCJKmonofont{PingFang.ttc}[Path=/jupyter/fonts/中文/, FontIndex=2]
+\xeCJKsetup{CJKecglue={\hskip 0.25em plus 0.08em minus 0.04em}}
+\xeCJKDeclareCharClass{Default}{"2013, "2212, "2192, "00D7, "221A, "2248}
+
+% Spacing: 10.5pt on 17.5pt leading for body text
+\renewcommand{\normalsize}{\fontsize{10.5pt}{17.5pt}\selectfont}
+\renewcommand{\small}{\fontsize{9.5pt}{14.5pt}\selectfont}
+\renewcommand{\footnotesize}{\fontsize{8.5pt}{12.5pt}\selectfont}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+
+\definecolor{accent}{HTML}{2A78D6}
+\definecolor{ink}{HTML}{1D1D1F}
+\definecolor{muted}{HTML}{6E6E73}
+\definecolor{rule}{HTML}{D2D2D7}
+
+\setlist{nosep,leftmargin=1.1em,topsep=2pt,itemsep=2pt}
+\setlist[itemize]{label=\textcolor{accent}{\raisebox{0.1ex}{$\bullet$}}}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\cfoot{\footnotesize\color{muted}\thepage\ / \pageref*{LastPage}}
+\pagestyle{fancy}
+
+\titleformat{\section}{\sffamily\bfseries\fontsize{13pt}{18pt}\selectfont}{\textcolor{accent}{\thesection}}{0.6em}{}
+\titlespacing*{\section}{0pt}{9pt}{3pt}
+
+\captionsetup{font={footnotesize,color=muted},labelfont={bf,color=ink},labelsep=quad,skip=4pt}
+\captionsetup[table]{name=表,position=top}
+\captionsetup[figure]{name=圖}
+\arrayrulecolor{rule}
+\renewcommand{\arraystretch}{1.12}
+
+% alpha-bar (cumulative product of alpha); SF Pro has no precomposed glyph
+\newcommand{\abar}{\leavevmode\hbox{α\llap{\raisebox{1.25ex}{\rule{0.5em}{0.055ex}}\kern0.02em}}}
+% key numbers
+\newcommand{\unetlocal}{10.82}   % local FID of student_outputs/DDPM/images.zip (DDPM 1,000 steps)
+\newcommand{\unetkaggle}{11.59}  % Kaggle public, submission 59091578, 2026-11-29
+\newcommand{\ditlocal}{13.52}    % local FID of student_outputs/DiT/images.zip (DDIM 250 steps, eta 1)
+
+\newcommand{\keynum}[2]{%
+  \begin{tabular}[t]{@{}c@{}}
+    {\sffamily\bfseries\fontsize{17pt}{20pt}\selectfont #1}\\[1pt]
+    {\footnotesize\color{muted}#2}
+  \end{tabular}}
+
+\begin{document}
+\color{ink}
+
+{\sffamily\bfseries\fontsize{18pt}{24pt}\selectfont DL Lab 6　Flowers102 擴散模型影像生成}\hfill
+{\color{muted}黃毓峰　315834011}
+
+\vspace{4pt}
+{\renewcommand{\arraystretch}{1}%
+\begin{tabularx}{\linewidth}{@{}*{4}{>{\centering\arraybackslash}X}@{}}
+\arrayrulecolor{ink}\toprule[0.8pt]\addlinespace[5pt]
+\keynum{32.40 → \unetlocal}{U-Net 本地 FID，範本 → 最終} &
+\keynum{\unetkaggle}{U-Net 的 Kaggle public} &
+\keynum{97.80 → \ditlocal}{DiT 本地 FID，範本 → 最終} &
+\keynum{0.49}{U-Net 5 個種子的標準差} \\
+\addlinespace[3pt]\arrayrulecolor{rule}\bottomrule
+\end{tabularx}}
+
+\section{任務、模型與評估}
+Flowers102 共 8,189 張 64×64 RGB 花朵影像，正規化到 [−1, 1]，不用標籤，做無條件生成。
+兩個模型都用 DDPM 訓練：1,000 個擴散步，β 從 10\textsuperscript{−4} 線性增加到 0.02。
+加噪是 x\textsubscript{t} = √\abar\textsubscript{t}·x\textsubscript{0} + √(1 − \abar\textsubscript{t})·ε，網路看 x\textsubscript{t} 和 t 預測 ε，loss 是兩者的 MSE。
+
+評估用本地 FID：pytorch-fid 的 Inception 特徵，參考集是全部 8,189 張真實影像，每個設定都生成 8,189 張、取樣 seed 12345。
+真實資料隨機分兩半互比是 8.23，樣本數本身就有幾分的下限。
+同一個 zip 本地 \unetlocal、Kaggle \unetkaggle，兩者約差 0.8；本地分數只用來比較自己的 run。
+
+\section{架構與實作}
+\begin{minipage}[t]{0.53\linewidth}
+\raggedright\setlength{\parskip}{4pt}
+\textbf{擴散過程}　依範本補完 \texttt{q\_sample}（上式，噪音由呼叫端給）與 \texttt{ddpm\_step}：先由預測的 ε 還原 x\textsubscript{0} 並裁到 [−1, 1]，再用後驗係數算 x\textsubscript{t−1} 的平均，t = 0 時不加噪音。
+訓練迴圈每張圖均勻抽 t，以 float32 算 MSE。
+範本的 EMA 0.9999、混合精度、梯度裁剪 1.0 都保留。
+
+\textbf{U-Net}　時間 t 先做 sinusoidal 編碼，經 MLP 成 256 維條件。
+編碼器四層，解析度 64 → 32 → 16 → 8，每層兩個殘差塊，層間用 4×4 stride 2 卷積下採樣。
+殘差塊是 GroupNorm → SiLU → 3×3 卷積，加上投影後的時間條件（在高寬上廣播），再 GroupNorm → SiLU → dropout → 卷積，最後加 shortcut。
+8×8 瓶頸有一層 4 頭自注意力。
+解碼器每層先串接編碼器同解析度的特徵，再用最近鄰上採樣加 3×3 卷積放大。
+
+\textbf{DiT}　把影像切成 P×P 的 patch 當 token，線性嵌入後加固定的 2D sin-cos 位置編碼；patch 2 時是 32×32 = 1,024 個 token。
+每個 DiT block 用 adaLN：時間條件經 MLP 產生注意力和 MLP 兩個分支各自的 shift、scale、gate。
+分支輸入先 LayerNorm，再乘 (1 + scale) 加 shift，分支輸出乘 gate 後殘差相加。
+gate 初始化為零，所以每個 block 一開始是恆等映射。
+最後一層 adaLN 加線性層輸出每個 patch 的噪音，再 unpatchify 回影像。
+\end{minipage}\hfill
+\begin{minipage}[t]{0.435\linewidth}
+\vspace{-4pt}
+\captionof{table}{兩本最終 notebook 的設定。只改設定格，範本值留在註解；訓練 seed 0，RTX 3090 Ti}
+\label{tab:cfg}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash\leavevmode\color{muted}}p{1.3cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\toprule
+ & U-Net & DiT \\
+\midrule
+結構 & 寬度 128，倍率 1 / 2 / 4 / 4（範本 64） & patch 2，寬 384，深 12，6 頭（範本 4 / 256 / 8 / 8） \\
+參數量 & 72.6M & 32.5M \\
+Batch & 128（範本 32） & 64 \\
+學習率 & Adam 2×10\textsuperscript{−4}（範本 10\textsuperscript{−4}） & 同左 \\
+Dropout & 0.1 & 0（範本 0.1） \\
+訓練 & 800 epoch，51,181 次更新，6.1 小時 & 1,600 epoch，204,724 次更新，19.4 小時 \\
+匯出 & DDPM 1,000 步，2.6 小時 & DDIM 250 步，eta 1，0.9 小時 \\
+本地 FID & \textbf{\unetlocal}（Kaggle \unetkaggle） & \textbf{\ditlocal} \\
+\bottomrule
+\end{tabularx}
+
+\vspace{3pt}
+{\footnotesize\color{muted}更新次數略少於 51,200 和 204,800，是混合精度跳過梯度溢位的步。}
+\end{minipage}
+
+\section{從範本到最終配方}
+實驗用和 notebook 訓練步驟相同的腳本跑（\texttt{scripts/lib/pixel.py}），一次改一個設定。表 \ref{tab:runs} 是主線，數字都是本地 FID，DDIM eta 1。
+
+\begin{table}[H]
+\centering\small
+\caption{主線的 run，每列相對上一列只改「改動」欄。100 步用於訓練中監看，最終比較用 250 步。範本 notebook 原本的匯出（DDIM 100 步，eta 0）是 U-Net 32.40、DiT 97.80}
+\label{tab:runs}
+\begin{tabularx}{\linewidth}{@{}l l >{\raggedright\arraybackslash}X r r r@{}}
+\toprule
+模型 & 編號 & 改動 & 更新次數 & 100 步 & 250 步 \\
+\midrule
+\multirow{4}{*}{U-Net} & 範本 & 寬度 64，batch 32，學習率 10\textsuperscript{−4} & 51,200 & 25.45 & 23.21 \\
+ & 027 & batch 32 → 128 & 51,200 & 18.42 & 15.99 \\
+ & 028 & 寬度 64 → 128 & 51,200 & 15.01 & 12.17 \\
+ & 038 & 學習率 10\textsuperscript{−4} → 2×10\textsuperscript{−4}：U-Net 最終配方 & 51,200 & 13.82 & 11.42 \\
+\midrule
+\multirow{7}{*}{DiT} & 範本 & patch 4，寬 256，深 8，batch 32 & 51,200 & 88.11 & 92.35 \\
+ & 030 & batch 32 → 128 & 51,200 & 70.02 & – \\
+ & 037 & dropout 0.1 → 0，學習率 2×10\textsuperscript{−4} & 51,200 & 52.59 & 55.66 \\
+ & 039 & 訓練 4 倍長 & 204,800 & 28.30 & 28.99 \\
+ & 040 & 寬 256 → 384，深 8 → 12 & 102,400 & 22.91 & 20.59 \\
+ & 063 & patch 4 → 2（token 256 → 1,024） & 102,400 & 16.61 & 14.85 \\
+ & 064 & batch 128 → 64，更新次數加倍：DiT 最終配方 & 204,800 & 14.07 & 12.71 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/curves.pdf}
+\caption{(a) 兩本 notebook 每個 epoch 的平均 noise MSE。(b) 腳本 run 在訓練中的 FID：U-Net 三個種子（038、049、059）；DiT patch 2 是 064 續訓到 409,600 次（067）；DiT patch 4 是 040 → 042 → 048。空心菱形是 patch 2 的 250 步分數。}
+\label{fig:curves}
+\end{figure}
+
+\begin{figure}[!b]
+\centering
+\includegraphics[width=\linewidth]{figures/samples.pdf}
+\caption{兩本 notebook 匯出的 images.zip 前 32 張，沒有挑選。兩者都能生成清楚的單朵花和合理的背景；DiT 有較多花瓣糊成一片、形狀不完整的樣本，和它較高的 FID 一致。}
+\label{fig:samples}
+\end{figure}
+
+
+\begin{itemize}
+  \item \textbf{加噪音的取樣和步數}：同一組範本 U-Net 權重，DDIM 每步重新加噪音（eta 1）從 32.63 降到 25.45，250 步再到 23.21。100 步和 250 步對模型的排名不一致，所以最終比較一律用 250 步。
+  \item \textbf{U-Net 靠 batch、寬度和學習率}：三項合計 25.45 → 13.82。訓練更久反而變差：038 續訓到 76,800 次時 250 步是 12.70。
+  \item \textbf{DiT 缺的是訓練量和 token 數}：範本 DiT 在 51,200 次時還遠沒收斂。加大模型、加長訓練、patch 改 2 都各降好幾分。
+  \item \textbf{DiT 在 20 萬次後過擬合}：圖 \ref{fig:curves}b 的 patch 2 在 256,000 到 307,200 次最好（250 步 12.35），409,600 次升到 16.01，訓練 loss 卻持續下降。307,200 次只比 204,800 次好 0.36，小於種子差異，notebook 又要多 10 小時，所以停在 204,800 次。
+\end{itemize}
+
+\section{對照實驗：種子差異、寬度與取樣器}
+\begin{minipage}[t]{0.46\linewidth}
+\vspace{0pt}
+\includegraphics[width=\linewidth]{figures/seeds.pdf}
+\captionof{figure}{每個配方換訓練種子後的 250 步 FID，黑線是平均。DiT patch 2 的第三點是 DiT notebook。}
+\label{fig:seeds}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.51\linewidth}
+\vspace{0pt}\raggedright\setlength{\parskip}{4pt}
+U-Net 寬度 128 和 192 的其他設定、更新次數都相同。只跑一個種子時，寬度 192 的 045 是 10.83，比 038 的 11.42 好 0.59。
+補跑種子後，寬度 128 的五個種子落在 10.87 到 12.24，平均 11.54；寬度 192 的三個種子平均 11.66。
+兩者沒有差別，寬度 192 卻要約 1.8 倍的訓練時間和 22 GB 記憶體，所以最終選寬度 128。
+
+所以單一 run 差距小於約 1 分時不能下結論。DiT notebook 的 \ditlocal 和兩個腳本種子（12.71、12.93）同配方，差距也在這個範圍內。
+\end{minipage}
+
+\vspace{4pt}
+\begin{minipage}[t]{0.46\linewidth}
+\vspace{0pt}
+\captionof{table}{同一組權重換取樣器（本地 FID）}
+\label{tab:sampler}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X r r r@{}}
+\toprule
+權重 & DDIM 100 & DDIM 250 & DDPM 1000 \\
+\midrule
+U-Net 038 & 13.82 & 11.42 & \textbf{10.82} \\
+U-Net 045 & 12.13 & 10.83 & \textbf{10.76} \\
+DiT 048 & 15.12 & \textbf{14.10} & 14.70 \\
+\bottomrule
+\end{tabularx}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.51\linewidth}
+\vspace{0pt}\raggedright
+取樣器只換取樣、不重訓（表 \ref{tab:sampler}）。U-Net 用完整 1,000 步的 DDPM 最好，再降 0.1 到 0.6；DiT 反而在 250 步最好，1,000 步變差。
+因此 U-Net notebook 用 DDPM 1,000 步匯出（2.6 小時），DiT 用 DDIM 250 步。
+\end{minipage}
+
+\section{失敗的嘗試與限制}
+\begin{itemize}
+  \item \textbf{Representation autoencoder 的 latent 擴散}：自己訓練 DINO 式的 ViT 編碼器和解碼器，在 8×8 latent 上訓練 DiT 並加 REPA 對齊損失。batch 256 時最好 39.96，仍輸給範本預算的像素 U-Net（32.40）；解碼器重建的 FID 就有 15.03，因此放棄。
+  \item \textbf{訓練與排程的變化}：cosine noise schedule 14.73（038 是 11.42）；學習率 cosine 衰減，U-Net 12.50、DiT 26.13（040 是 20.59）；學習率 3×10\textsuperscript{−4} 13.37；16×16 加注意力 12.47；寬度 256 在一半訓練量時就落後，提早停掉。範本 DiT 改輸出 x\textsubscript{0} 或 velocity、在模型內換回 ε（loss 不變）：x\textsubscript{0} 變差，velocity 只好 3 分，沒有採用。
+  \item \textbf{限制}：多數消融只有一個種子，小於 1 分的差距（例如 dropout 0.2 的 11.98）不可靠。本地和 Kaggle 只校準過一次。DiT 一直輸 U-Net，加長訓練又會過擬合，需要更強的正則化才可能追上；單本 DiT notebook 已要 20 小時，沒有再試。
+\end{itemize}
+
+\section{最終模型}
+\begin{tabularx}{\linewidth}{@{}>{\color{muted}}l >{\raggedright\arraybackslash}X@{}}
+\toprule
+Kaggle 繳交 & U-Net notebook 的 \texttt{images.zip}，本地 \unetlocal，Kaggle public \unetkaggle \\
+U-Net & \texttt{student\_outputs/DDPM/outputs/model\_weight/DDPM\_EMA\_weights.pth}（EMA，第 800 epoch）；DDPM 1,000 步；取樣 seed 12345，訓練 seed 0 \\
+DiT & \texttt{student\_outputs/DiT/outputs/model\_weight/DiT\_EMA\_weights.pth}（EMA，第 1,600 epoch）；DDIM 250 步，eta 1；取樣 seed 12345，訓練 seed 0 \\
+\bottomrule
+\end{tabularx}
+
+\end{document}

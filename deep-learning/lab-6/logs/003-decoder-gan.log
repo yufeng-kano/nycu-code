@@ -1,0 +1,20 @@
+run 003-decoder-gan | decoder parameters 14,369,088 | steps/epoch 63 | epochs 300
+config {"encoder_run": "001-dino-vit", "last_k": 4, "width": 384, "depth": 8, "heads": 6, "perceptual_weight": 1.0, "perceptual_layers": [3, 6, 9, 12], "gan_weight": 0.75, "gan_start_epoch": 100, "discriminator_layers": [3, 6, 9, 12], "discriminator_width": 256, "noise_tau": 0.8, "epochs": 300, "batch_size": 128, "lr": 0.0002, "min_lr": 2e-05, "warmup_epochs": 5, "betas": [0.5, 0.9], "ema_decay": 0.999, "seed": 0, "eval_every": 50}
+epoch    1/300 | l1 0.4859 | perceptual 0.9981 | generator 0.0000 | discriminator 0.0000 | gan scale 0.000 | lr 4.00e-05 | 0.1 min
+epoch    2/300 | l1 0.3157 | perceptual 0.4971 | generator 0.0000 | discriminator 0.0000 | gan scale 0.000 | lr 8.00e-05 | 0.2 min
+epoch    3/300 | l1 0.2614 | perceptual 0.4085 | generator 0.0000 | discriminator 0.0000 | gan scale 0.000 | lr 1.20e-04 | 0.3 min
+epoch   10/300 | l1 0.1753 | perceptual 0.2151 | generator 0.0000 | discriminator 0.0000 | gan scale 0.000 | lr 2.00e-04 | 0.9 min
+epoch   20/300 | l1 0.1489 | perceptual 0.1541 | generator 0.0000 | discriminator 0.0000 | gan scale 0.000 | lr 1.99e-04 | 1.8 min
+epoch   30/300 | l1 0.1357 | perceptual 0.1309 | generator 0.0000 | discriminator 0.0000 | gan scale 0.000 | lr 1.97e-04 | 2.6 min
+epoch   40/300 | l1 0.1276 | perceptual 0.1157 | generator 0.0000 | discriminator 0.0000 | gan scale 0.000 | lr 1.94e-04 | 3.5 min
+epoch   50/300 | l1 0.1216 | perceptual 0.1051 | generator 0.0000 | discriminator 0.0000 | gan scale 0.000 | lr 1.90e-04 | 4.4 min | rFID 62.777 | PSNR 23.16
+epoch   60/300 | l1 0.1191 | perceptual 0.1012 | generator 0.0000 | discriminator 0.0000 | gan scale 0.000 | lr 1.85e-04 | 5.5 min
+epoch   70/300 | l1 0.1148 | perceptual 0.0942 | generator 0.0000 | discriminator 0.0000 | gan scale 0.000 | lr 1.79e-04 | 6.4 min
+epoch   80/300 | l1 0.1123 | perceptual 0.0900 | generator 0.0000 | discriminator 0.0000 | gan scale 0.000 | lr 1.73e-04 | 7.3 min
+epoch   90/300 | l1 0.1099 | perceptual 0.0866 | generator 0.0000 | discriminator 0.0000 | gan scale 0.000 | lr 1.66e-04 | 8.2 min
+epoch  100/300 | l1 0.1066 | perceptual 0.0809 | generator 0.0000 | discriminator 1.7602 | gan scale 0.000 | lr 1.58e-04 | 9.1 min | rFID 23.663 | PSNR 25.53
+epoch  110/300 | l1 0.1189 | perceptual 0.0947 | generator 0.0154 | discriminator 2.0001 | gan scale 185.495 | lr 1.49e-04 | 11.3 min
+epoch  120/300 | l1 0.1162 | perceptual 0.0899 | generator 0.0151 | discriminator 2.0000 | gan scale 387.917 | lr 1.41e-04 | 13.4 min
+epoch  130/300 | l1 0.1143 | perceptual 0.0857 | generator 0.0145 | discriminator 2.0000 | gan scale 645.411 | lr 1.31e-04 | 15.4 min
+epoch  140/300 | l1 0.1122 | perceptual 0.0831 | generator 0.0147 | discriminator 2.0000 | gan scale 702.079 | lr 1.22e-04 | 17.4 min
+epoch  150/300 | l1 0.1104 | perceptual 0.0799 | generator 0.0146 | discriminator 2.0000 | gan scale 706.784 | lr 1.12e-04 | 19.4 min | rFID 16.012 | PSNR 25.81

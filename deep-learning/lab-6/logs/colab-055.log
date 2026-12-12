@@ -1,0 +1,32 @@
+01:57:05 creating unet055 on A100 for 055-pixel-unet-w128-lr2e4-decay
+
+
+ok
+01:59:28 uploaded lab6-code.tar.gz
+
+
+checkpoints
+logs
+resized_flowers102
+result
+scripts
+NVIDIA A100-SXM4-40GB
+ 
+
+
+started
+01:59:32 training started
+02:36:16 checkpoint mirrored
+03:11:28 checkpoint mirrored
+03:46:55 checkpoint mirrored
+04:24:09 checkpoint mirrored
+04:58:35 checkpoint mirrored
+05:31:53 checkpoint mirrored
+06:02:55 remote job finished
+-rw-r--r-- 1 root root 1162440357 Nov 23 06:04 /jupyter/nycu-code/deep-learning/lab-6/checkpoints/055-pixel-unet-w128-lr2e4-decay.pt
+-rw-r--r-- 1 root root   70530580 Nov 23 06:03 /jupyter/nycu-code/deep-learning/lab-6/result/055-pixel-unet-w128-lr2e4-decay.zip
+
+
+06:04:16 session stopped
+055-pixel-unet-w128-lr2e4-decay | ddim 250 steps, eta 1, seed 12345 | gFID 12.500 | 20.5 min
+wrote /content/lab-6/result/055-pixel-unet-w128-lr2e4-decay.zip

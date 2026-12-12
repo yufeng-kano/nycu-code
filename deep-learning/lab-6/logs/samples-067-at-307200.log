@@ -1,0 +1,2 @@
+067-at-307200 | ddim 250 steps, eta 1, seed 12345 | gFID 12.346 | 133.9 min
+wrote /jupyter/nycu-code/deep-learning/lab-6/result/067-at-307200.zip
