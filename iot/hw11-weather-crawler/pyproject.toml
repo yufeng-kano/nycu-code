@@ -1,0 +1,9 @@
+[project]
+name = "iottalk-hw11-weather-crawler"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "beautifulsoup4>=4.12",
+    "paho-mqtt~=2.1.0",
+    "requests>=2.32",
+]
