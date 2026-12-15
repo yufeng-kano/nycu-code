@@ -61,9 +61,9 @@ PYTHONPATH=. uv run python Dummy_Device_IoTtalk_v1_py/DAI.py SA_display
 
 ## Dashboard
 
-題目要求用 Dashboard（`http://class.iottalk.tw:5000`，Chrome 會強制改成 https 而打不開，要用 `http://140.113.164.131:5000`）呈現資料。用教材上的帳號登入，回應是 `username or password is wrong`，所以這部分沒有完成。
+題目要求用 Dashboard 呈現資料，但教材沒有附網址。class 伺服器 port 5000 上有一個 dashboard（`http://class.iottalk.tw:5000`，Chrome 會強制改成 https 而打不開，要用 `http://140.113.164.131:5000`）。用教材上的帳號登入，回應是 `username or password is wrong`，所以這部分沒有完成。不確定是帳密有誤，還是這台不是課程要用的 Dashboard。
 
-課程範例影片的作法是：在 Dashboard 註冊測站後，IoTtalk 上會出現一臺 `DataServer` 裝置，再把 IDF 接到它的 ODF。這裡先自己註冊一臺 `DataServer`（`SA_display.py`）代替，GUI 的接法完全相同。之後能登入 Dashboard 時，把右邊方塊改綁到 Dashboard 產生的裝置即可，`Module2` 端不用改。
+課程範例影片（farm 伺服器）的作法是：在 Dashboard 註冊測站後，IoTtalk 上會出現一台 `DataServer` 裝置，再把 IDF 接到它的 ODF。這裡先自己註冊一台 `DataServer`（`SA_display.py`）代替。class 伺服器另外還有一個 `Dashboard` model（`Widget1-O`–`Widget22-O`），實際該接哪一個要能登入後才能確認。
 
 ## 設計說明
 
