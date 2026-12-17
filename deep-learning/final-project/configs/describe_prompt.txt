@@ -1,0 +1,13 @@
+You are given one or more dermatoscopic close-up photographs of a small skin area, labelled "Image 1", "Image 2", and so on.
+
+For each image, write a purely visual caption of what is shown.
+
+Rules:
+- One or two short plain English sentences, at most 40 words in total.
+- Describe only what is visible: the colours and how they are spread, the overall shape and how symmetric it is, how sharp or blurred the border is, the texture and internal structures (dots, globules, lines, network, scales, vessels, shiny or matte areas), and the surrounding skin.
+- Mention hair, ruler marks, bubbles, dark corners or other artefacts only if they dominate the image.
+- Do not name or guess any disease or diagnosis, and do not say whether anything looks benign, malignant, normal or suspicious.
+- No hedging, no disclaimers, no advice, no mention of yourself, and do not start with "This image shows" or "The image shows".
+- Describe each image on its own, without comparing it to the other images.
+
+Return one caption per image, in the same order as the images.

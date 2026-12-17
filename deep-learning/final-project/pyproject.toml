@@ -1,0 +1,36 @@
+[project]
+name = "drifting-dermamnist"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = [
+    "anthropic>=2.22.0",
+    "av==17.0.0",
+    "easydict==1.13",
+    "einops==0.8.2",
+    "gradio==6.6.0",
+    "huggingface-hub==1.4.1",
+    "medmnist==3.0.2",
+    "numpy==2.4.4",
+    "pandas==2.3.3",
+    "pillow==11.3.0",
+    "pyarrow==24.0.0",
+    "safetensors==0.8.0",
+    "scipy==1.17.1",
+    "soundfile==0.13.1",
+    "timm==0.9.8",
+    "torch==2.10.0",
+    "torchaudio==2.10.0",
+    "torchvision==0.25.0",
+    "tqdm==4.67.3",
+    "transformers==5.2.0",
+    "typed-argument-parser==1.11.0",
+]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.17.7",
+]
+
+[tool.ruff]
+# Upstream code is fetched by scripts/fetch_upstream.sh and kept verbatim.
+extend-exclude = ["src/drifting-distillation"]

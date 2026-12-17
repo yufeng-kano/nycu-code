@@ -1,0 +1,4 @@
+# DermaMNIST baseline with CLIP as the encoder. Use after the DINOv3 baseline config
+# (later files win): scripts/run.sh dermadrift.distill --config configs/dermamnist_dinov3.args configs/dermamnist_clip.args
+--out_dir outputs/dermamnist/clip_noise_ipc10
+--backbone clip

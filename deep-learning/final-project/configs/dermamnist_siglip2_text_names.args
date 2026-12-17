@@ -1,0 +1,10 @@
+# Text term with the 7 class names (dermadrift.text_features --class_names).
+# Use after the DermaMNIST baseline config (later files win, so out_dir comes from here):
+#   scripts/run.sh dermadrift.distill --config configs/<baseline>.args configs/dermamnist_siglip2_text_names.args
+# text_weight 1.0: on class 3 the gradient of the text term on the synthetic images is
+# 0.2-0.45 of the drifting-loss gradient (measured at step 0 and step 200), so drifting dominates.
+--out_dir outputs/dermamnist/siglip2_text_names
+--backbone siglip2
+--mode cls_grid
+--text_features data/text/class_names.pt
+--text_weight 1.0

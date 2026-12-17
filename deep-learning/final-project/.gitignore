@@ -1,0 +1,5 @@
+CLAUDE.local.md
+.env
+src/drifting-distillation/
+data/
+outputs/

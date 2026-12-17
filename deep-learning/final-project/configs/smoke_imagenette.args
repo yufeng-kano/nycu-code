@@ -1,0 +1,10 @@
+# Smoke test of the distillation entry point: ImageNette class 1, 200 steps, no torch.compile.
+--data_dir data/imagenette2/train
+--out_dir outputs/smoke/distill-entry/ours
+--classes 1
+--num_images 10
+--backbone dinov3
+--mode cls_grid
+--steps 200
+--compile false
+--log_every 50

@@ -1,0 +1,13 @@
+# DermaMNIST baseline: the official ImageNette recipe (DINOv3, noise init, 10 images per class,
+# 10000 steps) on the 7 DermaMNIST classes.
+# res 224: the images are 224 px already. The official default (res 256, crop_res 224) would
+# upsample them and cut 12.5 % off every side.
+--data_dir data/dermamnist/train
+--out_dir outputs/dermamnist/dinov3_noise_ipc10
+--classes 0 1 2 3 4 5 6
+--num_images 10
+--backbone dinov3
+--mode cls_grid
+--init noise
+--steps 10000
+--res 224
