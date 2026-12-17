@@ -1,0 +1,12 @@
+# Text term with a second encoder (docs/plan.md experiment 7, the control of experiment 6):
+# MoCo-v3 drives the drifting loss, a separate frozen SigLIP 2 gives the image embedding
+# of the text term. Text source: the VLM descriptions of all 7,007 training images.
+# Use after the DermaMNIST baseline and MoCo-v3 configs (later files win, so out_dir comes from here):
+#   scripts/run.sh dermadrift.distill --config configs/dermamnist_dinov3.args configs/dermamnist_mocov3.args configs/dermamnist_mocov3_text_siglip2_desc.args
+# text_weight 1.0, the same as the old-design text runs. Only the first 10 of the 100
+# views of a step (one view of every image) go to SigLIP 2, the same as experiment 6.
+--out_dir outputs/dermamnist/mocov3_text_siglip2_desc
+--text_backbone siglip2
+--text_features data/text/descriptions.pt
+--text_weight 1.0
+--text_views 10

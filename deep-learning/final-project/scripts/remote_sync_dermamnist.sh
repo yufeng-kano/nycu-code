@@ -21,11 +21,11 @@ if [ $# -ne 1 ]; then
 fi
 HOST=$1
 REMOTE_DIR=final-project
-PATHS=(data/dermamnist/train/ data/dermamnist/classes.json)
+PATHS=(data/dermamnist/train/ data/dermamnist/classes.json data/text/class_names.pt data/text/class_bank.pt data/text/descriptions.pt)
 
 for LOCAL_PATH in "${PATHS[@]}"; do
   if [ ! -e "$LOCAL_PATH" ]; then
-    echo "error: $LOCAL_PATH is missing; run scripts/prepare_dermamnist.sh first" >&2
+    echo "error: $LOCAL_PATH is missing; run scripts/prepare_dermamnist.sh and dermadrift.text_features first" >&2
     exit 1
   fi
 done

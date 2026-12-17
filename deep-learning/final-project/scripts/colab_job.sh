@@ -29,7 +29,7 @@
 #     of setup are counted in.
 #   --needs is what the VM setup prepares, a comma list of imagenette, dermamnist (the
 #     local train split and classes.json, uploaded), dinov3 (weights uploaded from the
-#     local cache), siglip2 (downloaded on the VM); default imagenette,dinov3.
+#     local cache), siglip2 and mocov3 (downloaded on the VM); default imagenette,dinov3.
 #   --upload uploads a local file or folder under data/ to the same path on the VM
 #     (e.g. text features for the text term).
 #   --no-setup skips the environment build, the data and the weights (driver tests only).
@@ -84,7 +84,7 @@ COMMAND=("$@")
 IFS=, read -r -a NEED_LIST <<<"$NEEDS"
 for NEED in "${NEED_LIST[@]}"; do
   case $NEED in
-    imagenette | dermamnist | dinov3 | siglip2) ;;
+    imagenette | dermamnist | dinov3 | siglip2 | mocov3) ;;
     *) echo "error: unknown --needs item '$NEED'" >&2 && exit 2 ;;
   esac
 done
@@ -382,7 +382,7 @@ if [ "$SETUP" -eq 1 ]; then
     fi
   done
   vm "$SESSION" 120 cat "$VM_JOB_DIR/setup.log" >"$LOCAL_DIR/setup.log" 2>&1 || true
-  grep -E "^(uv:|python|GPU OK|imagenette|dermamnist|unpacked|  upload:|siglip2 snapshot|weights OK|setup OK|upstream OK|environment|official|error|Traceback|20[0-9-]+ [0-9:]+ )" \
+  grep -E "^(uv:|python|GPU OK|imagenette|dermamnist|unpacked|  upload:|siglip2 snapshot|mocov3 snapshot|weights OK|setup OK|upstream OK|environment|official|error|Traceback|20[0-9-]+ [0-9:]+ )" \
     "$LOCAL_DIR/setup.log" | sed 's/^/  setup: /' || true
   if [ "$SETUP_EXIT" != "0" ]; then
     log "error: VM setup failed (exit '${SETUP_EXIT:-timeout}'), see $LOCAL_DIR/setup.log"

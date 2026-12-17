@@ -9,6 +9,7 @@
 #               check the PNG count of every class against counts.train in classes.json
 #   dinov3      place the DINOv3 weights from XFER/dinov3.tar into the Hugging Face cache
 #   siglip2     download SigLIP 2 from Hugging Face (not gated, no token)
+#   mocov3      download MoCo-v3 ViT-B from Hugging Face (not gated, no token)
 #   upload      unpack XFER/upload.tar (extra files under data/) into the project
 # Every weight is then loaded offline through the official get_extractor, the same path
 # as the distillation (jobs run with HF_HUB_OFFLINE=1).
@@ -148,5 +149,15 @@ get_extractor('siglip2', mode='cls_grid')
 "
   echo "siglip2 snapshot: $(ls "$HUB/models--google--siglip2-base-patch16-224/snapshots")"
   check_offline siglip2
+fi
+
+if needs mocov3; then
+  PYTHONPATH="$ROOT/src/drifting-distillation:$ROOT/src" uv run python -c "
+from src.extractors import get_extractor
+
+get_extractor('mocov3', mode='cls_grid')
+"
+  echo "mocov3 snapshot: $(ls "$HUB/models--nyu-visionx--moco-v3-vit-b/snapshots")"
+  check_offline mocov3
 fi
 echo "setup OK"

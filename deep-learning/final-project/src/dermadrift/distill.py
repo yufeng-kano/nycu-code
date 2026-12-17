@@ -6,7 +6,8 @@ Reproduces ``src.distillation.optimize_image.main`` and calls the official
 - reads arguments from files (``--config a.args b.args``); the command line overrides them,
 - writes ``{out_dir}/run-{start}.json`` at the start and after every class
   (args, commits, diff, seed, time, memory),
-- enables the text term (``dermadrift.text_term``) when ``--text_weight`` is above 0.
+- enables the text term (``dermadrift.text_term``) when ``--text_weight`` is above 0;
+  ``--text_backbone`` gives the term its own image-text encoder.
 
     scripts/run.sh dermadrift.distill --config configs/imagenette_dinov3.args --classes 0
 
@@ -24,6 +25,7 @@ import sys
 import time
 from collections.abc import Callable
 from pathlib import Path
+from typing import Literal
 
 import torch
 from src.args import ImageArgs
@@ -45,6 +47,14 @@ class Args(ImageArgs):
     text_features: str | None = None  # Text feature file (dermadrift.text_features)
     text_weight: float = 0.0  # Weight of the text term; 0 = off
     text_decay_steps: int | None = None  # None = fixed weight; else 0 at this step
+    # Second frozen image-text encoder used only by the text term;
+    # None = the drifting extractor's own pooled embedding (siglip2, cls_grid)
+    text_backbone: Literal["siglip2", "embeddinggemma2"] | None = None
+    text_chunk_views: int | None = None  # Views per text-encoder pass; None = all
+    text_views: int | None = None  # First K views go to the text encoder; None = all
+    text_soft_tokens: int = (
+        70  # EmbeddingGemma 2 vision token budget (70, 140, 280, ...)
+    )
     gpu_memory_fraction: float | None = None  # Per-process cap of GPU memory
 
 

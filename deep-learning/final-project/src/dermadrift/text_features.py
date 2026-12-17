@@ -1,4 +1,4 @@
-"""SigLIP 2 text features for the text term, and a cosine table of images against them.
+"""Text features for the text term (SigLIP 2 or EmbeddingGemma 2), and a cosine table of images.
 
 Four modes, run from the project root:
 
@@ -30,11 +30,22 @@ Images (mode 3) go through the same path as the real images of the distillation:
 resize the shorter side to --res, center crop --res, center crop --crop_res. The
 image embedding is get_image_features (the vision pooler_output), which equals
 location 0 of the official SigLIP2FeatureExtractor cls_grid output.
+
+EmbeddingGemma 2 (--backbone embeddinggemma2, modes 1, 1b and 2 only) runs in the EG2
+environment (scripts/run_eg2.sh, transformers >= 5.18). Texts are encoded with the
+reference SentenceTransformer.encode path, float32, with the task prefix --prompt_name
+(default EG2_PROMPT_NAME, chosen by text_probe eg2_eval on val). The output file is
+always <name>_eg2.pt, never one of the SigLIP 2 files, and has two extra keys:
+"backbone" = "embeddinggemma2" and "prompt_name". Example:
+
+    scripts/run_eg2.sh dermadrift.text_features --backbone embeddinggemma2 --class_bank
+    # -> data/text/class_bank_eg2.pt
 """
 
 import argparse
 import json
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import torch
 import torch.nn.functional as F
@@ -43,7 +54,15 @@ from src.datasets import ClassFolder, class_dirs
 from src.extractors import BACKBONE_DEFAULTS
 from transformers import Siglip2Tokenizer, SiglipModel
 
+if TYPE_CHECKING:
+    from sentence_transformers import SentenceTransformer
+
 MODEL_NAME = BACKBONE_DEFAULTS["siglip2"]
+EG2_MODEL_NAME = "google/embeddinggemma-2"
+# Task prefix of EmbeddingGemma 2 texts: a prompt name of the model's
+# config_sentence_transformers.json, or "none" for no prefix. Chosen on val by
+# text_probe eg2_eval (outputs/analysis/eg2_probe/summary.md).
+EG2_PROMPT_NAME = "none"
 MAX_TOKENS = 64
 CLASS_NAME_TEMPLATE = "a dermoscopic image of {name}."
 CLASSES_JSON = Path("data/dermamnist/classes.json")
@@ -90,6 +109,24 @@ LAY_DESCRIPTIONS = [
 ]
 # Order of the bank rows: kind-major, so within one class the text index is the kind index.
 CLASS_BANK_KINDS = (*PROMPT_TEMPLATES, "lay")
+
+
+def load_eg2(device: str, soft_tokens: int = 280) -> SentenceTransformer:
+    """EmbeddingGemma 2 with the text and vision parts (no audio), float32, eval mode.
+
+    soft_tokens is the image token budget of the processor (70, 140, 280, 560 or 1120;
+    the checkpoint default is 280). Only importable in the EG2 environment.
+    """
+    from sentence_transformers import SentenceTransformer
+
+    model = SentenceTransformer(
+        model_name_or_path=EG2_MODEL_NAME,
+        device=device,
+        model_kwargs={"dtype": torch.float32},
+        config_kwargs={"audio_config": None},
+    )
+    model[0].processor.image_processor.max_soft_tokens = soft_tokens
+    return model.eval()
 
 
 def main() -> None:
@@ -143,13 +180,27 @@ def main() -> None:
         type=int,
         default=64,
     )
-    args = parser.parse_args()
-
-    model = (
-        SiglipModel.from_pretrained(pretrained_model_name_or_path=MODEL_NAME)
-        .to(device=args.device)
-        .eval()
+    parser.add_argument(
+        "--backbone",
+        choices=("siglip2", "embeddinggemma2"),
+        default="siglip2",
+        help="Text encoder. embeddinggemma2 needs scripts/run_eg2.sh.",
     )
+    parser.add_argument(
+        "--prompt_name",
+        default=EG2_PROMPT_NAME,
+        help="EmbeddingGemma 2 task prefix (a prompt name of the model, or none).",
+    )
+    args = parser.parse_args()
+    if args.backbone == "embeddinggemma2" and args.score_images:
+        raise ValueError("--score_images supports --backbone siglip2 only")
+
+    if args.backbone == "siglip2":
+        model = (
+            SiglipModel.from_pretrained(pretrained_model_name_or_path=MODEL_NAME)
+            .to(device=args.device)
+            .eval()
+        )
 
     if args.score_images:
         bank = torch.load(f=args.text_features, map_location="cpu")
@@ -241,11 +292,53 @@ def main() -> None:
     output_path = (
         Path(args.output) if args.output else input_path.with_suffix(suffix=".pt")
     )
+    if args.backbone == "embeddinggemma2":
+        # Never write over a SigLIP 2 file that text-term runs read.
+        if not args.output:
+            output_path = input_path.with_name(name=f"{input_path.stem}_eg2.pt")
+        if not output_path.stem.endswith("_eg2"):
+            raise ValueError(
+                f"EmbeddingGemma 2 output must end in _eg2.pt: {output_path}"
+            )
 
     records = [
         json.loads(line) for line in input_path.read_text().splitlines() if line.strip()
     ]
     texts = [str(r["text"]) for r in records]
+    labels = torch.tensor(
+        data=[int(r["label"]) for r in records],
+        dtype=torch.long,
+    )
+
+    if args.backbone == "embeddinggemma2":
+        eg2 = load_eg2(device=args.device)
+        with torch.inference_mode():
+            embeddings = eg2.encode(
+                texts,
+                prompt_name=None if args.prompt_name == "none" else args.prompt_name,
+                batch_size=args.batch_size,
+                convert_to_tensor=True,
+                normalize_embeddings=True,
+            )
+        features = F.normalize(input=embeddings.float().cpu(), dim=-1)  # [N, 768]
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        torch.save(
+            obj={
+                "model": EG2_MODEL_NAME,
+                "backbone": "embeddinggemma2",
+                "prompt_name": args.prompt_name,
+                "texts": texts,
+                "labels": labels,
+                "features": features,
+            },
+            f=output_path,
+        )
+        print(
+            f"wrote {output_path}: {len(texts)} texts, features {tuple(features.shape)},"
+            f" labels {torch.bincount(input=labels).tolist()}, prompt {args.prompt_name}"
+        )
+        return
+
     tokenizer = Siglip2Tokenizer.from_pretrained(
         pretrained_model_name_or_path=MODEL_NAME
     )
@@ -272,10 +365,6 @@ def main() -> None:
             pooled = model.get_text_features(input_ids=input_ids).pooler_output
         batches.append(F.normalize(input=pooled.float(), dim=-1).cpu())
     features = torch.cat(tensors=batches)  # [N, C], L2-normalized, float32
-    labels = torch.tensor(
-        data=[int(r["label"]) for r in records],
-        dtype=torch.long,
-    )
     output_path.parent.mkdir(parents=True, exist_ok=True)
     torch.save(
         obj={

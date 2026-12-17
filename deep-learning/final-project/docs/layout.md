@@ -13,6 +13,7 @@ final-project/
   data/                      資料，不進 git
   outputs/                   實驗輸出，不進 git
   report/                    報告和簡報的原始檔
+  envs/eg2/                  EmbeddingGemma 2 的 uv 環境（見 upstream.md）
   pyproject.toml, uv.lock    uv 環境
 ```
 
@@ -27,6 +28,8 @@ scripts/run.sh <module> [args...]
 ```
 
 它把 `src/drifting-distillation` 和 `src` 加進 `PYTHONPATH` 再跑 `uv run python -m <module>`。官方模組寫 `src.<module>`，自己的模組寫 `dermadrift.<module>`。路徑一律相對於專案根目錄。
+
+用到 EmbeddingGemma 2 的模組改用 `scripts/run_eg2.sh <module> [args...]`，其他都一樣，只是在 `envs/eg2` 的環境裡跑。
 
 用到 GPU 的指令再包一層 `scripts/gpu.sh`（見 [compute.md](compute.md)）：
 
@@ -44,6 +47,7 @@ outputs/<dataset>/<run>/run-*.json     這次執行的紀錄
 outputs/eval/<dataset>/<run>/          評估結果 JSON
 outputs/tables/<dataset>.md, .csv      比較表，由 results_table.py 產生
 outputs/analysis/                      特徵分析的結果
+outputs/analysis/eg2_probe/            EmbeddingGemma 2 的特徵分析：summary.md、eval.json、embeddings/
 outputs/smoke/<工作線>/                短測試的輸出，不算正式結果
 outputs/logs/                          執行 log
 outputs/measurements/                  時間和記憶體的量測
@@ -52,7 +56,8 @@ data/dermamnist/{train,val,test}/      轉換後的 DermaMNIST，一類一個資
 data/dermamnist/classes.json           類別編號、資料夾名、病名、各 split 的張數
 data/distilled/<tag>/                  官方釋出的蒸餾影像
 data/text/*.jsonl                      文字：類別名或 VLM 描述，一行一筆
-data/text/*.pt                         文字特徵
+data/text/*.pt                         文字特徵（SigLIP 2）
+data/text/*_eg2.pt                     文字特徵（EmbeddingGemma 2）
 ```
 
 描述檔每行的欄位是 path、label、text、model、seconds、input_tokens、output_tokens、images_per_call、siglip_tokens。失敗的請求寫在旁邊的 `.errors.jsonl`，批次的狀態寫在 `.batch.json`。
@@ -65,10 +70,10 @@ data/text/*.pt                         文字特徵
 
 | 工作線 | 檔案 |
 |---|---|
-| 環境與蒸餾 | `scripts/` 裡的環境、下載、執行、排隊、遠端機器（`colab_*`、`remote_*`、`guard_shared_gpu.py`）的 script，`src/dermadrift/distill.py`，`src/dermadrift/dermamnist.py`，`src/dermadrift/preload_weights.py`，`configs/` 裡的基準設定 |
+| 環境與蒸餾 | `scripts/` 裡的環境、下載、執行、排隊、遠端機器（`colab_*`、`remote_*`、`guard_shared_gpu.py`）的 script，`src/dermadrift/distill.py`，`src/dermadrift/dermamnist.py`，`src/dermadrift/preload_weights.py`，`configs/` 裡的基準設定，`envs/eg2/`（EmbeddingGemma 2 的環境；`run_eg2.sh`、`download_eg2_weights.sh` 屬於上面的執行和下載 script） |
 | 評估 | `src/dermadrift/evaluate.py`，`src/dermadrift/select_random.py`，`src/dermadrift/results_table.py`，`scripts/eval_imagenette.sh` |
 | 文字項 | `src/dermadrift/text_term.py`，`src/dermadrift/text_features.py`，`src/dermadrift/describe.py`，`src/dermadrift/text_probe.py`，`configs/` 裡的文字項設定，描述用的 prompt |
-| encoder 與類別吸引項 | `src/dermadrift/attraction_check.py`，新增的 extractor |
+| encoder 與類別吸引項 | `src/dermadrift/attraction_check.py`，新增的 extractor，`src/dermadrift/embeddinggemma2.py` |
 | 交付 | `report/` |
 
 ## 協作規則

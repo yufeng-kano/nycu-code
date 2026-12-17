@@ -1,0 +1,41 @@
+# Separate environment for EmbeddingGemma 2 (google/embeddinggemma-2), which needs
+# transformers >= 5.18. The main environment stays on transformers 5.2.0.
+# Every pin shared with ../../pyproject.toml is identical except huggingface-hub
+# (main 1.4.1): transformers >= 5.18 needs >= 1.31, gradio 6.6.0 needs < 2.0.
+# transformers 5.24.1 is the last release that allows huggingface-hub < 2.0.
+# Run modules with scripts/run_eg2.sh (see docs/upstream.md).
+[project]
+name = "drifting-dermamnist-eg2"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = [
+    "anthropic>=2.22.0",
+    "av==17.0.0",
+    "easydict==1.13",
+    "einops==0.8.2",
+    "gradio==6.6.0",
+    "huggingface-hub==1.33.0",
+    "medmnist==3.0.2",
+    "numpy==2.4.4",
+    "pandas==2.3.3",
+    "pillow==11.3.0",
+    "pyarrow==24.0.0",
+    "safetensors==0.8.0",
+    "scipy==1.17.1",
+    "sentence-transformers==6.3.0",
+    "soundfile==0.13.1",
+    "timm==0.9.8",
+    "torch==2.10.0",
+    "torchaudio==2.10.0",
+    "torchvision==0.25.0",
+    "tqdm==4.67.3",
+    "transformers==5.24.1",
+    "typed-argument-parser==1.11.0",
+]
+
+[tool.uv]
+# Transitive packages held at the versions of the main uv.lock.
+constraint-dependencies = [
+    "opentelemetry-api==1.46.1",
+    "python-multipart==0.0.35",
+]

@@ -27,3 +27,4 @@
 - [Colab as parallel auxiliary](colab-parallel-auxiliary.md) — 3090 Ti is the main machine; Colab units are precious: only for computation the result needs, no throwaway benchmarks or idle sessions
 - [Compute resources, never idle](compute-resources-never-idle.md) — standing permission to use all of them in later tasks; inventory (local 3090 Ti main, Colab via CLI, GB10 via ssh nycu-gb10-c, shared nptu 5070 Ti with kill-on-service-activity guard, Kaggle T4 x2 via CLI on the compute-only account, lab HPC Scheduler) and the rule: no GPU sits idle while experiments are open
 - [No subscription for bulk generation](no-subscription-for-bulk-generation.md) — bulk LLM/VLM data generation only via API key in project .env, never Claude Code CLI (ban risk)
+- [Keep prompt cache warm](keep-prompt-cache-warm.md) — long sessions: recurring check-in under the cache TTL that does real monitoring, compact status output, delegate heavy reading

@@ -26,7 +26,7 @@ scripts/colab_job.sh <工作名> A100 --mirror <out_dir> --max-hours 2.3 --max-u
   --config configs/dermamnist_dinov3.args configs/<設定>.args --classes 5 0 1 2 3 4 6
 ```
 
-- `--needs` 列出要準備的資料和權重（imagenette、dermamnist、dinov3、siglip2）。DermaMNIST 從本機上傳，454 MB 約 3 分鐘。
+- `--needs` 列出要準備的資料和權重（imagenette、dermamnist、dinov3、siglip2、mocov3）。DermaMNIST 從本機上傳，454 MB 約 3 分鐘。SigLIP 2 和 MoCo-v3 不需要授權，在 VM 上下載，工作本身離線執行。
 - `--max-units` 是這個工作最多能花的 unit，到了就停。`--mirror` 要等於設定檔最後生效的 `out_dir`。
 - 狀態用 `scripts/colab_status.sh`，停止用 `scripts/colab_stop.sh <工作名>`（不帶名稱會停掉全部）。
 - 這個帳號同時只能有一台 A100。GPU 沒有容量時 `colab new` 回 503，不扣 unit，supervisor 會一直重試到 `COLAB_NEW_RETRY_SECONDS` 為止。
@@ -36,6 +36,7 @@ nptu 的做法：
 
 - 只跑不需要授權的 encoder（CLIP、SigLIP 2、MoCo-v3）。不放 `.env` 和 token，也不登入 Hugging Face。
 - 程式用 `scripts/remote_sync.sh nptu` 同步，DermaMNIST 用 `scripts/remote_sync_dermamnist.sh nptu` 從本機傳。有工作在跑時不同步程式。
+- 權重在 nptu 上用 `CUDA_VISIBLE_DEVICES= scripts/download_weights.sh` 下載。DINOv3 一定失敗（需要授權），其他 encoder 印出 `OK` 就可以用。
 - 工作用 `scripts/remote_run.sh nptu <名稱> --each-class "<類別...>" <指令> --gpu_memory_fraction 0.67` 啟動，一類一個工作，都在 guard 底下。同一支 script 的 `--status`、`--logs`、`--fetch`、`--stop` 用來看狀態、抓 log、抓結果、停止。
 - 服務一用到 GPU，guard 就殺掉我們的工作。等服務安靜 15 分鐘、空出 11.5 GB 後，從最近的 checkpoint 接著跑（每 1,000 步存一次）。
 - 服務會間歇佔用 GPU，完成時間估不準。要趕的結果不放 nptu。
@@ -56,6 +57,12 @@ Kaggle 的 CLI 沒有裝在本機，要用時再向使用者提出。
 同一個設定在 Colab 的 A100 上：每 100 步 8.2 秒（第 1,000 到 1,500 步），一個類別約 14 分鐘，是本機的 2 倍快。A100 每小時扣 9.59 unit，一個類別約 2.2 unit。從建立 session 到開始計算約 6 分鐘。
 
 DermaMNIST 最大的類別 nv（4,693 張）記憶體峰值 13.7 GB，超過 nptu 的 11 GB 上限，只能在本機或 Colab 跑。
+
+實驗 6、7（MoCo-v3 drifting 加第二個 encoder 的文字項，每步 10 個 view，`--text_views 10`，200 步的短測試推算，見 [distillation.md](distillation.md) 文字項一節）：
+
+- EmbeddingGemma 2：nv 每 100 步 46 秒，一類約 77 分；df 約 66 分。整張 GPU 峰值 17.5 GB，只能在本機或 Colab 跑。7 類約 8 小時。
+- SigLIP 2（對照）：nv 每 100 步 19.5 秒，一類約 32 分，整張 GPU 峰值 14.5 GB。7 類約 4 小時。
+- 只有 MoCo-v3：nv 每 100 步 17.4 秒，一類約 29 分。
 
 評估：每類 10 張的 DermaMNIST 影像組，一個 seed 約 130 秒。官方蒸餾的 ImageNette 影像組，一個 seed 約 8 分鐘。
 

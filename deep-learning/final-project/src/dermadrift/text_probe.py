@@ -15,6 +15,14 @@ CPU only. Run from the project root with the GPU hidden, for example:
 Every subcommand writes outputs/analysis/text_probe/<subcommand>.json; summary writes
 summary.md from those files.
 
+EmbeddingGemma 2 (EG2 environment, outputs/analysis/eg2_probe/; needs the q4 caches
+with --max_per_class 300 and q5.json):
+
+    scripts/gpu.sh scripts/run_eg2.sh dermadrift.text_probe eg2_embed --device cuda \
+        --soft_tokens 280 70     # image embeddings of the q4 images
+    CUDA_VISIBLE_DEVICES= scripts/run_eg2.sh dermadrift.text_probe eg2_eval \
+        --soft_tokens 280 70     # q4 probe, prefix choice, zero-shot vs SigLIP 2
+
 Image embeddings follow the distillation: the official ClassFolder transform with
 res 224 (the DermaMNIST config), the official "none" augmentation (center crop 224),
 the official extractor in mode cls_grid, location 0. For SigLIP 2 that is the pooled
@@ -37,7 +45,12 @@ from src.extractors import BACKBONE_DEFAULTS, get_extractor
 from torch import Tensor, nn
 from transformers import Siglip2Tokenizer, SiglipModel
 
-from dermadrift.text_features import LAY_DESCRIPTIONS, PROMPT_TEMPLATES
+from dermadrift.text_features import (
+    EG2_MODEL_NAME,
+    LAY_DESCRIPTIONS,
+    PROMPT_TEMPLATES,
+    load_eg2,
+)
 
 OUT_DIR = Path("outputs/analysis/text_probe")
 CLASSES_JSON = Path("data/dermamnist/classes.json")
@@ -56,6 +69,29 @@ RES = 224
 NUM_CLASSES = 7
 ENCODERS = ("dinov3", "siglip2", "clip")
 BANK_SIZES = (1, 4, 10, 30, 80, 300)
+# EmbeddingGemma 2 probe (subcommands eg2_embed, eg2_eval; EG2 environment only).
+EG2_DIR = Path("outputs/analysis/eg2_probe")
+# Candidate task prefixes for the texts: "none" and the prompt names of the model card
+# that fit text-to-image matching (symmetric tasks, search query, document).
+EG2_PROMPTS = (
+    "none",
+    "Classification",
+    "Clustering",
+    "SentenceSimilarity",
+    "SearchQuery",
+    "Document",
+)
+# Text sources of the comparison: EG2 encodes the JSONL texts, SigLIP 2 uses the stored
+# feature files of q5 (descriptions: all 7,007 train descriptions, if both files exist).
+EG2_SOURCES = {
+    "class_names": Path("data/text/class_names.jsonl"),
+    "class_bank": Path("data/text/class_bank.jsonl"),
+    "descriptions_pilot": Path("data/text/descriptions_pilot.jsonl"),
+}
+DESCRIPTIONS_FILES = {
+    "siglip2": Path("data/text/descriptions.pt"),
+    "embeddinggemma2": Path("data/text/descriptions_eg2.pt"),
+}
 
 
 def embed_images(
@@ -223,6 +259,26 @@ def cache_path(
     return OUT_DIR / "embeddings" / f"{encoder}_{split}{suffix}.pt"
 
 
+def sample_paths(
+    split: str,
+    max_per_class: int,
+    seed: int,
+) -> tuple[list[str], list[int]]:
+    """Image paths and labels of one split; at most max_per_class per class (0 = all)."""
+    root = f"data/dermamnist/{split}"
+    generator = torch.Generator().manual_seed(seed)
+    paths: list[str] = []
+    labels: list[int] = []
+    for class_idx in range(len(class_dirs(root=root))):
+        files = class_image_paths(root=root, class_idx=class_idx)
+        if 0 < max_per_class < len(files):
+            keep = torch.randperm(n=len(files), generator=generator)[:max_per_class]
+            files = [files[i] for i in sorted(keep.tolist())]
+        paths += files
+        labels += [class_idx] * len(files)
+    return paths, labels
+
+
 def run_embed(args: argparse.Namespace) -> None:
     path = cache_path(
         encoder=args.encoder,
@@ -232,19 +288,11 @@ def run_embed(args: argparse.Namespace) -> None:
     if path.exists():
         print(f"{path} exists, skipping")
         return
-    root = f"data/dermamnist/{args.split}"
-    generator = torch.Generator().manual_seed(args.seed)
-    paths: list[str] = []
-    labels: list[int] = []
-    for class_idx in range(len(class_dirs(root=root))):
-        files = class_image_paths(root=root, class_idx=class_idx)
-        if 0 < args.max_per_class < len(files):
-            keep = torch.randperm(n=len(files), generator=generator)[
-                : args.max_per_class
-            ]
-            files = [files[i] for i in sorted(keep.tolist())]
-        paths += files
-        labels += [class_idx] * len(files)
+    paths, labels = sample_paths(
+        split=args.split,
+        max_per_class=args.max_per_class,
+        seed=args.seed,
+    )
     start = time.time()
     features = embed_images(
         encoder=args.encoder,
@@ -559,6 +607,96 @@ def run_q3(args: argparse.Namespace) -> None:
     write_json(name="q3", obj=result)
 
 
+def separability(
+    train: dict,
+    val: dict,
+    args: argparse.Namespace,
+) -> tuple[dict, Tensor]:
+    """k-NN, class centroid, linear probe and image-bank proxy of one encoder's caches.
+
+    Uses args.l2, args.lbfgs_iterations, args.bank_repeats and args.seed. Returns the
+    q4 entry and the linear-probe predictions on val.
+    """
+    x_train = F.normalize(input=train["features"], dim=-1)
+    x_val = F.normalize(input=val["features"], dim=-1)
+    y_train = train["labels"]
+    y_val = val["labels"]
+    cosine = x_val @ x_train.T
+    entry: dict = {
+        "model": train["model"],
+        "n_train": len(y_train),
+        "n_val": len(y_val),
+        "train_max_per_class": train["max_per_class"],
+        "embed_seconds": {"train": train["seconds"], "val": val["seconds"]},
+    }
+    for k in (5, 20):
+        top, neighbors = cosine.topk(k=k, dim=1)
+        votes = F.one_hot(input=y_train[neighbors], num_classes=NUM_CLASSES).float()
+        # Summed cosine <= k <= 20, so 1e-3 * it only breaks ties between equal counts.
+        score = votes.sum(dim=1) + 1e-3 * (votes * top[:, :, None]).sum(dim=1)
+        entry[f"knn_{k}"] = class_metrics(pred=score.argmax(dim=1), labels=y_val)
+    centroids = F.normalize(
+        input=torch.stack(
+            tensors=[x_train[y_train == c].mean(dim=0) for c in range(NUM_CLASSES)]
+        ),
+        dim=-1,
+    )
+    entry["class_centroid"] = class_metrics(
+        pred=(x_val @ centroids.T).argmax(dim=1), labels=y_val
+    )
+    mean = x_train.mean(dim=0)
+    std = x_train.std(dim=0) + 1e-6
+    z_train = (x_train - mean) / std
+    z_val = (x_val - mean) / std
+    start = time.time()
+    probe, final_loss = fit_linear_probe(
+        features=z_train,
+        labels=y_train,
+        l2=args.l2,
+        iterations=args.lbfgs_iterations,
+    )
+    with torch.no_grad():
+        val_pred = probe(z_val).argmax(dim=1)
+        entry["linear_probe"] = class_metrics(pred=val_pred, labels=y_val)
+        entry["linear_probe"]["train_balanced_accuracy"] = class_metrics(
+            pred=probe(z_train).argmax(dim=1), labels=y_train
+        )["balanced_accuracy"]
+    entry["linear_probe"]["final_loss"] = final_loss
+    entry["linear_probe"]["seconds"] = time.time() - start
+    # Bank-size proxy for the text term (max cosine over the texts of a class): score
+    # every val image by the max cosine over m random train images of each class.
+    # Images stand in for per-image descriptions; classes with fewer than m train
+    # images use all of them.
+    generator = torch.Generator().manual_seed(args.seed)
+    entry["image_bank_max"] = {}
+    for m in BANK_SIZES:
+        runs = []
+        for _ in range(args.bank_repeats):
+            columns = []
+            for c in range(NUM_CLASSES):
+                members = (y_train == c).nonzero().squeeze(dim=1)
+                pick = members[torch.randperm(n=len(members), generator=generator)[:m]]
+                columns.append(cosine[:, pick].max(dim=1).values)
+            scores = torch.stack(tensors=columns, dim=1)
+            runs.append(
+                [
+                    class_metrics(pred=scores.argmax(dim=1), labels=y_val)[
+                        "balanced_accuracy"
+                    ],
+                    mean_auroc(scores=scores, labels=y_val)[0],
+                ]
+            )
+        runs_t = torch.tensor(data=runs)
+        entry["image_bank_max"][str(m)] = {
+            "balanced_accuracy_mean": runs_t[:, 0].mean().item(),
+            "balanced_accuracy_std": runs_t[:, 0].std().item(),
+            "mean_auroc_mean": runs_t[:, 1].mean().item(),
+            "mean_auroc_std": runs_t[:, 1].std().item(),
+            "repeats": args.bank_repeats,
+        }
+    return entry, val_pred
+
+
 def run_q4(args: argparse.Namespace) -> None:
     result: dict = {
         "k_nn": "cosine, majority vote, ties broken by summed cosine",
@@ -582,88 +720,11 @@ def run_q4(args: argparse.Namespace) -> None:
         if not (train_path.exists() and val_path.exists()):
             print(f"{encoder}: missing {train_path} or {val_path}, skipping")
             continue
-        train = torch.load(f=train_path, map_location="cpu")
-        val = torch.load(f=val_path, map_location="cpu")
-        x_train = F.normalize(input=train["features"], dim=-1)
-        x_val = F.normalize(input=val["features"], dim=-1)
-        y_train = train["labels"]
-        y_val = val["labels"]
-        cosine = x_val @ x_train.T
-        entry: dict = {
-            "model": train["model"],
-            "n_train": len(y_train),
-            "n_val": len(y_val),
-            "train_max_per_class": train["max_per_class"],
-            "embed_seconds": {"train": train["seconds"], "val": val["seconds"]},
-        }
-        for k in (5, 20):
-            top, neighbors = cosine.topk(k=k, dim=1)
-            votes = F.one_hot(input=y_train[neighbors], num_classes=NUM_CLASSES).float()
-            # Summed cosine <= k <= 20, so 1e-3 * it only breaks ties between equal counts.
-            score = votes.sum(dim=1) + 1e-3 * (votes * top[:, :, None]).sum(dim=1)
-            entry[f"knn_{k}"] = class_metrics(pred=score.argmax(dim=1), labels=y_val)
-        centroids = F.normalize(
-            input=torch.stack(
-                tensors=[x_train[y_train == c].mean(dim=0) for c in range(NUM_CLASSES)]
-            ),
-            dim=-1,
+        entry, _ = separability(
+            train=torch.load(f=train_path, map_location="cpu"),
+            val=torch.load(f=val_path, map_location="cpu"),
+            args=args,
         )
-        entry["class_centroid"] = class_metrics(
-            pred=(x_val @ centroids.T).argmax(dim=1), labels=y_val
-        )
-        mean = x_train.mean(dim=0)
-        std = x_train.std(dim=0) + 1e-6
-        z_train = (x_train - mean) / std
-        z_val = (x_val - mean) / std
-        start = time.time()
-        probe, final_loss = fit_linear_probe(
-            features=z_train,
-            labels=y_train,
-            l2=args.l2,
-            iterations=args.lbfgs_iterations,
-        )
-        with torch.no_grad():
-            entry["linear_probe"] = class_metrics(
-                pred=probe(z_val).argmax(dim=1), labels=y_val
-            )
-            entry["linear_probe"]["train_balanced_accuracy"] = class_metrics(
-                pred=probe(z_train).argmax(dim=1), labels=y_train
-            )["balanced_accuracy"]
-        entry["linear_probe"]["final_loss"] = final_loss
-        entry["linear_probe"]["seconds"] = time.time() - start
-        # Bank-size proxy for the text term (max cosine over the texts of a class): score
-        # every val image by the max cosine over m random train images of each class.
-        # Images stand in for per-image descriptions; classes with fewer than m train
-        # images use all of them.
-        generator = torch.Generator().manual_seed(args.seed)
-        entry["image_bank_max"] = {}
-        for m in BANK_SIZES:
-            runs = []
-            for _ in range(args.bank_repeats):
-                columns = []
-                for c in range(NUM_CLASSES):
-                    members = (y_train == c).nonzero().squeeze(dim=1)
-                    pick = members[
-                        torch.randperm(n=len(members), generator=generator)[:m]
-                    ]
-                    columns.append(cosine[:, pick].max(dim=1).values)
-                scores = torch.stack(tensors=columns, dim=1)
-                runs.append(
-                    [
-                        class_metrics(pred=scores.argmax(dim=1), labels=y_val)[
-                            "balanced_accuracy"
-                        ],
-                        mean_auroc(scores=scores, labels=y_val)[0],
-                    ]
-                )
-            runs_t = torch.tensor(data=runs)
-            entry["image_bank_max"][str(m)] = {
-                "balanced_accuracy_mean": runs_t[:, 0].mean().item(),
-                "balanced_accuracy_std": runs_t[:, 0].std().item(),
-                "mean_auroc_mean": runs_t[:, 1].mean().item(),
-                "mean_auroc_std": runs_t[:, 1].std().item(),
-                "repeats": args.bank_repeats,
-            }
         result["encoders"][encoder] = entry
         print(
             f"{encoder}: knn20 bal {entry['knn_20']['balanced_accuracy']:.1f},"
@@ -1022,6 +1083,502 @@ def run_summary(args: argparse.Namespace) -> None:
     print(f"wrote {path}")
 
 
+def eg2_cache_path(
+    soft_tokens: int,
+    split: str,
+    max_per_class: int,
+) -> Path:
+    suffix = f"_cap{max_per_class}" if max_per_class > 0 else ""
+    return EG2_DIR / "embeddings" / f"embeddinggemma2_t{soft_tokens}_{split}{suffix}.pt"
+
+
+def run_eg2_embed(args: argparse.Namespace) -> None:
+    """EmbeddingGemma 2 image embeddings of the q4 images (train cap, all val).
+
+    Reference path: SentenceTransformer.encode on the PIL images, no text prefix. The
+    images are the 224 px DermaMNIST files, so the official ClassFolder transform and
+    the "none" augmentation (resize and crop to 224) leave them unchanged; the EG2
+    processor then resizes them for its soft-token budget.
+    """
+    model = load_eg2(device=args.device)
+    processor = model[0].processor.image_processor
+    for soft_tokens in args.soft_tokens:
+        processor.max_soft_tokens = soft_tokens
+        for split, max_per_class in (("train", args.max_per_class), ("val", 0)):
+            path = eg2_cache_path(
+                soft_tokens=soft_tokens,
+                split=split,
+                max_per_class=max_per_class,
+            )
+            if path.exists():
+                print(f"{path} exists, skipping")
+                continue
+            paths, labels = sample_paths(
+                split=split,
+                max_per_class=max_per_class,
+                seed=args.seed,
+            )
+            # Same images, same order as the q4 caches of the other encoders.
+            reference = cache_path(
+                encoder="siglip2",
+                split=split,
+                max_per_class=max_per_class,
+            )
+            if (
+                reference.exists()
+                and torch.load(f=reference, map_location="cpu")["paths"] != paths
+            ):
+                raise RuntimeError(f"image list differs from {reference}")
+            start = time.time()
+            chunks = []
+            for first in range(
+                0,
+                len(paths),
+                args.batch_size,
+            ):
+                images = [
+                    Image.open(fp=p).convert(mode="RGB")
+                    for p in paths[first : first + args.batch_size]
+                ]
+                if any(image.size != (RES, RES) for image in images):
+                    raise ValueError(f"expected {RES} px images in {split}")
+                with torch.inference_mode():
+                    embeddings = model.encode(
+                        images,
+                        batch_size=args.batch_size,
+                        convert_to_tensor=True,
+                        show_progress_bar=False,
+                    )
+                chunks.append(embeddings.float().cpu())
+                print(
+                    f"t{soft_tokens} {split}: {first + len(images)}/{len(paths)} images",
+                    flush=True,
+                )
+            seconds = time.time() - start
+            features = torch.cat(tensors=chunks)
+            processed = processor(images=images[:1], return_tensors="pt")
+            path.parent.mkdir(parents=True, exist_ok=True)
+            torch.save(
+                obj={
+                    "encoder": "embeddinggemma2",
+                    "model": EG2_MODEL_NAME,
+                    "feature": "SentenceTransformer.encode image embedding (L2-normalized)",
+                    "soft_tokens": soft_tokens,
+                    "num_soft_tokens_per_image": int(
+                        processed["num_soft_tokens_per_image"][0]
+                    ),
+                    "resized_patches": int(
+                        (processed["image_position_ids"][0] >= 0).all(dim=-1).sum()
+                    ),
+                    "device": args.device,
+                    "split": split,
+                    "max_per_class": max_per_class,
+                    "seed": args.seed,
+                    "seconds": seconds,
+                    "threads": torch.get_num_threads(),
+                    "paths": paths,
+                    "labels": torch.tensor(data=labels, dtype=torch.long),
+                    "features": features,
+                },
+                f=path,
+            )
+            print(
+                f"wrote {path}: {tuple(features.shape)} in {seconds:.0f} s"
+                f" ({len(paths) / seconds:.1f} img/s)"
+            )
+
+
+def run_eg2_eval(args: argparse.Namespace) -> None:
+    """q4 separability and q5-style zero-shot for EmbeddingGemma 2 next to the q4 encoders.
+
+    The task prefix is chosen on val by the mean over the three text sources of the
+    mean one-vs-rest AUROC, at budget --select_tokens. Writes eval.json and summary.md.
+    """
+    short = [c["short_name"] for c in json.loads(CLASSES_JSON.read_text())["classes"]]
+    # 1. Separability: the existing caches of the other encoders, recomputed here.
+    separable: dict[str, dict] = {}
+    probe_pred: dict[str, Tensor] = {}
+    eg2_val: dict[int, Tensor] = {}
+    pairs: dict[str, tuple[Path, Path]] = {
+        encoder: (
+            cache_path(
+                encoder=encoder,
+                split="train",
+                max_per_class=args.max_per_class,
+            ),
+            cache_path(
+                encoder=encoder,
+                split="val",
+                max_per_class=0,
+            ),
+        )
+        for encoder in ENCODERS
+    }
+    for soft_tokens in args.soft_tokens:
+        pairs[f"embeddinggemma2_t{soft_tokens}"] = (
+            eg2_cache_path(
+                soft_tokens=soft_tokens,
+                split="train",
+                max_per_class=args.max_per_class,
+            ),
+            eg2_cache_path(
+                soft_tokens=soft_tokens,
+                split="val",
+                max_per_class=0,
+            ),
+        )
+    siglip_train = torch.load(f=pairs["siglip2"][0], map_location="cpu")
+    siglip_val = torch.load(f=pairs["siglip2"][1], map_location="cpu")
+    labels = siglip_val["labels"]
+    for name, (train_path, val_path) in pairs.items():
+        train = torch.load(f=train_path, map_location="cpu")
+        val = torch.load(f=val_path, map_location="cpu")
+        if (
+            train["paths"] != siglip_train["paths"]
+            or val["paths"] != siglip_val["paths"]
+        ):
+            raise RuntimeError(f"{name}: image list differs from the siglip2 caches")
+        separable[name], probe_pred[name] = separability(
+            train=train,
+            val=val,
+            args=args,
+        )
+        separable[name]["soft_tokens"] = train.get("soft_tokens")
+        separable[name]["num_soft_tokens_per_image"] = train.get(
+            "num_soft_tokens_per_image"
+        )
+        if name.startswith("embeddinggemma2"):
+            eg2_val[train["soft_tokens"]] = F.normalize(input=val["features"], dim=-1)
+        print(
+            f"{name}: probe bal {separable[name]['linear_probe']['balanced_accuracy']:.1f}",
+            flush=True,
+        )
+
+    # 2. Text: EG2 text embeddings of every source with every candidate prefix.
+    model = load_eg2(device=args.device)
+    rows = {name: read_jsonl(path=path) for name, path in EG2_SOURCES.items()}
+    text_labels = {
+        name: torch.tensor(data=[r["label"] for r in source], dtype=torch.long)
+        for name, source in rows.items()
+    }
+    text_features: dict[str, dict[str, Tensor]] = {}
+    for prompt in EG2_PROMPTS:
+        text_features[prompt] = {}
+        for name, source in rows.items():
+            with torch.inference_mode():
+                embeddings = model.encode(
+                    [r["text"] for r in source],
+                    prompt_name=None if prompt == "none" else prompt,
+                    batch_size=args.batch_size,
+                    convert_to_tensor=True,
+                    normalize_embeddings=True,
+                    show_progress_bar=False,
+                )
+            text_features[prompt][name] = F.normalize(
+                input=embeddings.float().cpu(), dim=-1
+            )
+        print(f"encoded texts with prompt {prompt}", flush=True)
+
+    def zero_shot(scores: Tensor) -> dict:
+        auroc, per_class_auroc = mean_auroc(scores=scores, labels=labels)
+        return {
+            **class_metrics(pred=scores.argmax(dim=1), labels=labels),
+            "mean_auroc": auroc,
+            "auroc": per_class_auroc,
+            "predicted_counts": torch.bincount(
+                input=scores.argmax(dim=1), minlength=NUM_CLASSES
+            ).tolist(),
+        }
+
+    eg2_scores: dict[int, dict[str, dict[str, Tensor]]] = {}
+    prompt_table: dict[str, dict] = {}
+    for soft_tokens, images in eg2_val.items():
+        eg2_scores[soft_tokens] = {}
+        prompt_table[str(soft_tokens)] = {}
+        for prompt in EG2_PROMPTS:
+            eg2_scores[soft_tokens][prompt] = {
+                name: class_scores(
+                    cosine=images @ features.T,
+                    text_labels=text_labels[name],
+                    reduce="max",
+                )
+                for name, features in text_features[prompt].items()
+            }
+            entry = {
+                name: zero_shot(scores=scores)
+                for name, scores in eg2_scores[soft_tokens][prompt].items()
+            }
+            entry["criterion"] = sum(e["mean_auroc"] for e in entry.values()) / len(
+                entry
+            )
+            prompt_table[str(soft_tokens)][prompt] = entry
+    selection = prompt_table[str(args.select_tokens)]
+    chosen = max(EG2_PROMPTS, key=lambda p: selection[p]["criterion"])
+    print(f"chosen prompt: {chosen}", flush=True)
+
+    # SigLIP 2 reference: the stored q5 feature files on the same val images.
+    siglip_images = F.normalize(input=siglip_val["features"], dim=-1)
+    siglip_scores: dict[str, Tensor] = {}
+    for name, file in Q5_FILES.items():
+        bank = torch.load(f=file, map_location="cpu")
+        siglip_scores[name] = class_scores(
+            cosine=siglip_images @ bank["features"].T,
+            text_labels=bank["labels"],
+            reduce="max",
+        )
+    best = {name: eg2_scores[args.select_tokens][chosen][name] for name in EG2_SOURCES}
+    # All 7,007 train descriptions, when both feature files exist.
+    eg2_descriptions = (
+        torch.load(f=DESCRIPTIONS_FILES["embeddinggemma2"], map_location="cpu")
+        if DESCRIPTIONS_FILES["embeddinggemma2"].exists()
+        else None
+    )
+    if (
+        eg2_descriptions is not None
+        and eg2_descriptions["prompt_name"] == chosen
+        and DESCRIPTIONS_FILES["siglip2"].exists()
+    ):
+        bank = torch.load(f=DESCRIPTIONS_FILES["siglip2"], map_location="cpu")
+        siglip_scores["descriptions"] = class_scores(
+            cosine=siglip_images @ bank["features"].T,
+            text_labels=bank["labels"],
+            reduce="max",
+        )
+        best["descriptions"] = class_scores(
+            cosine=eg2_val[args.select_tokens] @ eg2_descriptions["features"].T,
+            text_labels=eg2_descriptions["labels"],
+            reduce="max",
+        )
+    q5 = json.loads((OUT_DIR / "q5.json").read_text())["sources"]
+    comparison: dict[str, dict] = {}
+    for name, scores in best.items():
+        comparison[name] = {
+            "embeddinggemma2": zero_shot(scores=scores),
+            "siglip2": zero_shot(scores=siglip_scores[name]),
+        }
+        # Self-check: the SigLIP 2 rows reproduce q5.
+        if name in q5 and (
+            abs(comparison[name]["siglip2"]["mean_auroc"] - q5[name]["mean_auroc"])
+            > 0.05
+        ):
+            raise RuntimeError(f"siglip2 {name} differs from q5")
+
+    # 3. Paired bootstrap over val images: EG2 minus the reference.
+    generator = torch.Generator().manual_seed(args.seed)
+    eg2_name = f"embeddinggemma2_t{args.select_tokens}"
+    deltas: dict[str, list[list[float]]] = {
+        **{f"text {name}": [] for name in best},
+        "probe vs siglip2": [],
+        "probe vs dinov3": [],
+    }
+    for _ in range(args.bootstrap):
+        index = torch.randint(
+            high=len(labels),
+            size=(len(labels),),
+            generator=generator,
+        )
+        y = labels[index]
+        for name, scores in best.items():
+            pair = [scores[index], siglip_scores[name][index]]
+            bal = [
+                class_metrics(pred=s.argmax(dim=1), labels=y)["balanced_accuracy"]
+                for s in pair
+            ]
+            auc = [mean_auroc(scores=s, labels=y)[0] for s in pair]
+            deltas[f"text {name}"].append([bal[0] - bal[1], auc[0] - auc[1]])
+        eg2_bal = class_metrics(pred=probe_pred[eg2_name][index], labels=y)[
+            "balanced_accuracy"
+        ]
+        for reference in ("siglip2", "dinov3"):
+            ref_bal = class_metrics(pred=probe_pred[reference][index], labels=y)[
+                "balanced_accuracy"
+            ]
+            deltas[f"probe vs {reference}"].append([eg2_bal - ref_bal, 0.0])
+    intervals = {
+        name: torch.tensor(data=values)
+        .quantile(q=torch.tensor(data=[0.025, 0.975]), dim=0)
+        .T.tolist()
+        for name, values in deltas.items()
+    }
+    result = {
+        "split": "val",
+        "n_images": len(labels),
+        "max_per_class": args.max_per_class,
+        "select_tokens": args.select_tokens,
+        "prompt_criterion": "mean over class_names, class_bank, descriptions_pilot of val mean AUROC",
+        "chosen_prompt": chosen,
+        "separability": separable,
+        "prompts": prompt_table,
+        "comparison": comparison,
+        "bootstrap": args.bootstrap,
+        "seed": args.seed,
+        "ci95_balanced_accuracy_and_auroc": intervals,
+    }
+    EG2_DIR.mkdir(parents=True, exist_ok=True)
+    (EG2_DIR / "eval.json").write_text(data=json.dumps(obj=result, indent=2) + "\n")
+    print(f"wrote {EG2_DIR / 'eval.json'}")
+
+    # 4. summary.md
+    def ci(name: str, column: int) -> str:
+        low, high = intervals[name][column]
+        return f"[{low:+.1f}, {high:+.1f}]"
+
+    budgets = " ".join(str(s) for s in args.soft_tokens)
+    lines = [
+        "# EmbeddingGemma 2 feature probe",
+        "",
+        (
+            "Generated by `scripts/run_eg2.sh dermadrift.text_probe eg2_eval` (EG2 environment,"
+            " CPU). Percentages; val split, 1,003 images. Same images, splits, train cap"
+            f" ({args.max_per_class} per class, seed {args.seed}) and metrics as"
+            " `outputs/analysis/text_probe` q4 and q5. The other encoders' rows are recomputed"
+            " here from the q4 caches."
+        ),
+        "",
+        "EmbeddingGemma 2 (`google/embeddinggemma-2`, float32, text and vision parts):"
+        " reference `SentenceTransformer.encode`. Image embedding = the pooled, normalized"
+        " model output for the image alone (no prefix). Text embedding = the same for the"
+        " text with a task prefix. Image token budgets: "
+        + ", ".join(str(s) for s in args.soft_tokens)
+        + "; a 224 px image becomes "
+        + ", ".join(
+            f"{separable[f'embeddinggemma2_t{s}']['num_soft_tokens_per_image']} soft tokens"
+            f" at budget {s}"
+            for s in args.soft_tokens
+        )
+        + ".",
+        "",
+        "## Linear probe and k-NN (val)",
+        "",
+        (
+            "Linear probe: standardized features, logistic regression, class-weighted cross"
+            f" entropy, L2 {args.l2}, full-batch LBFGS {args.lbfgs_iterations} iterations;"
+            " untuned (q4 protocol)."
+        ),
+        "",
+        "| encoder | k-NN 5 acc / bal | k-NN 20 acc / bal | class centroid acc / bal"
+        " | linear probe acc / bal | "
+        + " | ".join(f"probe recall {s}" for s in short)
+        + " | embed seconds (train, val) |",
+        "|---|---|---|---|---|" + "---|" * len(short) + "---|",
+    ]
+    for name, entry in separable.items():
+        cells = [
+            f"{entry[key]['accuracy']:.1f} / {entry[key]['balanced_accuracy']:.1f}"
+            for key in ("knn_5", "knn_20", "class_centroid", "linear_probe")
+        ]
+        lines.append(
+            f"| {name} | "
+            + " | ".join(cells)
+            + " | "
+            + " | ".join(f"{r:.0f}" for r in entry["linear_probe"]["recall"])
+            + f" | {entry['embed_seconds']['train']:.0f}, {entry['embed_seconds']['val']:.0f} |"
+        )
+    lines += [
+        "",
+        (
+            f"Linear-probe balanced accuracy, {eg2_name} minus siglip2:"
+            f" {separable[eg2_name]['linear_probe']['balanced_accuracy'] - separable['siglip2']['linear_probe']['balanced_accuracy']:+.1f}"
+            f" {ci(name='probe vs siglip2', column=0)}; minus dinov3:"
+            f" {separable[eg2_name]['linear_probe']['balanced_accuracy'] - separable['dinov3']['linear_probe']['balanced_accuracy']:+.1f}"
+            f" {ci(name='probe vs dinov3', column=0)} (95% paired bootstrap over val images,"
+            f" {args.bootstrap} resamples, probe fixed)."
+        ),
+        "",
+        "## Task prefix (val)",
+        "",
+        (
+            "Class score = max cosine over the class's texts (as in the text term). Cells: mean"
+            " one-vs-rest AUROC / balanced accuracy. Criterion = mean of the three AUROCs, at"
+            f" budget {args.select_tokens}. Chosen: **{chosen}**. The prefix is chosen on val"
+            " and the EG2 text numbers below are on the same val images, so they are slightly"
+            " optimistic."
+        ),
+        "",
+        "| budget | prefix | class_names | class_bank | descriptions_pilot | criterion |",
+        "|---|---|---|---|---|---|",
+    ]
+    for soft_tokens, table in prompt_table.items():
+        for prompt, entry in table.items():
+            lines.append(
+                f"| {soft_tokens} | {prompt} | "
+                + " | ".join(
+                    f"{entry[name]['mean_auroc']:.1f} / {entry[name]['balanced_accuracy']:.1f}"
+                    for name in EG2_SOURCES
+                )
+                + f" | {entry['criterion']:.1f} |"
+            )
+    lines += [
+        "",
+        f"## Text zero-shot, EG2 (prefix {chosen}, budget {args.select_tokens}) vs SigLIP 2 (val)",
+        "",
+        (
+            "SigLIP 2 rows use the stored feature files of q5 (`descriptions` = all 7,007 train"
+            " descriptions, `data/text/descriptions.pt` vs `descriptions_eg2.pt`). Last two"
+            " columns: EG2 minus SigLIP 2 with a 95% paired bootstrap interval."
+        ),
+        "",
+        "| text source | encoder | acc | bal acc | mean AUROC | "
+        + " | ".join(f"AUROC {s}" for s in short)
+        + " | predicted counts | bal acc EG2 - SigLIP 2 | AUROC EG2 - SigLIP 2 |",
+        "|---|---|---|---|---|" + "---|" * len(short) + "---|---|---|",
+    ]
+    for name, pair in comparison.items():
+        for encoder, entry in pair.items():
+            delta = (
+                f"{pair['embeddinggemma2']['balanced_accuracy'] - pair['siglip2']['balanced_accuracy']:+.1f}"
+                f" {ci(name=f'text {name}', column=0)} |"
+                f" {pair['embeddinggemma2']['mean_auroc'] - pair['siglip2']['mean_auroc']:+.1f}"
+                f" {ci(name=f'text {name}', column=1)}"
+                if encoder == "embeddinggemma2"
+                else " |"
+            )
+            lines.append(
+                f"| {name} | {encoder} | {entry['accuracy']:.1f} |"
+                f" {entry['balanced_accuracy']:.1f} | {entry['mean_auroc']:.1f} | "
+                + " | ".join(f"{a:.0f}" for a in entry["auroc"])
+                + f" | {entry['predicted_counts']} | {delta} |"
+            )
+    lines += [
+        "",
+        "## Commands",
+        "",
+        "```",
+        "scripts/download_eg2_weights.sh",
+        (
+            "scripts/gpu.sh scripts/run_eg2.sh dermadrift.text_probe eg2_embed --device cuda"
+            f" --batch_size 16 --max_per_class {args.max_per_class} --soft_tokens {budgets}"
+        ),
+        "# 1. choose the prefix (prefix table; text files not needed yet)",
+        (
+            "CUDA_VISIBLE_DEVICES= scripts/run_eg2.sh dermadrift.text_probe eg2_eval"
+            f" --max_per_class {args.max_per_class} --soft_tokens {budgets}"
+        ),
+        "# 2. text feature files with the chosen prefix",
+        *[
+            "CUDA_VISIBLE_DEVICES= scripts/run_eg2.sh dermadrift.text_features"
+            f" --backbone embeddinggemma2 {mode} --prompt_name {chosen}"
+            for mode in (
+                "--class_names",
+                "--class_bank",
+                "--input data/text/descriptions.jsonl",
+            )
+        ],
+        "# 3. final run: adds the 7,007-description row and the conclusion",
+        (
+            "CUDA_VISIBLE_DEVICES= scripts/run_eg2.sh dermadrift.text_probe eg2_eval"
+            f" --max_per_class {args.max_per_class} --soft_tokens {budgets}"
+            ' --conclusion "..."'
+        ),
+        "```",
+    ]
+    if args.conclusion:
+        lines += ["", "## Conclusion", ""]
+        lines += [f"{i}. {text}" for i, text in enumerate(args.conclusion, start=1)]
+    (EG2_DIR / "summary.md").write_text(data="\n".join(lines) + "\n")
+    print(f"wrote {EG2_DIR / 'summary.md'}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)
@@ -1080,7 +1637,71 @@ def main() -> None:
         action="append",
         default=[],
     )
-    for p in (embed, q1, sub.choices["q2"], sub.choices["q3"], q4, q5, summary):
+    eg2_embed = sub.add_parser(
+        name="eg2_embed",
+        help="EmbeddingGemma 2 image embeddings of the q4 images (EG2 environment).",
+    )
+    eg2_eval = sub.add_parser(
+        name="eg2_eval",
+        help="EmbeddingGemma 2 probe and text zero-shot vs SigLIP 2 (EG2 environment).",
+    )
+    for p in (eg2_embed, eg2_eval):
+        p.add_argument(
+            "--max_per_class",
+            type=int,
+            default=300,
+            help="Train cap; 300 = the q4 caches.",
+        )
+        p.add_argument(
+            "--soft_tokens",
+            type=int,
+            nargs="+",
+            default=[280],
+            help="Image token budgets (70, 140, 280, 560, 1120).",
+        )
+        p.add_argument("--device", default="cpu")
+    eg2_eval.add_argument(
+        "--select_tokens",
+        type=int,
+        default=280,
+        help="Budget whose val AUROC chooses the text prefix.",
+    )
+    eg2_eval.add_argument(
+        "--l2",
+        type=float,
+        default=1e-3,
+    )
+    eg2_eval.add_argument(
+        "--lbfgs_iterations",
+        type=int,
+        default=500,
+    )
+    eg2_eval.add_argument(
+        "--bank_repeats",
+        type=int,
+        default=5,
+    )
+    eg2_eval.add_argument(
+        "--bootstrap",
+        type=int,
+        default=1000,
+    )
+    eg2_eval.add_argument(
+        "--conclusion",
+        action="append",
+        default=[],
+    )
+    for p in (
+        embed,
+        q1,
+        sub.choices["q2"],
+        sub.choices["q3"],
+        q4,
+        q5,
+        summary,
+        eg2_embed,
+        eg2_eval,
+    ):
         p.add_argument(
             "--batch_size",
             type=int,
@@ -1102,6 +1723,8 @@ def main() -> None:
         "q4": run_q4,
         "q5": run_q5,
         "summary": run_summary,
+        "eg2_embed": run_eg2_embed,
+        "eg2_eval": run_eg2_eval,
     }[args.command](args)
 
 

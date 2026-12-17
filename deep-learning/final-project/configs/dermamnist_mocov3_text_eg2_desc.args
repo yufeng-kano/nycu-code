@@ -1,0 +1,21 @@
+# Text term with a second encoder (docs/plan.md experiment 6, the main result):
+# MoCo-v3 drives the drifting loss, a separate frozen EmbeddingGemma 2 image encoder gives
+# the image embedding of the text term. Text source: the same 7,007 VLM descriptions,
+# embedded by EmbeddingGemma 2 (data/text/descriptions_eg2.pt, dermadrift.text_features
+# --backbone embeddinggemma2). Runs only in the EG2 environment (later files win):
+#   scripts/run_eg2.sh dermadrift.distill --config configs/dermamnist_dinov3.args configs/dermamnist_mocov3.args configs/dermamnist_mocov3_text_eg2_desc.args
+# text_weight 1.0, the same as the SigLIP 2 control.
+# Only the first 10 of the 100 views of a step (one view of every image) go through
+# EmbeddingGemma 2, unchunked: all 100 cost about 3.7 s per step (about 10 hours per
+# class). 10 views on nv (class 5, the largest): 46 s per 100 steps, peak 14.8 GB
+# allocated, 17.5 GB on the GPU (outputs/smoke/eg2-joint). The SigLIP 2 control uses
+# the same --text_views 10.
+# Token budget 140: on val the description AUROC is 59.9 at budget 70, 63.1 at 140 and
+# 68.6 at 280 (SigLIP 2: 61.5); 140 is the largest budget that finishes 7 classes in time.
+# nv needs --text_chunk_views 5 on the command line to stay inside 24 GB.
+--out_dir outputs/dermamnist/mocov3_text_eg2_desc
+--text_backbone embeddinggemma2
+--text_features data/text/descriptions_eg2.pt
+--text_weight 1.0
+--text_views 10
+--text_soft_tokens 140

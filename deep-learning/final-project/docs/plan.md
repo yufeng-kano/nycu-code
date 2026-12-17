@@ -2,12 +2,15 @@
 
 ## 目標
 
-論文 Dataset Distillation via Drifting 把每個類別的真實影像濃縮成 10 張合成影像。這個專案把它用在皮膚病灶影像 DermaMNIST 上，回答兩個問題：
+論文 Dataset Distillation via Drifting 把每個類別的真實影像濃縮成 10 張合成影像。這個專案把它用在皮膚病灶影像 DermaMNIST 上，回答三個問題：
 
-1. 只看圖的 encoder（DINOv3）和圖文 encoder（SigLIP 2）蒸餾出來的影像，哪個訓練出來的分類器比較好。
-2. 圖文 encoder 加上文字（類別名，或 VLM 逐張寫的描述）之後，有沒有變好。
+1. 不同的 encoder（DINOv3、MoCo-v3、SigLIP 2、CLIP、EmbeddingGemma 2）蒸餾出來的影像，哪個訓練出來的分類器比較好。
+2. 加上文字項之後有沒有變好。影像的 drifting 用只看圖的 encoder（MoCo-v3），圖文 encoder 只負責文字項。
+3. 文字項的圖文 encoder 用 EmbeddingGemma 2，和 SigLIP 2 比起來如何。這是使用者最想看的結果。
 
-論文在 ImageNet 上的結論是 DINOv3 最好、CLIP 最差。
+不訓練也不微調 encoder。
+
+論文在 ImageNet-1k 上的結果是 MoCo-v3 27.0、DINOv3 21.3、SigLIP 2 14.9、CLIP 6.1：只看圖的 encoder 比圖文 encoder 好。
 
 ## 交付
 
@@ -19,16 +22,29 @@
 
 時間不夠時從後面砍。
 
-| 順序 | 實驗 | encoder | 文字 | 用途 |
+| 順序 | 實驗 | drifting 的 encoder | 文字項 | 用途 |
 |---|---|---|---|---|
 | 1 | ImageNette 重現 | DINOv3 | 無 | 確認蒸餾和評估流程和論文一致 |
-| 2 | DermaMNIST 基準 | DINOv3 | 無 | 基準 |
+| 2 | DermaMNIST 基準 | DINOv3 | 無 | encoder 比較 |
 | 3 | DermaMNIST 基準 | SigLIP 2 | 無 | encoder 比較 |
-| 4 | 文字項 | SigLIP 2 | 類別文字庫，每類 4 句 | 不需要 VLM，先跑 |
-| 5 | 文字項 | SigLIP 2 | 逐張描述，全部 7,007 張 | 主要貢獻 |
-| 6 | DermaMNIST 基準 | CLIP、MoCo-v3 | 無 | 有時間才跑 |
-| 7 | 文字權重遞減 | SigLIP 2 | 逐張描述 | 有時間才跑 |
-| 8 | 類別吸引項 | 依結果決定 | 無 | 有時間才跑 |
+| 4 | DermaMNIST 基準 | MoCo-v3 | 無 | encoder 比較，也是實驗 6、7 的對照 |
+| 5 | 特徵分析 | 無（不蒸餾） | EmbeddingGemma 2 的影像特徵和文字特徵 | 不用蒸餾就能先知道 EmbeddingGemma 2 在皮膚鏡影像上的表現 |
+| 6 | 文字項 | MoCo-v3 | EmbeddingGemma 2，逐張描述 | 主要結果 |
+| 7 | 文字項 | MoCo-v3 | SigLIP 2，逐張描述 | 實驗 6 的對照 |
+| 8 | DermaMNIST 基準 | EmbeddingGemma 2 | 無 | encoder 比較。要先決定用什麼代替 patch 特徵 |
+| 9 | DermaMNIST 基準 | CLIP | 無 | encoder 比較 |
+| 10 | 文字項，同一個 encoder 做兩件事 | SigLIP 2 | SigLIP 2，逐張描述和類別文字庫 | 已經跑的舊設計，當成附帶的比較 |
+| 11 | 文字權重遞減、類別吸引項 | 依結果決定 | 依結果決定 | 有時間才跑 |
+
+EmbeddingGemma 2 在 2026-12-18 通過檢查：自己的張量路徑和官方 `encode` 的 cosine 不低於 0.995，梯度能傳回像素。但它很慢：100 個 view 全部算文字項，一步約 3.7 秒，一個類別約 10 小時。所以實驗 6 和 7 用同一組縮減設定：
+
+- 每一步只拿 100 個 view 的前 10 個（每張合成影像一個 view）算文字項，10,000 步都算，權重固定 1.0。
+- EmbeddingGemma 2 的 vision token 預算用 140。驗證集上逐張描述的 AUROC 在預算 70、140、280 分別是 59.9、63.1、68.6，SigLIP 2 是 61.5。280 是模型預設值，但 7 類跑不完。
+- 實驗 6 在本機跑（只有本機有 EmbeddingGemma 2 的環境），實驗 7 的 6 個小類別在 nptu 跑。
+
+已知的限制：兩個 encoder 的 cosine 起點差很多（EmbeddingGemma 2 約 0.66，SigLIP 2 約 0.15），同樣的權重拉的力道不一樣。短測試裡文字項權重接近 0 時 cosine 也會上升，所以 cosine 上升不能當成文字項有效的證據，要看評估結果。
+
+EmbeddingGemma 2 用另一個環境（見 [upstream.md](upstream.md)）。同一個 seed 的 300 步短測試確認過：兩個環境跑出來的 MoCo-v3 影像最大差 1/255，和同一個環境重跑兩次的差異相同，所以實驗 6 可以和主環境的 MoCo-v3 基準比。
 
 每一組蒸餾影像都跑同一套評估（見 [evaluation.md](evaluation.md)）。另外有兩個對照：從訓練集每類隨機挑 10 張，以及用全部訓練資料。
 
