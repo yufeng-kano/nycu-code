@@ -1,0 +1,35 @@
+# 專案規則
+
+規則的正本（`.rule`；AGENTS.md / CLAUDE.md 是指向這裡的 symlink）。
+
+## 先讀 docs
+
+- 動手前先讀 `docs/index.md`，再讀任務對應的文件。
+- 要改做法、流程或設定時，先改 `docs/`，再實作。`docs/index.md` 保持同步。
+- 要求和 docs 衝突時，說出衝突，等使用者明確決定。
+
+## 資料只由 script 處理 — 手動動過的資料無法重現
+
+- 資料的下載、轉換、搬移、建立都由 repo 裡的 script 完成。不手動搬移、複製、修改或建立資料，臨時的 `mv`、`cp`、`wget`、inline Python 都算手動。
+- 缺 script 就先寫 script，再執行。
+
+## Python
+
+- 一律用 uv：`uv add`、`uv run`。不直接用 pip 或 python。
+- 函式的參數和回傳值都寫 type hint。
+- 交付前跑 `uv run ruff check` 和 `uv run ruff format --check`，通過才算完成。
+- PyTorch 用原生寫法，自己寫訓練迴圈。不用 PyTorch Lightning。
+
+## 程式碼風格
+
+- 不寫不必要的 helper function，夠簡單就直接 inline。
+- 程式碼、註解、變數名稱一律英文。
+- 明確優先於取巧。
+
+## 查證與回報
+
+- 函式庫、API、模型、論文、數據這類會變動的事實，先查證再使用或回答。
+- 能自己執行、讀原始碼或查文件確認的事，先做完再回答，不叫使用者驗證。
+- 不確定就明說。沒有可靠來源就直接承認，不推測、不編造。
+- 缺執行環境、版本或關鍵限制時，第一句先寫出假設。
+- 用繁體中文回覆。結論先行，短句短段，不用比喻和修辭。
