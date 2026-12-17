@@ -1,0 +1,21 @@
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X l c r r r r@{}}
+\toprule
+ & & & \multicolumn{2}{c}{每類時間（分）} & \multicolumn{2}{c}{記憶體峰值（GiB）} \\
+\cmidrule(lr){4-5}\cmidrule(l){6-7}
+蒸餾設定 & GPU & 類別 & nv 以外平均 & nv & nv 以外最大 & nv \\
+\midrule
+DINOv3 & RTX 3090 Ti & 7 & 26.7 & 30.8 & 6.5 & 10.7 \\
+SigLIP 2 & RTX 3090 Ti & 7 & 27.8 & 31.2 & 6.0 & 10.7 \\
+MoCo-v3 & RTX 3090 Ti & 1 & — & 30.4 & — & 10.6 \\
+ & RTX 5070 Ti & 6 & 21.3 & — & 5.9 & — \\
+CLIP & RTX 5070 Ti & 6 & 21.1* & — & 6.8 & — \\
+\midrule
+MoCo-v3 + EmbeddingGemma 2，逐張描述 & \pending & & & & & \\
+MoCo-v3 + SigLIP 2，逐張描述 & \pending & & & & & \\
+\midrule
+SigLIP 2 + 同一個 SigLIP 2，逐張描述 & A100 40GB & 1 & — & 18.2 & — & 13.4 \\
+ & RTX 5070 Ti & 6 & 21.8 & — & 6.0 & — \\
+SigLIP 2 + 同一個 SigLIP 2，類別文字庫 & RTX 5070 Ti & 6 & 21.7* & — & 6.0 & — \\
+\bottomrule
+\end{tabularx}
+\par{\footnotesize * 有類別從 checkpoint 續跑，那一類的時間不完整，不算進平均。}

@@ -1,0 +1,351 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[a4paper,top=1.6cm,bottom=1.6cm,left=2.2cm,right=2.2cm,footskip=0.8cm]{geometry}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage[table]{xcolor}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+
+% Fonts: PingFang TC for CJK, SF Pro for Latin (licensed Apple fonts, registered with fontconfig)
+\newcommand{\fontdir}{/home/yufeng/.local/share/fonts/apple}
+\setmainfont{SF Pro Text}[BoldFont={* Semibold}, ItalicFont={* Regular Italic}, BoldItalicFont={* Semibold Italic}]
+\setsansfont{SF Pro Display}[BoldFont={* Semibold}]
+\setmonofont{SFNSMono.ttf}[Path=\fontdir/等寬/, Scale=0.88]
+\setCJKmainfont{PingFang TC}[BoldFont={PingFang TC Semibold}]
+\setCJKsansfont{PingFang TC}[BoldFont={PingFang TC Semibold}]
+\setCJKmonofont{PingFang TC}
+\xeCJKsetup{CJKecglue={\hskip 0.25em plus 0.08em minus 0.04em}}
+% en dash, em dash, minus, arrow, times, plus-minus, dagger stay in SF Pro
+\xeCJKDeclareCharClass{Default}{"2013, "2014, "2212, "2192, "00D7, "00B1, "2020}
+
+% Spacing: 10.5pt on 17.5pt leading for body text
+\renewcommand{\normalsize}{\fontsize{10.5pt}{17.5pt}\selectfont}
+\renewcommand{\small}{\fontsize{9.5pt}{14.5pt}\selectfont}
+\renewcommand{\footnotesize}{\fontsize{8.5pt}{12.5pt}\selectfont}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+
+\definecolor{accent}{HTML}{2A78D6}
+\definecolor{ink}{HTML}{1D1D1F}
+\definecolor{muted}{HTML}{6E6E73}
+\definecolor{rule}{HTML}{D2D2D7}
+
+\setlist{nosep,leftmargin=1.1em,topsep=2pt,itemsep=2pt}
+\setlist[itemize]{label=\textcolor{accent}{\raisebox{0.1ex}{$\bullet$}}}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\cfoot{\footnotesize\color{muted}\thepage\ / \pageref*{LastPage}}
+\pagestyle{fancy}
+
+\titleformat{\section}{\sffamily\bfseries\fontsize{13pt}{18pt}\selectfont}{\textcolor{accent}{\thesection}}{0.6em}{}
+\titlespacing*{\section}{0pt}{9pt}{3pt}
+
+\captionsetup{font={footnotesize,color=muted},labelfont={bf,color=ink},labelsep=quad,skip=4pt}
+\captionsetup[table]{name=表,position=top}
+\captionsetup[figure]{name=圖}
+\arrayrulecolor{rule}
+\renewcommand{\arraystretch}{1.12}
+
+% Every number below comes from tables/numbers.tex, written by make_figures.py.
+% \pending marks a result that has not arrived; \todo marks a sentence to write once it has.
+\newcommand{\pending}{\textcolor{red}{待補}}
+\newcommand{\todo}[1]{\textcolor{red}{待補：#1}}
+\input{tables/numbers.tex}
+
+\newcommand{\keynum}[2]{%
+  \begin{tabular}[t]{@{}c@{}}
+    {\sffamily\bfseries\fontsize{17pt}{20pt}\selectfont #1}\\[1pt]
+    {\footnotesize\color{muted}#2}
+  \end{tabular}}
+\newcommand{\lead}[1]{\textbf{#1}\quad}
+
+\begin{document}
+\color{ink}
+
+{\sffamily\bfseries\fontsize{18pt}{24pt}\selectfont DL 期末專案　用 Drifting 蒸餾皮膚鏡影像}\hfill
+{\color{muted}黃毓峰　315834011}
+
+\vspace{4pt}
+{\renewcommand{\arraystretch}{1}%
+\begin{tabularx}{\linewidth}{@{}*{4}{>{\centering\arraybackslash}X}@{}}
+\arrayrulecolor{ink}\toprule[0.8pt]\addlinespace[5pt]
+\keynum{\DinoTestBalMean}{DINOv3 蒸餾，每類 \DistIpc 張} &
+\keynum{\RandomTestBalMean}{每類隨機挑 \DistIpc 張真實影像} &
+\keynum{\SiglipTestBalMean}{SigLIP 2 蒸餾，每類 \DistIpc 張} &
+\keynum{\MocoEgTestBalMean}{MoCo-v3 加 EG2 文字項} \\
+\addlinespace[3pt]\arrayrulecolor{rule}\bottomrule
+\end{tabularx}}
+
+\vspace{-2pt}
+{\footnotesize\color{muted}DermaMNIST 測試集的 balanced accuracy（\%），\EvalSeeds 個訓練種子的平均。最後一個是主實驗，EG2 是 EmbeddingGemma 2。}
+
+\section{問題與結論}
+論文 Dataset Distillation via Drifting\,\cite{drift} 把一個類別的大量真實影像，濃縮成 \DistIpc 張合成影像。
+我把它用在皮膚鏡影像資料集 DermaMNIST 上，問三個問題。
+第一，換不同的預訓練 encoder 來蒸餾，哪個最好。
+第二，加上「合成影像要和文字描述相似」的文字項，有沒有變好。
+第三，文字項用 EmbeddingGemma 2 和用 SigLIP 2，哪個好。
+
+主要指標是 balanced accuracy：每個類別各自答對的比例，再取平均。結論如下。
+\begin{itemize}
+  \item \textbf{蒸餾沒有贏隨機挑選}：DINOv3 蒸餾的影像訓練出的分類器是 \DinoTestBal；每類隨機挑 \DistIpc 張真實影像，三組是 \RandomTestBalMin 到 \RandomTestBalMax。DINOv3 減三組隨機的平均是 \DinoMinusRandom，比同一設定重跑一次的差異（\RerunDiff）還小，看不出差別。
+  \item \textbf{SigLIP 2 明顯落後 DINOv3 和 MoCo-v3}：SigLIP 2 只有 \SiglipTestBal。MoCo-v3 的 \MocoTestBal 和 DINOv3 分不出高下，這和論文在 ImageNet-1k 上 MoCo-v3 明顯領先不同。CLIP 是 \ClipTestBal。
+  \item \textbf{舊設計的逐張描述文字項沒有改變結果}：讓 SigLIP 2 同時負責蒸餾和文字項，是 \SiglipDescTestBal，減去沒有文字項的 SigLIP 2 是 \SiglipDescMinusSiglip。
+  \item \textbf{主實驗}：MoCo-v3 負責蒸餾、EmbeddingGemma 2 只負責文字項，結果是 \MocoEgTestBal；文字項換成 SigLIP 2 的對照是 \MocoSiglipTestBal。\todo{兩組結果到齊後寫一句結論。}
+\end{itemize}
+
+\section{方法}
+\lead{資料集蒸餾}資料集蒸餾（dataset distillation）想用很少的合成影像取代整個訓練集。
+評估時只拿這些合成影像，從頭訓練一個新的分類器，再到真實的測試影像上算分。
+分數越接近用全部資料訓練的結果越好；至少要贏「每類隨機挑同樣張數的真實影像」，蒸餾才有意義。
+
+\lead{Drifting 怎麼算}論文一次只蒸餾一個類別，合成影像從雜訊開始。
+每一步先把 \DistIpc 張合成影像各做 \DistAugs 個隨機增強（隨機裁切再縮放、左右翻轉、加雜訊），得到 \DistViews 個 view。
+接著用一個凍結的預訓練 encoder 算出每個 view 的特徵：一個代表整張圖的向量，加上每個小方塊（patch）各一個向量，每個位置各自計算下面兩個力。
+
+吸引力把每個 view 拉向這個類別真實影像的特徵。越近的真實影像拉得越用力，權重由溫度 \DistTemp 的 softmax 決定。
+排斥力把每個 view 推離其他 view。少了排斥，所有合成影像會擠成同一個最典型的樣子；有了排斥，它們會散開，蓋住整個類別的分布。
+兩個力相加，就是每個 view 在特徵空間該移動的方向。loss 是「目前的特徵」和「特徵加上這個方向」之間的距離，梯度穿過 encoder 傳回像素。
+兩個力平衡時，合成影像的特徵分布就和真實影像一致。
+這套「讓樣本沿著一個場移動，直到兩個分布對齊」的做法來自 Generative Modeling via Drifting\,\cite{gendrift}，原本用來訓練一步生成影像的模型；這篇論文把被移動的東西換成像素本身。
+
+\lead{只最佳化像素}整個過程只更新合成影像的像素。論文把像素存成 Laplacian pyramid，也就是幾個解析度的影像相加，方便同時調整粗略的形狀和細節。
+encoder 不訓練、不微調，全程凍結。換 encoder，等於換一套判斷「兩張圖像不像」的標準。
+我比較的 encoder 有兩種：DINOv3\,\cite{dinov3} 和 MoCo-v3\,\cite{moco} 只用影像自監督訓練，沒看過標籤和文字；SigLIP 2\,\cite{siglip} 和 CLIP\,\cite{clip} 用大量的影像和文字配對訓練。
+
+\lead{DermaMNIST 的設定}照官方 ImageNette 的設定：雜訊初始化、每類 \DistIpc 張、\DistSteps 步。只改一處：DermaMNIST 原圖就是 \DistRes{} px，官方預設會先放大再裁掉四邊，會切掉病灶邊緣，所以直接用 \DistRes{} px。
+每個類別的計算互不影響，所以不同類別可以分到不同機器上跑。
+
+\lead{文字項}先複習 cosine 相似度：兩個向量的內積除以兩者長度的乘積，也就是夾角的 cosine。方向相同是 1，互相垂直是 0。
+圖文 encoder 把影像和文字放進同一個向量空間，影像和描述得對的文字，cosine 會比較高。
+文字項的做法：每個 view 在同類別的描述裡，找 cosine 最高的那一句；loss 是 1 減去這個 cosine 的平均，乘上權重 \TextWeight，加到 drifting 的 loss 上。
+它只把合成影像拉向同類的描述，不會把它推離別類的描述。
+
+\lead{兩個 encoder 的設計}舊設計讓 SigLIP 2 同時當 drifting 的 encoder 和文字項的影像端，不用多跑一次模型。
+可是 SigLIP 2 當 drifting 的 encoder 本身就很弱（第 \ref{sec:results} 節）。論文在 ImageNet-1k 上也是只看圖的 encoder 比較好：MoCo-v3 \PaperInMoco、DINOv3 \PaperInDino、SigLIP 2 \PaperInSiglip、CLIP \PaperInClip。
+所以主實驗把兩件事拆開：MoCo-v3 負責 drifting；另外載入一個凍結的圖文 encoder，只算文字項。
+它看的是同一步的同一批 view，梯度經過它傳回像素。
+主實驗的圖文 encoder 是 EmbeddingGemma 2\,\cite{eg2}，Google 的多模態 embedding 模型：影像先經過影像 encoder 變成一串 token，再和文字走同一個 Transformer；對照組換成 SigLIP 2，其他完全相同。
+
+\lead{逐張描述}我用 VLM（vision-language model，看圖產生文字的大型模型）\DescModel，替全部 \NumDescriptions 張訓練影像各寫一段描述，一次 \DescPerCall 張，不告訴模型類別。
+規則是只寫看得到的東西：顏色和分布、形狀和對稱、邊界清楚或模糊、內部的點、網狀、血管等結構，以及周圍的皮膚。
+一到兩句短句；不准說出或猜測病名，不准判斷良性或惡性；每張獨立描述，不和其他張比較。
+目的是讓文字帶有外觀資訊，但不直接寫出答案。
+
+\lead{縮減的文字項設定}EmbeddingGemma 2 很慢。它先依 vision token 預算把影像放大，預算越大，看得越細，也越慢。
+每步 \DistViews 個 view 全部算文字項時，光 EmbeddingGemma 2 每步就要 \GateSecondsMid 秒（預算 \EgBudget；量的時候 GPU 上還有別的工作，可能偏高），一類約 \GateHoursMid 小時，截止前跑不完。
+所以主實驗和對照用同一組縮減設定：每一步只把每張合成影像的一個 view（共 \TextViews 個）送進文字 encoder；預算用 \EgBudget，不是模型預設的 \EgDefaultBudget；權重固定 \TextWeight，\DistSteps 步都算。
+短測試推算，這樣最大類別 nv 一類約 \SmokeEgNvMin 分鐘（預算 \SmokeBudget），只用 MoCo-v3 約 \SmokeMocoNvMin 分鐘。
+
+\section{實驗設定}
+\begin{minipage}[t]{0.52\linewidth}
+\vspace{0pt}\raggedright\setlength{\parskip}{4pt}
+\lead{資料}DermaMNIST 來自 MedMNIST\,\cite{medmnist}，是 HAM10000 皮膚鏡影像\,\cite{ham} 的 \DistRes{} px 版本，共 \NumClasses 類。
+訓練集 \CountTotal 張、驗證集 \CountVal 張、測試集 \CountTest 張。
+類別極不平衡（圖 \ref{fig:counts}）：nv 佔訓練集 \NvShare\%，df 只有 \CountDf 張。
+測試集全部猜 nv 就有 \AlwaysNvTest\% 的 accuracy，所以主要看 balanced accuracy。
+\end{minipage}\hfill
+\begin{minipage}[t]{0.45\linewidth}
+\vspace{2pt}
+\centering
+\includegraphics[width=\linewidth]{figures/class_counts.pdf}
+\captionof{figure}{訓練集各類張數。akiec：光化性角化症與上皮內癌；bcc：基底細胞癌；bkl：良性角化樣病灶；df：皮膚纖維瘤；mel：黑色素瘤；nv：黑色素細胞痣；vasc：血管病灶。}
+\label{fig:counts}
+\end{minipage}
+
+\lead{評估}每一組訓練影像都用同一套流程：從頭訓練 ResNet-18（instance norm），用 SGD（隨機梯度下降），\EvalEpochs 個 epoch，報最後一個 epoch。
+資料增強用 CutMix：從另一張圖剪一塊貼上，標籤按面積比例混合。
+設定照抄官方評估程式。官方程式寫死資料集，也不接受各類張數不同，所以主流程自己寫。
+每組影像用訓練種子 \EvalSeedList 各訓練一次，共 \EvalSeeds 次，報平均和樣本標準差；一次約 \EvalSeconds 秒。
+挑設定只看驗證集，測試集只用來報最後的數字。
+
+比較的對象：
+\begin{itemize}
+  \item \textbf{隨機挑選}：每類隨機挑 \DistIpc 張真實影像。用三個挑選種子挑三組，各自評估，避免剛好挑到特別好或特別差的一組。蒸餾要贏它才有意義。
+  \item \textbf{全部訓練資料}：上限，用全部 \CountTotal 張。
+  \item \textbf{encoder 之間}：DINOv3、SigLIP 2、MoCo-v3、CLIP，蒸餾設定完全相同。
+  \item \textbf{文字項}：主實驗和對照只差文字 encoder，兩者再和沒有文字項的 MoCo-v3 比。
+  \item \textbf{重現}：在 ImageNette（ImageNet 的 10 類子集）上用官方評估程式，確認流程和論文一致。
+\end{itemize}
+
+蒸餾分散在 \NumGpuKinds 種 GPU 上：本機的 RTX 3090 Ti、和正式服務共用的 RTX 5070 Ti、Google Colab 的 A100（表 \ref{tab:cost}，第 \ref{sec:limits} 節）。
+同一組實驗的不同類別，可能在不同的 GPU 上跑。
+
+
+\section{結果}\label{sec:results}
+\lead{ImageNette 重現}ImageNette 的評估用官方的評估程式，不用 DermaMNIST 那套自己寫的主流程。
+指標是 top-1 準確率：分類器分數最高的類別就是正確答案的比例。
+官方釋出的蒸餾影像在本機跑三個種子是 \InetOfficial，論文是 \InetPaper（表 \ref{tab:inet}），官方評估程式在本機的結果和論文一致。
+我們自己蒸餾的 ImageNette 是 \InetOwn。\todo{三個種子到齊後，寫它和官方影像是否一致。}
+
+\begin{table}[H]
+\centering\small
+\caption{ImageNette，DINOv3，雜訊初始化，每類 \DistIpc 張，ResNet-18 從頭訓練}
+\label{tab:inet}
+\input{tables/imagenette.tex}
+\end{table}
+
+\begin{table}[!htb]
+\centering\small
+\caption{DermaMNIST 的主要結果（\%）。每列是一組訓練影像，\EvalSeeds 個訓練種子的平均 ± 樣本標準差。「三組平均」是三組隨機挑選各自平均後再平均，下一列是三個平均的範圍。全部訓練資料只跑 \FullSeeds 個種子、\FullEpochs 個 epoch。}
+\label{tab:main}
+{\setlength{\tabcolsep}{4pt}\input{tables/main_results.tex}}
+\end{table}
+
+\lead{encoder 比較}我原本預期 MoCo-v3 最好，因為論文在 ImageNet-1k 上它明顯領先 DINOv3（\PaperInMoco 對 \PaperInDino）。
+結果 MoCo-v3 減 DINOv3 是 \MocoMinusDino，驗證集上兩者又幾乎一樣（\MocoValBalMean 對 \DinoValBalMean），分不出高下。
+SigLIP 2 比 DINOv3 和 MoCo-v3 都差很多，只有 \SiglipTestBal，這點和論文的排名一樣。
+CLIP 是 \ClipTestBal。\todo{CLIP 結果到齊後補一句排名。}
+
+\lead{蒸餾和隨機挑選}我原本以為蒸餾至少會贏隨機挑的真實影像，這是資料集蒸餾的出發點。
+可是在測試集上，DINOv3 減三組隨機的平均是 \DinoMinusRandom，MoCo-v3 是 \MocoMinusRandom，兩者都在三組隨機的最低值以下。
+驗證集卻反過來：DINOv3 \DinoValBalMean、MoCo-v3 \MocoValBalMean，都高於隨機的平均 \RandomValBalMean。
+兩個切分方向相反，DINOv3 的差距又和重跑差異（\RerunDiff）差不多。
+所以我的結論是：看不出蒸餾和隨機挑選有差別，不能說蒸餾比較差。MoCo-v3 在測試集上的差距比重跑差異大一些，但驗證集不支持。
+全部訓練資料的上限是 \FullTestBal。
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{figures/recall.pdf}
+\caption{測試集各類別的 recall（該類影像被答對的比例），類別依訓練張數由多到少排列。灰色帶是三組隨機挑選的範圍，中間的線是平均；點是 \EvalSeeds 個訓練種子的平均，直線是最小到最大。(a) 沒有文字項的 encoder 比較；(b) MoCo-v3 drifting 加上文字項。}
+\label{fig:recall}
+\end{figure}
+
+\lead{各類別}圖 \ref{fig:recall} 把差距拆到每個類別。
+\begin{itemize}
+  \item \textbf{SigLIP 2 崩在 nv 和 vasc}：nv \RecallSiglipNv（隨機平均 \RecallRandomNv），vasc \RecallSiglipVasc（隨機 \RecallRandomVasc）。nv 佔測試集大半，所以它的 accuracy 只有 \SiglipTestAccMean，比全部猜 nv 的 \AlwaysNvTest 還低。
+  \item \textbf{DINOv3 輸在 bcc}：\RecallDinoBcc，隨機是 \RecallRandomMinBcc 到 \RecallRandomMaxBcc。最大的 nv 反而略高（\RecallDinoNv 對 \RecallRandomNv）。
+  \item \textbf{MoCo-v3 輸在兩個小類別}：df \RecallMocoDf（隨機 \RecallRandomDf）、vasc \RecallMocoVasc（隨機 \RecallRandomVasc）。
+  \item \textbf{輸的類別大小不一}：沒有「類別越大，壓成 \DistIpc 張越吃虧」的規律。
+\end{itemize}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{figures/grid_dinov3_noise_ipc10.pdf}
+\caption{左：隨機挑選第一組的真實影像。右：DINOv3 蒸餾出的 \DistIpc 張合成影像。三列依序是最大的 nv、中型的 mel、最小的 df，左側數字是訓練張數。}
+\label{fig:grid}
+\end{figure}
+
+圖 \ref{fig:grid} 是 DINOv3 的合成影像。三個類別的合成影像都是畫面中央一塊病灶、周圍是粉白色的皮膚紋理，類別之間很像。
+真實影像在顏色、病灶大小和構圖上的差異反而更大。
+
+\lead{特徵分析}蒸餾 EmbeddingGemma 2 的文字項很花時間，所以我先不蒸餾，直接看它的特徵（表 \ref{tab:probe}）。
+線性探針是凍結 encoder，用訓練影像的特徵訓練一個 logistic regression，在驗證集上算 balanced accuracy，看特徵本身分不分得開類別。
+k-NN 5（k nearest neighbors，k = 5）是找特徵最像的 5 張訓練影像投票。
+文字這幾欄把文字當成分類器：影像和各類文字的最高 cosine 當分數，算每一類「是這類 vs 不是」的 AUROC（area under the ROC curve）再平均。50 是完全沒有訊號，100 是完美。
+
+\begin{table}[!htb]
+\centering\small
+\caption{特徵分析，驗證集 \CountVal 張（\%）。文字欄的數字是可用的文字筆數；試點描述是每類 \PilotPerClass 張訓練影像的描述。EmbeddingGemma 2 的預算是 vision token 預算，主實驗用 \EgBudget。}
+\label{tab:probe}
+\input{tables/probe.tex}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{影像特徵和 SigLIP 2 同一級}：EmbeddingGemma 2（預算 \EgDefaultBudget）的線性探針減 SigLIP 2 是 \ProbeLinearDiff，95\% 信賴區間 \ProbeLinearCi，跨過 0。
+  \item \textbf{全部描述上和 SigLIP 2 打平}：同樣是預算 \EgDefaultBudget，AUROC 相減是 \ProbeDescAurocDiff（區間 \ProbeDescAurocCi）。balanced accuracy 是 \ProbeEgDescBalAcc 對 \ProbeSiglipDescBalAcc，相減 \ProbeDescBalDiff（區間 \ProbeDescBalCi）。
+  \item \textbf{bkl 的方向是反的}：預算 \EgDefaultBudget 時，EmbeddingGemma 2 在 bkl 的 AUROC 只有 \ProbeEgDescAurocBkl，低於 50；SigLIP 2 是 \ProbeSiglipDescAurocBkl。預算 \EgLowBudget 的短測試也只有 \ProbeEgLowDescAurocBkl。主實驗會把 bkl 的合成影像拉向這組描述。
+  \item \textbf{預算降低先傷到文字端}：預算 \EgBudget 的線性探針（\ProbeEgMidLinear）和 \EgDefaultBudget 相近，試點描述的 AUROC 卻從 \ProbeEgHighAurocDescriptionsPilot 降到 \ProbeEgMidAurocDescriptionsPilot。預算 \EgLowBudget 時線性探針也掉到 \ProbeEgLowLinear。主實驗的預算 \EgBudget 在全部描述上的 AUROC 沒有量。
+\end{itemize}
+
+試點描述之前，我用影像代替文字估過：每類拿 \PilotPerClass 張訓練影像當「文字庫」，SigLIP 2 的 AUROC 有 \ProxySiglipThirty。
+所以我猜每類 \PilotPerClass 筆描述也能接近這個水準。
+可是試點描述在 SigLIP 2 上只有 \ProbeSiglipAurocDescriptionsPilot，比類別文字庫（\ProbeSiglipAurocClassBank）還低，這個猜測不成立。
+同一批試點描述，EmbeddingGemma 2 是 \ProbeEgHighAurocDescriptionsPilot，比 SigLIP 2 高 \ProbePilotAurocDiff（區間 \ProbePilotAurocCi）；換成全部 \NumDescriptions 筆描述，這個優勢就不見了。
+
+\lead{文字項}舊設計（SigLIP 2 同時負責兩件事）用全部描述是 \SiglipDescTestBal，用類別文字庫是 \SiglipBankTestBal；沒有文字項的 SigLIP 2 是 \SiglipTestBal。
+文字項沒有把 SigLIP 2 救回來：nv 的 recall 仍是 \RecallSiglipDescNv，vasc \RecallSiglipDescVasc。
+\todo{類別文字庫的結果到齊後補一句。}
+
+主實驗（表 \ref{tab:main} 第三段、圖 \ref{fig:recall}b）：EmbeddingGemma 2 文字項是 \MocoEgTestBal，減去沒有文字項的 MoCo-v3 是 \MocoEgMinusMoco；SigLIP 2 文字項是 \MocoSiglipTestBal，減去後是 \MocoSiglipMinusMoco。EmbeddingGemma 2 減 SigLIP 2 是 \MocoEgMinusMocoSiglip。
+\todo{和重跑差異 \RerunDiff 比較後下結論；看 bkl 的 recall 是否因為反向的描述變差。}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.9\linewidth]{figures/compare_nv.pdf}
+\caption{nv 類別：第一列是隨機挑選的真實影像，其餘每列是一個實驗的 \DistIpc 張合成影像。\ComparePendingNote}
+\label{fig:compare}
+\end{figure}
+
+\section{分析}
+\lead{蒸餾為什麼沒贏隨機挑選}我列出想得到的原因，逐一對照證據。
+\begin{itemize}
+  \item \textbf{差距在雜訊範圍內}：支持。重跑一次就差 \RerunDiff，三組隨機的平均從 \RandomTestBalMin 到 \RandomTestBalMax，驗證集和測試集方向相反。
+  \item \textbf{encoder 的特徵分不開這些病灶}：不支持。在 DINOv3 的特徵上，用 \ProbeTrainImages 張訓練影像訓練的線性探針有 \ProbeDinoLinear。類別資訊在特徵裡，只是蒸餾沒有把它留在 \DistIpcTotal 張影像裡。
+  \item \textbf{沒有東西把類別推開}：部分支持。drifting 每類各自計算，吸引和排斥都只發生在同一類裡面。圖 \ref{fig:grid} 的三類合成影像彼此很像。這是目視判斷，沒有量化。
+  \item \textbf{大類別壓縮太多}：不支持。DINOv3 在最大的 nv 略高於隨機，輸最多的是中型的 bcc。
+  \item \textbf{設定沿用 ImageNet}：沒有測。溫度、步數、學習率都照官方，沒有在 DermaMNIST 上調。
+  \item \textbf{流程有錯}：不能完全排除。ImageNette 上只確認了官方評估程式；DermaMNIST 用的評估主流程是自己寫的，沒有對過已知的數字。自己蒸餾的 ImageNette 是 \InetOwn。\todo{到齊後依結果改寫這一點。}
+\end{itemize}
+
+\lead{SigLIP 2 為什麼弱}最直接的解釋是 SigLIP 2 的特徵分不開皮膚病灶。
+可是它的線性探針是 \ProbeSiglipLinear，和 DINOv3 的 \ProbeDinoLinear 差不多，這個解釋不成立。
+它崩在 nv 和 vasc 兩類，從圖 \ref{fig:compare} 看不出 nv 的合成影像有明顯的缺陷。
+論文在 ImageNet-1k 上 SigLIP 2 也落後 DINOv3（\PaperInSiglip 對 \PaperInDino），所以 SigLIP 2 弱可能不只發生在 DermaMNIST。真正的原因我沒有找到。
+
+\lead{特徵分析對主實驗的預測}特徵分析不支持 EmbeddingGemma 2 會明顯比 SigLIP 2 好。
+它的影像特徵沒有比較強；全部描述的 AUROC 打平；bkl 還是反向的。
+主實驗又用比預設低的預算 \EgBudget，影像特徵和預算 \EgDefaultBudget 相近，文字的 AUROC 卻比較低。
+\todo{主實驗結果到齊後，對照這個預測寫一句。}
+
+\lead{cosine 上升不代表文字項有用}我一開始把文字項的 cosine 上升，當成它在起作用的證據。
+可是在短測試裡（df、\SmokeSteps 步、預算 \SmokeBudget、各跑一次），權重 \TinyWeight 等於幾乎沒有文字項，cosine 也從 \CosEgDfTinyStart 升到 \CosEgDfTinyEnd；權重 \TextWeight{} 升到 \CosEgDfEnd，只多一點。
+我猜是 MoCo-v3 的 drifting 把合成影像從雜訊拉向像真實影像的樣子，cosine 就跟著上升。這個猜測沒有驗證。
+文字項有沒有用，只能看評估結果。
+另外兩個 encoder 的 cosine 尺度不同：nv 上 EmbeddingGemma 2 從 \CosEgNvStart 開始，SigLIP 2 從 \CosSigNvStart 開始。
+
+\section{限制}\label{sec:limits}
+\begin{table}[!htb]
+\centering\small
+\caption{蒸餾的時間和 GPU 記憶體峰值，依實驗和 GPU 分列。nv 有 \CountNv 張真實影像，比其他類別多很多，所以分開列。}
+\label{tab:cost}
+\input{tables/cost.tex}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{GPU 運算沒有決定性}：同一組影像、同一個種子、同樣設定重跑，測試集 balanced accuracy 從 \RerunFirst 變成 \RerunSecond，差 \RerunDiff。所以每組用 \EvalSeeds 個種子，比這個小的差距我不下結論。蒸餾本身重跑也不會逐像素相同。
+  \item \textbf{跑在 \NumGpuKinds 種 GPU 上}：同一組實驗的不同類別可能在不同 GPU 上蒸餾。我只確認過兩個軟體環境的差異和重跑一樣小，沒有量不同 GPU 的影響。
+  \item \textbf{每個設定只蒸餾一次}：\EvalSeeds 個種子只涵蓋分類器訓練的變異，不涵蓋蒸餾本身的變異。
+  \item \textbf{縮減的文字項}：每步只有 \TextViews 個 view 算文字項，其他 view 只受 drifting 影響。
+  \item \textbf{預算 \EgBudget 不是 \EgDefaultBudget}：試點描述的 AUROC 從 \ProbeEgHighAurocDescriptionsPilot 降到 \ProbeEgMidAurocDescriptionsPilot；預算 \EgBudget 在全部描述上的 AUROC 沒有量。
+  \item \textbf{兩個文字 encoder 的拉力不同}：cosine 的起點差很多，同樣的權重 \TextWeight 不代表同樣的力道，權重也沒有調。
+  \item \textbf{驗證集很小}：df 只有 \ValDf 張、vasc \ValVasc 張，一張答對答錯，該類 recall 就差好幾點。
+\end{itemize}
+
+\section{相關研究}
+資料集蒸餾由 Wang 等人提出\,\cite{dd}。早期方法要求合成資料在訓練時產生的梯度\,\cite{dc}、特徵分布\,\cite{dm} 或整段訓練軌跡\,\cite{mtt} 和真實資料一致，都要在合成資料上反覆訓練網路。
+RDED\,\cite{rded} 改從真實影像中挑出有代表性的小塊拼在一起。
+Cazenavette 等人先用凍結的自監督模型做線性梯度匹配\,\cite{lgm}，再提出這個專案用的 drifting 版本\,\cite{drift}；它的 drifting field 來自一步生成模型\,\cite{gendrift}。
+
+{\footnotesize
+\renewcommand{\refname}{參考文獻}
+\begin{thebibliography}{99}\setlength{\itemsep}{0pt}
+\bibitem{drift} G. Cazenavette, A. Quan, G. Daras, A. Torralba, V. Sitzmann. Dataset Distillation via Drifting. NeurIPS 2026. arXiv:2611.16642.
+\bibitem{gendrift} M. Deng, H. Li, T. Li, Y. Du, K. He. Generative Modeling via Drifting. arXiv:2602.04770, 2026.
+\bibitem{dd} T. Wang, J.-Y. Zhu, A. Torralba, A. A. Efros. Dataset Distillation. arXiv:1811.10959, 2018.
+\bibitem{dc} B. Zhao, K. R. Mopuri, H. Bilen. Dataset Condensation with Gradient Matching. ICLR 2021.
+\bibitem{dm} B. Zhao, H. Bilen. Dataset Condensation with Distribution Matching. WACV 2023.
+\bibitem{mtt} G. Cazenavette, T. Wang, A. Torralba, A. A. Efros, J.-Y. Zhu. Dataset Distillation by Matching Training Trajectories. CVPR 2022.
+\bibitem{rded} P. Sun, B. Shi, D. Yu, T. Lin. On the Diversity and Realism of Distilled Dataset: An Efficient Dataset Distillation Paradigm. CVPR 2024.
+\bibitem{lgm} G. Cazenavette, A. Torralba, V. Sitzmann. Dataset Distillation for Pre-Trained Self-Supervised Vision Models. NeurIPS 2025.
+\bibitem{medmnist} J. Yang et al. MedMNIST v2: A Large-Scale Lightweight Benchmark for 2D and 3D Biomedical Image Classification. Scientific Data, 2023.
+\bibitem{ham} P. Tschandl, C. Rosendahl, H. Kittler. The HAM10000 Dataset, a Large Collection of Multi-Source Dermatoscopic Images of Common Pigmented Skin Lesions. Scientific Data, 2018.
+\bibitem{dinov3} O. Siméoni et al. DINOv3. arXiv:2508.10104, 2025.
+\bibitem{moco} X. Chen, S. Xie, K. He. An Empirical Study of Training Self-Supervised Vision Transformers. ICCV 2021.
+\bibitem{siglip} M. Tschannen et al. SigLIP 2: Multilingual Vision-Language Encoders with Improved Semantic Understanding, Localization, and Dense Features. arXiv:2502.14786, 2025.
+\bibitem{clip} A. Radford et al. Learning Transferable Visual Models From Natural Language Supervision. ICML 2021.
+\bibitem{eg2} Google. EmbeddingGemma 2 model card. Hugging Face, google/embeddinggemma-2, 2026.
+\end{thebibliography}}
+
+\end{document}

@@ -58,7 +58,31 @@ data/distilled/<tag>/                  官方釋出的蒸餾影像
 data/text/*.jsonl                      文字：類別名或 VLM 描述，一行一筆
 data/text/*.pt                         文字特徵（SigLIP 2）
 data/text/*_eg2.pt                     文字特徵（EmbeddingGemma 2）
+report/make_figures.py                 報告的表和圖，全部從上面的結果檔產生
+report/main.tex                        報告（XeLaTeX），數字全部來自 tables/numbers.tex 的巨集
+report/figures/*.pdf                   報告的圖（向量 PDF，印出寬度）
+report/tables/*.tex                    報告的表和數字巨集（numbers.tex）
+report/tables/results_table.md, .csv   results_table.py 的輸出，寫在這裡不寫 outputs/
 ```
+
+報告的圖表只由 `report/make_figures.py` 產生，不手抄數字：
+
+```
+uv run --no-sync --with matplotlib python report/make_figures.py
+```
+
+- 主環境沒有 matplotlib，`--with` 只加在這次執行，不改 `pyproject.toml` 和 `uv.lock`；`--no-sync` 不動 `.venv`。
+- 不用 GPU。還沒有結果的 run 會跳過並列在 stdout，表裡顯示紅色「待補」，圖裡顯示 pending。結果出來後重跑一次就補上。
+- 完成的判斷：評估要有 `summary.json`，ImageNette 要三個 seed 都有，蒸餾的類別要有 `done` 檔。
+
+報告在 `report/` 裡編譯。這台機器沒有 latexmk，直接跑三次 xelatex（第二、三次補上交叉參照和總頁數）：
+
+```
+cd report && xelatex main.tex && xelatex main.tex && xelatex main.tex
+```
+
+- 內文的數字只用 `numbers.tex` 的巨集，不手打。還沒有結果的數字是紅色「待補」（`\pending`），要等結果出來才能寫的句子是紅色「待補：…」（`\todo`），要手動改寫。
+- 字體從 `~/.local/share/fonts/apple` 讀（PingFang TC、SF Pro）。
 
 描述檔每行的欄位是 path、label、text、model、seconds、input_tokens、output_tokens、images_per_call、siglip_tokens。失敗的請求寫在旁邊的 `.errors.jsonl`，批次的狀態寫在 `.batch.json`。
 

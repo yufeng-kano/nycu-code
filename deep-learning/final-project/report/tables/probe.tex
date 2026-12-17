@@ -1,0 +1,17 @@
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X r r r r r r@{}}
+\toprule
+ & \multicolumn{2}{c}{影像特徵，balanced acc.} & \multicolumn{4}{c}{文字當分類器，平均 AUROC} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-7}
+encoder & 線性探針 & k-NN 5 & 類別名 7 & 文字庫 28 & 試點描述 210 & 全部描述 7,007 \\
+\midrule
+DINOv3 & 74.2 & 62.8 & — & — & — & — \\
+SigLIP 2 & 72.6 & 58.1 & 64.9 & 67.6 & 61.5 & 63.1 \\
+CLIP & 66.5 & 53.9 & 未做 & 未做 & 未做 & 未做 \\
+MoCo-v3 & \multicolumn{6}{c}{沒有做特徵分析} \\
+\multicolumn{7}{@{}l}{EmbeddingGemma 2，依 vision token 預算} \\
+\quad 預算 280 & 68.6 & 64.6 & 60.5 & 70.2 & 68.6 & 63.8 \\
+\quad 預算 140 & 69.6 & 64.7 & 56.0 & 68.3 & 63.1 & 未量 \\
+\quad 預算 70 & 58.0 & 55.9 & 53.3 & 64.9 & 59.9 & 57.4\textsuperscript{†} \\
+\bottomrule
+\end{tabularx}
+\par{\footnotesize 「—」：encoder 沒有文字端。「未做」：有文字端，但沒有做文字分析。「未量」：沒有量。† 來自短測試，沒有信賴區間。}
