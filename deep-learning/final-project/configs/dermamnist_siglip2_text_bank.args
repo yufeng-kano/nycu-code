@@ -1,0 +1,15 @@
+# Text term with the 28-text class bank: 4 texts per class (template, plain,
+# photo_skin_lesion, lay; dermadrift.text_features --class_bank). Each view is pulled
+# toward the class text it is already closest to (max cosine over the 4).
+# Use after the DermaMNIST baseline config (later files win, so out_dir comes from here):
+#   scripts/run.sh dermadrift.distill --config configs/dermamnist_dinov3.args configs/dermamnist_siglip2_text_bank.args
+# text_weight 1.0, the same as the class-name run, so the two text sources differ only in
+# the texts. On class 3 the class-name term had 0.2-0.45 of the drifting-loss gradient
+# (step 0 and step 200), so drifting dominates; the ratio for the bank is not measured.
+# The cosine range is the same: 200-step smoke on class 3, mean max cosine 0.053 -> 0.074
+# with the bank, 0.047 -> 0.067 with the class name (0.047 -> 0.063 with weight 1e-30).
+--out_dir outputs/dermamnist/siglip2_text_bank
+--backbone siglip2
+--mode cls_grid
+--text_features data/text/class_bank.pt
+--text_weight 1.0

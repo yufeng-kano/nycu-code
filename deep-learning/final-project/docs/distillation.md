@@ -72,7 +72,20 @@
 {"model": str, "texts": list[str], "labels": Tensor[N], "features": Tensor[N, C]}
 ```
 
-`labels` 是每筆文字所屬的類別，`features` 已經正規化成長度 1。類別名是 7 筆，逐張描述是 7,007 筆。
+`labels` 是每筆文字所屬的類別，`features` 已經正規化成長度 1。文字來源有四種：
+
+| 檔案 | 筆數 | 內容 |
+|---|---|---|
+| `data/text/class_names.pt` | 7 | 每類一句，固定模板加病名 |
+| `data/text/class_bank.pt` | 28 | 每類 4 句：模板、只有病名、另一種模板、外觀的白話描述。字串寫在 `text_features.py`，用 `--class_bank` 產生 |
+| `data/text/descriptions_pilot.pt` | 210 | 每類 30 張的 VLM 描述 |
+| `data/text/descriptions.pt` | 7,007 | 全部訓練影像的 VLM 描述 |
+
+描述由 `describe.py` 呼叫 Claude Opus 5.5 產生，一次一張，prompt 不給類別、不要診斷。
+
+事前在驗證集上的檢查（`outputs/analysis/text_probe/summary.md`）：用文字直接分類影像，類別文字庫的 AUROC 是 67.6，類別名 64.9，每類 30 筆描述 61.5。文字帶的類別訊號弱，描述比類別文字庫更弱。
+
+開啟文字項時，log 多一行，列出 drifting loss、文字 loss、cosine、權重，以及每句同類文字被多少個 view 取為最像的那一句。
 
 文字項的 loss：每個 view 找同類別裡和它最像的那筆文字，loss 是 `1 - cosine 相似度` 的平均，乘上 `--text_weight` 後加到原本的 loss。
 

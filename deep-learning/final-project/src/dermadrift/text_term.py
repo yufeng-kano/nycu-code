@@ -155,10 +155,16 @@ def enable(args: Args, class_idx: int, extractor: nn.Module) -> nn.Module:
 
         # Same condition as the official log line, which this line precedes.
         if step % args.log_every == 0 or step == args.steps - 1:
+            # wins: per class text (in file order), the number of views whose max it is.
+            wins = torch.bincount(
+                input=cosine.argmax(dim=1),
+                minlength=texts.shape[0],
+            )
             print(
                 f"[class {class_idx}] step {step:5d}/{args.steps} text"
                 f" | drift_loss {loss.item():.5f} | text_loss {text_loss.item():.5f}"
-                f" | cos {best.mean().item():.4f} | weight {weight:.4g}",
+                f" | cos {best.mean().item():.4f} | weight {weight:.4g}"
+                f" | wins {wins.tolist()}",
                 flush=True,
             )
         step += 1

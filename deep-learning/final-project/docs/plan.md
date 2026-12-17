@@ -24,8 +24,8 @@
 | 1 | ImageNette 重現 | DINOv3 | 無 | 確認蒸餾和評估流程和論文一致 |
 | 2 | DermaMNIST 基準 | DINOv3 | 無 | 基準 |
 | 3 | DermaMNIST 基準 | SigLIP 2 | 無 | encoder 比較 |
-| 4 | 文字項 | SigLIP 2 | 類別名 | 不需要 VLM，先跑 |
-| 5 | 文字項 | SigLIP 2 | 逐張描述 | 主要貢獻 |
+| 4 | 文字項 | SigLIP 2 | 類別文字庫，每類 4 句 | 不需要 VLM，先跑 |
+| 5 | 文字項 | SigLIP 2 | 逐張描述，全部 7,007 張 | 主要貢獻 |
 | 6 | DermaMNIST 基準 | CLIP、MoCo-v3 | 無 | 有時間才跑 |
 | 7 | 文字權重遞減 | SigLIP 2 | 逐張描述 | 有時間才跑 |
 | 8 | 類別吸引項 | 依結果決定 | 無 | 有時間才跑 |

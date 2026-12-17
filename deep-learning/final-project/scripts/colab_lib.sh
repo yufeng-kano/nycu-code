@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Shared helpers for the local Colab driver scripts. Source it, do not run it.
 # Every Colab CLI call goes through cli() so that it is bounded by a timeout.
+# shellcheck disable=SC2034  # the variables below are used by the scripts that source this
 
 COLAB=${COLAB:-$HOME/.local/bin/colab}
 # Project root on the VM; the same relative layout as the local project.
@@ -53,9 +54,30 @@ usage_line() {
   cli 120 usage 2>&1 | tr '\n' ' '
 }
 
-# session_alive SESSION: true while the backend still lists the session.
-session_alive() {
-  cli 120 sessions 2>/dev/null | grep -q "^\[$1\] "
+# session_state SESSION [ENDPOINT]: prints `listed`, `absent` or `unknown`.
+# `absent` only when `colab sessions` succeeded and printed a well-formed answer (session
+# lines or the "no sessions" message) without SESSION; a failed or timed-out call, or an
+# answer of any other form, is retried 3 times, 20 s apart, and then `unknown`: a network
+# blip never reads as a lost session. With ENDPOINT (the VM name `colab sessions` shows
+# after the session name) a line with that endpoint also counts, in case the local
+# session store lost the name.
+session_state() {
+  local out i
+  for ((i = 1; i <= 3; i++)); do
+    if out=$(cli 120 sessions 2>&1) &&
+      grep -qE '^\[[^]]+\] [^ ]+ \| Hardware: |No active sessions found on server' <<<"$out"; then
+      if grep -qF "[$1] " <<<"$out" || { [ -n "${2:-}" ] && grep -qF " $2 | " <<<"$out"; }; then
+        echo listed
+      else
+        echo absent
+      fi
+      return 0
+    fi
+    if ((i < 3)); then
+      sleep 20
+    fi
+  done
+  echo unknown
 }
 
 # upload_file SESSION LOCAL REMOTE: upload in 40 MB chunks, retry each chunk,

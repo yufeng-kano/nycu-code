@@ -143,12 +143,12 @@ def distill(
         else:
             from dermadrift import text_term
 
-            class_extractor = text_term.enable(
-                args=args,
-                class_idx=c,
-                extractor=extractor,
-            )
             try:
+                class_extractor = text_term.enable(
+                    args=args,
+                    class_idx=c,
+                    extractor=extractor,
+                )
                 distill_class(
                     args=args,
                     class_idx=c,

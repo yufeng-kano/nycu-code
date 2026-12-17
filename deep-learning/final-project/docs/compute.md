@@ -17,6 +17,30 @@ Colab 的規則：
 - 環境用 `scripts/setup_env.sh` 在 VM 上重建，不用 VM 內建的 Python 和 torch。
 - 結果由 script 抓回本機同一個 `outputs/` 路徑。
 
+Colab 上跑 DermaMNIST 的蒸餾：
+
+```
+scripts/colab_job.sh <工作名> A100 --mirror <out_dir> --max-hours 2.3 --max-units 24 \
+  --needs dermamnist,siglip2 [--upload data/text/<文字特徵>.pt] -- \
+  scripts/colab_vm_dermadrift.sh scripts/run.sh dermadrift.distill \
+  --config configs/dermamnist_dinov3.args configs/<設定>.args --classes 5 0 1 2 3 4 6
+```
+
+- `--needs` 列出要準備的資料和權重（imagenette、dermamnist、dinov3、siglip2）。DermaMNIST 從本機上傳，454 MB 約 3 分鐘。
+- `--max-units` 是這個工作最多能花的 unit，到了就停。`--mirror` 要等於設定檔最後生效的 `out_dir`。
+- 狀態用 `scripts/colab_status.sh`，停止用 `scripts/colab_stop.sh <工作名>`（不帶名稱會停掉全部）。
+- 這個帳號同時只能有一台 A100。GPU 沒有容量時 `colab new` 回 503，不扣 unit，supervisor 會一直重試到 `COLAB_NEW_RETRY_SECONDS` 為止。
+- supervisor 在 session 建立時才從磁碟打包程式，排隊期間改到的檔案會被一起帶上去。
+
+nptu 的做法：
+
+- 只跑不需要授權的 encoder（CLIP、SigLIP 2、MoCo-v3）。不放 `.env` 和 token，也不登入 Hugging Face。
+- 程式用 `scripts/remote_sync.sh nptu` 同步，DermaMNIST 用 `scripts/remote_sync_dermamnist.sh nptu` 從本機傳。有工作在跑時不同步程式。
+- 工作用 `scripts/remote_run.sh nptu <名稱> --each-class "<類別...>" <指令> --gpu_memory_fraction 0.67` 啟動，一類一個工作，都在 guard 底下。同一支 script 的 `--status`、`--logs`、`--fetch`、`--stop` 用來看狀態、抓 log、抓結果、停止。
+- 服務一用到 GPU，guard 就殺掉我們的工作。等服務安靜 15 分鐘、空出 11.5 GB 後，從最近的 checkpoint 接著跑（每 1,000 步存一次）。
+- 服務會間歇佔用 GPU，完成時間估不準。要趕的結果不放 nptu。
+- 量到的數字：CLIP 在 DermaMNIST 上每 100 步 12.8 秒，一類約 21 分鐘，記憶體約 7 GB。
+
 Kaggle 的 CLI 沒有裝在本機，要用時再向使用者提出。
 
 
@@ -47,6 +71,7 @@ scripts/gpu.sh <command> [args...]
 
 ## 長實驗
 
-- 一個工作只蒸餾一個類別。官方程式會跳過已完成的類別，中斷的類別會從 checkpoint 接著跑。
+- 本機和 nptu 一個工作只蒸餾一個類別，類別之間會放開 GPU 鎖。官方程式會跳過已完成的類別，中斷的類別會從 checkpoint 接著跑。
+- Colab 一個 session 只跑一組實驗，所以同一組的類別放在同一個 process 裡依序跑。
 - 長實驗由主 session 在背景啟動，log 寫到 `outputs/logs/`。
 - 類別之間互不影響，同一組實驗的不同類別可以分到不同機器跑。

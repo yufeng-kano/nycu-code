@@ -1,9 +1,13 @@
 """SigLIP 2 text features for the text term, and a cosine table of images against them.
 
-Three modes, run from the project root:
+Four modes, run from the project root:
 
     # 1. Class names: write data/text/class_names.jsonl from classes.json, then its features.
     scripts/run.sh dermadrift.text_features --class_names
+
+    # 1b. Class text bank: 4 texts per class (CLASS_BANK_KINDS), 28 rows with a "kind" field,
+    #     written to data/text/class_bank.jsonl, then its features.
+    scripts/run.sh dermadrift.text_features --class_bank
 
     # 2. Any JSONL file with one {"label": int, "text": str} per line.
     scripts/run.sh dermadrift.text_features --input data/text/x.jsonl --output data/text/x.pt
@@ -12,7 +16,7 @@ Three modes, run from the project root:
     scripts/run.sh dermadrift.text_features --score_images data/dermamnist/train \
         --text_features data/text/class_names.pt
 
-Output file of modes 1 and 2:
+Output file of modes 1, 1b and 2:
     {"model": str, "texts": list[str], "labels": LongTensor[N], "features": FloatTensor[N, C]}
 Features are the SigLIP 2 text embeddings (get_text_features), L2-normalized.
 
@@ -44,6 +48,48 @@ MAX_TOKENS = 64
 CLASS_NAME_TEMPLATE = "a dermoscopic image of {name}."
 CLASSES_JSON = Path("data/dermamnist/classes.json")
 CLASS_NAMES_JSONL = Path("data/text/class_names.jsonl")
+CLASS_BANK_JSONL = Path("data/text/class_bank.jsonl")
+
+# Class-level prompt variants. "template" is CLASS_NAME_TEMPLATE; "lay" is one
+# plain-language sentence per class (label order) about the typical dermoscopic look,
+# written from standard dermatology knowledge. text_probe q3 measures each of them.
+PROMPT_TEMPLATES = {
+    "template": CLASS_NAME_TEMPLATE,
+    "plain": "{name}",
+    "photo_skin_lesion": "a photo of {name}, a type of skin lesion.",
+}
+LAY_DESCRIPTIONS = [
+    (
+        "a dermoscopic image of a rough, scaly pink or red patch on sun-damaged skin"
+        " with white scale and fine wavy red vessels around hair follicles."
+    ),
+    (
+        "a dermoscopic image of a shiny pearly pink bump with branching tree-like red"
+        " vessels, blue-gray blotches and sometimes a small ulcer."
+    ),
+    (
+        "a dermoscopic image of a waxy stuck-on brown spot with sharp edges, small white"
+        " dots and dark plugged openings, or a flat light-brown sun spot."
+    ),
+    (
+        "a dermoscopic image of a small firm pink-brown bump with a central white"
+        " scar-like patch surrounded by a faint brown ring."
+    ),
+    (
+        "a dermoscopic image of an asymmetric dark spot with irregular borders and"
+        " uneven black, brown, blue-gray and white areas, streaks and dots."
+    ),
+    (
+        "a dermoscopic image of a small symmetric round brown mole with even color,"
+        " smooth regular borders and a uniform net-like pattern."
+    ),
+    (
+        "a dermoscopic image of a sharply bordered red, purple or dark blue spot made of"
+        " round blood-filled pools separated by pale lines."
+    ),
+]
+# Order of the bank rows: kind-major, so within one class the text index is the kind index.
+CLASS_BANK_KINDS = (*PROMPT_TEMPLATES, "lay")
 
 
 def main() -> None:
@@ -53,6 +99,11 @@ def main() -> None:
         "--class_names",
         action="store_true",
         help=f"Write {CLASS_NAMES_JSONL} from {CLASSES_JSON} and its features.",
+    )
+    mode.add_argument(
+        "--class_bank",
+        action="store_true",
+        help=f"Write {CLASS_BANK_JSONL} (4 texts per class) and its features.",
     )
     mode.add_argument("--input", help="JSONL file of {label, text}.")
     mode.add_argument("--score_images", help="ImageFolder root to score.")
@@ -166,6 +217,25 @@ def main() -> None:
         )
         print(f"wrote {len(classes)} lines to {CLASS_NAMES_JSONL}")
         input_path = CLASS_NAMES_JSONL
+    elif args.class_bank:
+        classes = json.loads(CLASSES_JSON.read_text())["classes"]
+        rows = [
+            {
+                "label": c["label"],
+                "kind": kind,
+                "text": LAY_DESCRIPTIONS[c["label"]]
+                if kind == "lay"
+                else PROMPT_TEMPLATES[kind].format(name=c["name"]),
+            }
+            for kind in CLASS_BANK_KINDS
+            for c in classes
+        ]
+        CLASS_BANK_JSONL.parent.mkdir(parents=True, exist_ok=True)
+        CLASS_BANK_JSONL.write_text(
+            data="".join(json.dumps(obj=row) + "\n" for row in rows)
+        )
+        print(f"wrote {len(rows)} lines to {CLASS_BANK_JSONL}")
+        input_path = CLASS_BANK_JSONL
     else:
         input_path = Path(args.input)
     output_path = (

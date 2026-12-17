@@ -10,6 +10,16 @@ Output: one JSON line per described image appended to --out:
 With --images_per_call K > 1 one request describes K images; seconds and tokens
 are the per-image share of that request. In --batch mode seconds is null.
 
+Selection: every class folder of --split_dir, files sorted by name, interleaved round
+robin so the first 7 images cover all classes, then the first --limit. With
+--max_per_class N each class keeps N images: first those that already have a reusable
+row (see --reuse), then the rest in a random order seeded by --select_seed. The
+selection (arguments and paths) is written to <out>.selection.json; a rerun with other
+selection arguments stops instead of mixing two selections in one file.
+
+Reuse: rows of the --reuse files with the same model and --images_per_call whose image is
+selected are copied to --out unchanged, without an API call.
+
 Resumable: images already in --out are skipped. Refusals, malformed answers and
 descriptions that break the rules (too long for SigLIP 2, diagnosis terms) go to
 <out>.errors.jsonl and are retried on the next run. --batch uses the Message
@@ -22,11 +32,18 @@ The API key comes from ANTHROPIC_API_KEY, which scripts/run.sh loads from .env.
 Run from the project root, for example:
     scripts/run.sh dermadrift.describe --split_dir data/dermamnist/train \
         --out data/text/descriptions_trial.jsonl --limit 10 --images_per_call 1
+
+    # Pilot: at most 30 train images per class, reusing the K=1 trial rows.
+    scripts/run.sh dermadrift.describe --split_dir data/dermamnist/train \
+        --out data/text/descriptions_pilot.jsonl --max_per_class 30 --select_seed 0 \
+        --reuse data/text/descriptions_trial.jsonl --images_per_call 1 --workers 4 \
+        --max_requests 210
 """
 
 import argparse
 import base64
 import json
+import random
 import re
 import sys
 import time
@@ -48,6 +65,11 @@ SIGLIP_MAX_TOKENS = 64
 MAX_WORDS = 45
 # Claude bills an image as ceil(w / 28) * ceil(h / 28) visual tokens (vision docs).
 VISUAL_TOKENS_224 = 8 * 8
+# US dollars per million input and output tokens (claude-api skill model table,
+# cached 2026-11-03), for the --dry_run estimate and the cost line after a run.
+PRICE_PER_MTOK = {"claude-opus-5-5": (4.0, 20.0)}
+# Mean output tokens per image of the 19 K=1 trial rows was 96; thinking is billed as output.
+OUTPUT_TOKENS_PER_IMAGE = 100
 # Class names, short names, lay terms and judgements the description must not contain.
 DIAGNOSIS_TERMS = re.compile(
     pattern=r"\b(akiec|bcc|bkl|df|mel|nv|vasc|actinic|kerato\w*|carcinoma\w*"
@@ -73,14 +95,33 @@ FATAL_ERRORS = (
 )
 
 
-def select_images(split_dir: Path, limit: int) -> list[Path]:
+def select_images(
+    split_dir: Path,
+    limit: int,
+    max_per_class: int,
+    select_seed: int,
+    preferred: set[str],
+) -> list[Path]:
     """Interleave the sorted files of every class folder (round robin), so the
-    first 7 images cover all classes; keep the first `limit` (0 = all)."""
+    first 7 images cover all classes; keep the first `limit` (0 = all).
+
+    With max_per_class > 0, each class first keeps its files in `preferred`, then
+    the others in a random order seeded by select_seed, up to max_per_class."""
     per_class = [
         sorted(folder.glob("*.png"))
         for folder in sorted(split_dir.iterdir())
         if folder.is_dir()
     ]
+    if max_per_class > 0:
+        generator = random.Random(x=select_seed)
+        capped = []
+        for files in per_class:
+            rest = [f for f in files if str(f) not in preferred]
+            generator.shuffle(rest)
+            capped.append(
+                ([f for f in files if str(f) in preferred] + rest)[:max_per_class]
+            )
+        per_class = capped
     order = [
         files[i]
         for i in range(max(len(files) for files in per_class))
@@ -282,6 +323,7 @@ def run_sync(
         return message, time.perf_counter() - start
 
     n_errors = 0
+    start = time.perf_counter()
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
         futures = {
             pool.submit(call, p): chunk for p, chunk in zip(params, chunks, strict=True)
@@ -332,6 +374,10 @@ def run_sync(
                 f"output_tokens={message.usage.output_tokens} ok={len(records)} errors={len(errors)}",
                 flush=True,
             )
+    print(
+        f"wall seconds {time.perf_counter() - start:.1f} for {len(chunks)} requests"
+        f" with {args.workers} workers"
+    )
     return n_errors
 
 
@@ -458,6 +504,31 @@ def main() -> None:
         default=0,
         help="first N images in round-robin class order; 0 = all",
     )
+    parser.add_argument(
+        "--max_per_class",
+        type=int,
+        default=0,
+        help="images per class folder; 0 = all (see Selection above)",
+    )
+    parser.add_argument(
+        "--select_seed",
+        type=int,
+        default=0,
+        help="seed of the per-class order with --max_per_class",
+    )
+    parser.add_argument(
+        "--reuse",
+        type=Path,
+        action="append",
+        default=[],
+        help="description file whose rows (same model and K) are copied; repeatable",
+    )
+    parser.add_argument(
+        "--max_requests",
+        type=int,
+        default=None,
+        help="stop before calling the API when more requests are pending",
+    )
     parser.add_argument("--images_per_call", type=int, default=1)
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument(
@@ -476,7 +547,38 @@ def main() -> None:
     args = parser.parse_args()
 
     prompt = PROMPT_PATH.read_text(encoding="utf-8").strip()
-    selected = select_images(split_dir=args.split_dir, limit=args.limit)
+    k = args.images_per_call
+    reusable: dict[str, dict] = {}
+    for reuse_path in args.reuse:
+        for line in reuse_path.read_text(encoding="utf-8").splitlines():
+            row = json.loads(line) if line else None
+            if row and row["model"] == args.model and row["images_per_call"] == k:
+                reusable[row["path"]] = row
+    selected = select_images(
+        split_dir=args.split_dir,
+        limit=args.limit,
+        max_per_class=args.max_per_class,
+        select_seed=args.select_seed,
+        preferred=set(reusable) if args.max_per_class > 0 else set(),
+    )
+    selection = {
+        "split_dir": str(args.split_dir),
+        "limit": args.limit,
+        "max_per_class": args.max_per_class,
+        "select_seed": args.select_seed,
+        "reuse": [str(path) for path in args.reuse],
+        "model": args.model,
+        "images_per_call": k,
+        "reused": sorted(str(p) for p in selected if str(p) in reusable),
+        "paths": [str(p) for p in selected],
+    }
+    selection_path = args.out.with_suffix(".selection.json")
+    if selection_path.exists():
+        stored = json.loads(selection_path.read_text(encoding="utf-8"))
+        if stored != selection:
+            raise SystemExit(
+                f"{selection_path} holds another selection; use another --out"
+            )
     done = set()
     if args.out.exists():
         done = {
@@ -484,14 +586,25 @@ def main() -> None:
             for line in args.out.read_text(encoding="utf-8").splitlines()
             if line
         }
+    reuse_rows = [
+        reusable[str(p)] for p in selected if str(p) in reusable and str(p) not in done
+    ]
+    done |= {row["path"] for row in reuse_rows}
     pending = [p for p in selected if str(p) not in done]
-    k = args.images_per_call
     chunks = [pending[i : i + k] for i in range(0, len(pending), k)]
     params = [
         build_params(paths=chunk, model=args.model, prompt=prompt) for chunk in chunks
     ]
     print(
-        f"selected={len(selected)} done={len(done)} pending={len(pending)} requests={len(chunks)} K={k}"
+        f"selected={len(selected)} done={len(done)} (reused now {len(reuse_rows)})"
+        f" pending={len(pending)} requests={len(chunks)} K={k}"
+    )
+    print(
+        "selected per class:",
+        [
+            sum(1 for p in selected if p.parent == folder)
+            for folder in sorted({p.parent for p in selected})
+        ],
     )
 
     if args.dry_run:
@@ -515,6 +628,14 @@ def main() -> None:
             f"estimated input tokens per request: {VISUAL_TOKENS_224 * k} visual + ~{prompt_tokens} text "
             f"= ~{VISUAL_TOKENS_224 * k + prompt_tokens}; total ~{len(chunks) * (VISUAL_TOKENS_224 * k + prompt_tokens)}"
         )
+        input_price, output_price = PRICE_PER_MTOK[args.model]
+        input_total = len(chunks) * (VISUAL_TOKENS_224 * k + prompt_tokens)
+        output_total = len(pending) * OUTPUT_TOKENS_PER_IMAGE
+        print(
+            f"estimated cost (synchronous): {input_total} input and ~{output_total} output"
+            f" tokens = ~${(input_total * input_price + output_total * output_price) / 1e6:.3f}"
+            f" (--batch: half)"
+        )
         if params:
             shown = json.loads(json.dumps(params[0]))
             for block in shown["messages"][0]["content"]:
@@ -525,8 +646,18 @@ def main() -> None:
             print(json.dumps(shown, indent=2))
         return
 
+    if args.max_requests is not None and len(chunks) > args.max_requests:
+        raise SystemExit(
+            f"{len(chunks)} requests pending, more than --max_requests {args.max_requests}"
+        )
     tokenizer = Siglip2Tokenizer.from_pretrained(SIGLIP_TOKENIZER)
     args.out.parent.mkdir(parents=True, exist_ok=True)
+    if args.max_per_class > 0:
+        selection_path.write_text(
+            json.dumps(obj=selection, indent=2),
+            encoding="utf-8",
+        )
+    append_lines(path=args.out, rows=reuse_rows)
     errors_path = args.out.with_suffix(".errors.jsonl")
     run = run_batch if args.batch else run_sync
     n_errors = run(
@@ -537,6 +668,23 @@ def main() -> None:
         errors_path=errors_path,
     )
     print(f"finished: errors={n_errors} (in {errors_path}); rerun to retry them")
+    rows = [
+        json.loads(line)
+        for line in args.out.read_text(encoding="utf-8").splitlines()
+        if line
+    ]
+    input_price, output_price = PRICE_PER_MTOK.get(args.model, (0.0, 0.0))
+    for name, subset in (
+        ("all rows", rows),
+        ("rows not reused", [r for r in rows if r["path"] not in reusable]),
+    ):
+        input_tokens = sum(r["input_tokens"] for r in subset)
+        output_tokens = sum(r["output_tokens"] for r in subset)
+        print(
+            f"{args.out} {name}: {len(subset)}, input tokens {input_tokens:.0f},"
+            f" output tokens {output_tokens:.0f}, synchronous price"
+            f" ${(input_tokens * input_price + output_tokens * output_price) / 1e6:.3f}"
+        )
 
 
 if __name__ == "__main__":

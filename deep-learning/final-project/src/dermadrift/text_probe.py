@@ -8,7 +8,8 @@ CPU only. Run from the project root with the GPU hidden, for example:
     ... text_probe q1      # trial descriptions vs class names (29 train images)
     ... text_probe q2      # text-text cosine within and across classes
     ... text_probe q3      # zero-shot on val with class-level prompt variants
-    ... text_probe q4      # k-NN, class centroid and linear probe per encoder
+    ... text_probe q4 --max_per_class 300   # k-NN, centroid, linear probe per encoder
+    ... text_probe q5      # the text feature files of the text-term runs, zero-shot on val
     ... text_probe summary --conclusion "..." --conclusion "..." --conclusion "..."
 
 Every subcommand writes outputs/analysis/text_probe/<subcommand>.json; summary writes
@@ -36,55 +37,25 @@ from src.extractors import BACKBONE_DEFAULTS, get_extractor
 from torch import Tensor, nn
 from transformers import Siglip2Tokenizer, SiglipModel
 
+from dermadrift.text_features import LAY_DESCRIPTIONS, PROMPT_TEMPLATES
+
 OUT_DIR = Path("outputs/analysis/text_probe")
 CLASSES_JSON = Path("data/dermamnist/classes.json")
 CLASS_NAMES_JSONL = Path("data/text/class_names.jsonl")
 CLASS_NAMES_PT = Path("data/text/class_names.pt")
 TRIAL_JSONL = Path("data/text/descriptions_trial.jsonl")
+# Q5: the feature files the text-term runs read (dermadrift.text_features).
+Q5_FILES = {
+    "class_names": Path("data/text/class_names.pt"),
+    "class_bank": Path("data/text/class_bank.pt"),
+    "descriptions_pilot": Path("data/text/descriptions_pilot.pt"),
+}
 SIGLIP = BACKBONE_DEFAULTS["siglip2"]
 MAX_TOKENS = 64
 RES = 224
 NUM_CLASSES = 7
 ENCODERS = ("dinov3", "siglip2", "clip")
 BANK_SIZES = (1, 4, 10, 30, 80, 300)
-
-# Class-level prompt variants for Q3. "lay" is one plain-language sentence per class
-# about the typical dermoscopic look, written from standard dermatology knowledge.
-PROMPT_TEMPLATES = {
-    "template": "a dermoscopic image of {name}.",
-    "plain": "{name}",
-    "photo_skin_lesion": "a photo of {name}, a type of skin lesion.",
-}
-LAY_DESCRIPTIONS = [
-    (
-        "a dermoscopic image of a rough, scaly pink or red patch on sun-damaged skin"
-        " with white scale and fine wavy red vessels around hair follicles."
-    ),
-    (
-        "a dermoscopic image of a shiny pearly pink bump with branching tree-like red"
-        " vessels, blue-gray blotches and sometimes a small ulcer."
-    ),
-    (
-        "a dermoscopic image of a waxy stuck-on brown spot with sharp edges, small white"
-        " dots and dark plugged openings, or a flat light-brown sun spot."
-    ),
-    (
-        "a dermoscopic image of a small firm pink-brown bump with a central white"
-        " scar-like patch surrounded by a faint brown ring."
-    ),
-    (
-        "a dermoscopic image of an asymmetric dark spot with irregular borders and"
-        " uneven black, brown, blue-gray and white areas, streaks and dots."
-    ),
-    (
-        "a dermoscopic image of a small symmetric round brown mole with even color,"
-        " smooth regular borders and a uniform net-like pattern."
-    ),
-    (
-        "a dermoscopic image of a sharply bordered red, purple or dark blue spot made of"
-        " round blood-filled pools separated by pale lines."
-    ),
-]
 
 
 def embed_images(
@@ -116,7 +87,13 @@ def embed_images(
         )
         with torch.inference_mode():
             grid = extractor(aug(x))["cls_grid"]
-        chunks.append(grid.view(x.shape[0], -1, grid.shape[-1])[:, 0].float())
+        chunks.append(
+            grid.view(
+                x.shape[0],
+                -1,
+                grid.shape[-1],
+            )[:, 0].float()
+        )
         print(f"{encoder}: {start + x.shape[0]}/{len(paths)} images", flush=True)
     return torch.cat(tensors=chunks)
 
@@ -169,7 +146,11 @@ def mean_auroc(scores: Tensor, labels: Tensor) -> tuple[float, list[float]]:
     return sum(aucs) / len(aucs), aucs
 
 
-def class_scores(cosine: Tensor, text_labels: Tensor, reduce: str) -> Tensor:
+def class_scores(
+    cosine: Tensor,
+    text_labels: Tensor,
+    reduce: str,
+) -> Tensor:
     """[images, texts] cosine -> [images, 7] class score by max or mean over class texts."""
     columns = []
     for c in range(NUM_CLASSES):
@@ -233,7 +214,11 @@ def write_json(name: str, obj: dict) -> None:
     print(f"wrote {path}")
 
 
-def cache_path(encoder: str, split: str, max_per_class: int) -> Path:
+def cache_path(
+    encoder: str,
+    split: str,
+    max_per_class: int,
+) -> Path:
     suffix = f"_cap{max_per_class}" if max_per_class > 0 else ""
     return OUT_DIR / "embeddings" / f"{encoder}_{split}{suffix}.pt"
 
@@ -316,7 +301,11 @@ def run_q1(args: argparse.Namespace) -> None:
     )
     # Self-check: the stored class-name features of the text term must be reproduced.
     stored = torch.load(f=CLASS_NAMES_PT, map_location="cpu")["features"]
-    names_match = torch.allclose(input=names, other=stored, atol=1e-5)
+    names_match = torch.allclose(
+        input=names,
+        other=stored,
+        atol=1e-5,
+    )
     print(f"class-name features match {CLASS_NAMES_PT}: {names_match}")
     if not names_match:
         raise RuntimeError(f"text embeddings differ from {CLASS_NAMES_PT}")
@@ -327,6 +316,8 @@ def run_q1(args: argparse.Namespace) -> None:
     generator = torch.Generator().manual_seed(args.seed)
     result: dict = {
         "n_images": len(rows),
+        "permutations": args.permutations,
+        "seed": args.seed,
         "images_per_class": torch.bincount(
             input=labels, minlength=NUM_CLASSES
         ).tolist(),
@@ -360,7 +351,11 @@ def run_q1(args: argparse.Namespace) -> None:
         # Leave the own description out, then the class score is the max cosine over the
         # remaining descriptions of that class (as in the text term).
         masked = cosine.masked_fill(mask=sub_eye, value=float("-inf"))
-        pred = class_scores(cosine=masked, text_labels=y, reduce="max").argmax(dim=1)
+        pred = class_scores(
+            cosine=masked,
+            text_labels=y,
+            reduce="max",
+        ).argmax(dim=1)
         pred_mean = class_scores(
             cosine=cosine.masked_fill(mask=sub_eye, value=float("nan")),
             text_labels=y,
@@ -371,7 +366,11 @@ def run_q1(args: argparse.Namespace) -> None:
         permuted_accuracy = []
         for _ in range(args.permutations):
             shuffled = y[torch.randperm(n=n, generator=generator)]
-            permuted = class_scores(cosine=masked, text_labels=shuffled, reduce="max")
+            permuted = class_scores(
+                cosine=masked,
+                text_labels=shuffled,
+                reduce="max",
+            )
             permuted_accuracy.append(
                 class_metrics(pred=permuted.argmax(dim=1), labels=y)[
                     "balanced_accuracy"
@@ -477,7 +476,11 @@ def run_q2(args: argparse.Namespace) -> None:
 
 
 def run_q3(args: argparse.Namespace) -> None:
-    path = cache_path(encoder="siglip2", split="val", max_per_class=0)
+    path = cache_path(
+        encoder="siglip2",
+        split="val",
+        max_per_class=0,
+    )
     bank = torch.load(f=path, map_location="cpu")
     images = F.normalize(input=bank["features"], dim=-1)
     labels = bank["labels"]
@@ -571,7 +574,11 @@ def run_q4(args: argparse.Namespace) -> None:
             split="train",
             max_per_class=args.max_per_class,
         )
-        val_path = cache_path(encoder=encoder, split="val", max_per_class=0)
+        val_path = cache_path(
+            encoder=encoder,
+            split="val",
+            max_per_class=0,
+        )
         if not (train_path.exists() and val_path.exists()):
             print(f"{encoder}: missing {train_path} or {val_path}, skipping")
             continue
@@ -662,7 +669,133 @@ def run_q4(args: argparse.Namespace) -> None:
             f"{encoder}: knn20 bal {entry['knn_20']['balanced_accuracy']:.1f},"
             f" probe bal {entry['linear_probe']['balanced_accuracy']:.1f}"
         )
+    # Do not overwrite an existing q4.json with an empty result (wrong --max_per_class).
+    if not result["encoders"]:
+        raise FileNotFoundError(
+            f"no encoder has both caches for --max_per_class {args.max_per_class}"
+        )
     write_json(name="q4", obj=result)
+
+
+def run_q5(args: argparse.Namespace) -> None:
+    """Zero-shot on val with the stored text feature files, class score = max cosine."""
+    path = cache_path(
+        encoder="siglip2",
+        split="val",
+        max_per_class=0,
+    )
+    val = torch.load(f=path, map_location="cpu")
+    images = F.normalize(input=val["features"], dim=-1)
+    labels = val["labels"]
+    banks = {
+        name: torch.load(f=file, map_location="cpu") for name, file in Q5_FILES.items()
+    }
+    for name, bank in banks.items():
+        if bank["model"] != SIGLIP:
+            raise ValueError(f"{Q5_FILES[name]} was computed with {bank['model']}")
+    # Source: (features [T, C], labels [T]); d concatenates the bank and the descriptions.
+    sources: dict[str, tuple[Tensor, Tensor]] = {
+        name: (bank["features"], bank["labels"]) for name, bank in banks.items()
+    }
+    sources["class_bank_plus_descriptions"] = (
+        torch.cat(
+            tensors=[
+                banks["class_bank"]["features"],
+                banks["descriptions_pilot"]["features"],
+            ]
+        ),
+        torch.cat(
+            tensors=[
+                banks["class_bank"]["labels"],
+                banks["descriptions_pilot"]["labels"],
+            ]
+        ),
+    )
+    scores = {
+        name: class_scores(
+            cosine=images @ features.T,
+            text_labels=text_labels,
+            reduce="max",
+        )
+        for name, (features, text_labels) in sources.items()
+    }
+    result: dict = {
+        "split": "val",
+        "n_images": len(labels),
+        "embeddings": str(path),
+        "files": {name: str(file) for name, file in Q5_FILES.items()},
+        "bootstrap": args.bootstrap,
+        "seed": args.seed,
+        "sources": {},
+    }
+    for name, score in scores.items():
+        auroc, per_class_auroc = mean_auroc(scores=score, labels=labels)
+        result["sources"][name] = {
+            **class_metrics(pred=score.argmax(dim=1), labels=labels),
+            "texts_per_class": torch.bincount(
+                input=sources[name][1], minlength=NUM_CLASSES
+            ).tolist(),
+            "mean_auroc": auroc,
+            "auroc": per_class_auroc,
+            "predicted_counts": torch.bincount(
+                input=score.argmax(dim=1), minlength=NUM_CLASSES
+            ).tolist(),
+        }
+    # Self-check: the stored files reproduce the Q3 rows computed from the prompt strings.
+    q3 = json.loads((OUT_DIR / "q3.json").read_text())["sources"]
+    for name, q3_name in (
+        ("class_names", "template"),
+        ("class_bank", "ensemble_max_over_prompts"),
+    ):
+        for key in ("balanced_accuracy", "mean_auroc"):
+            if abs(result["sources"][name][key] - q3[q3_name][key]) > 0.05:
+                raise RuntimeError(f"{name} {key} differs from q3 {q3_name}")
+    # In the combined bank: for the own class of each val image, is the max a description?
+    bank_size = len(banks["class_bank"]["labels"])
+    combined_features, combined_labels = sources["class_bank_plus_descriptions"]
+    cosine = images @ combined_features.T
+    own = combined_labels[None, :] == labels[:, None]
+    winner = cosine.masked_fill(mask=~own, value=float("-inf")).argmax(dim=1)
+    result["combined_own_class_max_is_description"] = (
+        100.0 * (winner >= bank_size).float().mean().item()
+    )
+    # Paired bootstrap over val images: difference to the class bank.
+    generator = torch.Generator().manual_seed(args.seed)
+    deltas: dict[str, list[list[float]]] = {name: [] for name in scores}
+    for _ in range(args.bootstrap):
+        index = torch.randint(
+            high=len(labels),
+            size=(len(labels),),
+            generator=generator,
+        )
+        y = labels[index]
+        reference = scores["class_bank"][index]
+        base = [
+            class_metrics(pred=reference.argmax(dim=1), labels=y)["balanced_accuracy"],
+            mean_auroc(scores=reference, labels=y)[0],
+        ]
+        for name, score in scores.items():
+            sample = score[index]
+            deltas[name].append(
+                [
+                    class_metrics(pred=sample.argmax(dim=1), labels=y)[
+                        "balanced_accuracy"
+                    ]
+                    - base[0],
+                    mean_auroc(scores=sample, labels=y)[0] - base[1],
+                ]
+            )
+    for name, values in deltas.items():
+        values_t = torch.tensor(data=values)
+        result["sources"][name]["minus_class_bank_ci95"] = {
+            "balanced_accuracy": values_t[:, 0]
+            .quantile(q=torch.tensor(data=[0.025, 0.975]))
+            .tolist(),
+            "mean_auroc": values_t[:, 1]
+            .quantile(q=torch.tensor(data=[0.025, 0.975]))
+            .tolist(),
+        }
+    write_json(name="q5", obj=result)
 
 
 def run_summary(args: argparse.Namespace) -> None:
@@ -676,7 +809,7 @@ def run_summary(args: argparse.Namespace) -> None:
         "# Text and encoder feature probe",
         "",
         (
-            "Generated by `scripts/run.sh dermadrift.text_probe summary` from q1-q4.json in this"
+            "Generated by `scripts/run.sh dermadrift.text_probe summary` from q1-q5.json in this"
             " folder. Percentages unless noted; cosines are raw. Image features: official"
             " extractor, mode cls_grid, location 0, res 224 (SigLIP 2: pooled embedding, the"
             " one the text term uses). Text features: SigLIP 2 text pooler_output, 64 tokens."
@@ -689,7 +822,7 @@ def run_summary(args: argparse.Namespace) -> None:
             " Nearest-description classification leaves the own description out; the class"
             " score is the max cosine over that class's remaining descriptions. The"
             " permutation baseline shuffles description labels"
-            f" ({args.permutations_note})."
+            f" ({q1['permutations']} shuffles, seed {q1['seed']})."
         ),
         "",
         (
@@ -765,14 +898,18 @@ def run_summary(args: argparse.Namespace) -> None:
         "",
         "| text source | acc | bal acc | mean AUROC | "
         + " | ".join(f"recall {name}" for name in short)
+        + " | "
+        + " | ".join(f"AUROC {name}" for name in short)
         + " | predicted counts |",
-        "|---|---|---|---|" + "---|" * len(short) + "---|",
+        "|---|---|---|---|" + "---|" * (2 * len(short)) + "---|",
     ]
     for source, s in q3["sources"].items():
         lines.append(
             f"| {source} | {s['accuracy']:.1f} | {s['balanced_accuracy']:.1f}"
             f" | {s['mean_auroc']:.1f} | "
             + " | ".join(f"{r:.0f}" for r in s["recall"])
+            + " | "
+            + " | ".join(f"{a:.0f}" for a in s["auroc"])
             + f" | {s['predicted_counts']} |"
         )
     lines += [
@@ -786,6 +923,14 @@ def run_summary(args: argparse.Namespace) -> None:
         (
             f"k-NN: {q4.get('k_nn', '-')}. Linear probe: {q4.get('linear_probe', '-')}."
             " Class centroid: cosine to the normalized mean train feature of each class."
+            " Train caps per encoder (0 = all): "
+            + ", ".join(
+                f"{encoder} {e['train_max_per_class']}"
+                for encoder, e in q4["encoders"].items()
+            )
+            + ". A capped train set is a seeded subsample (CPU embedding of all 7,007"
+            " images would take over 15 minutes per encoder), so the k-NN class priors"
+            " differ from the full train set."
         ),
         "",
         (
@@ -829,6 +974,47 @@ def run_summary(args: argparse.Namespace) -> None:
             )
             + " |"
         )
+    q5_path = OUT_DIR / "q5.json"
+    if q5_path.exists():
+        q5 = json.loads(q5_path.read_text())
+        lines += [
+            "",
+            f"## Q5: text feature files of the text-term runs, zero-shot on val ({q5['n_images']} images)",
+            "",
+            (
+                "Class score = max cosine over the texts of that class, as in the text term."
+                " Files: "
+                + ", ".join(f"{name} `{file}`" for name, file in q5["files"].items())
+                + ". class_bank_plus_descriptions concatenates the two. The last two columns"
+                " are the difference to class_bank with a 95% paired bootstrap interval"
+                f" over val images ({q5['bootstrap']} resamples, seed {q5['seed']})."
+            ),
+            "",
+            "| text source | texts per class | acc | bal acc | mean AUROC | "
+            + " | ".join(f"AUROC {name}" for name in short)
+            + " | predicted counts | bal acc - bank [95% CI] | AUROC - bank [95% CI] |",
+            "|---|---|---|---|---|" + "---|" * len(short) + "---|---|---|",
+        ]
+        for source, s in q5["sources"].items():
+            ci = s["minus_class_bank_ci95"]
+            lines.append(
+                f"| {source} | {s['texts_per_class'][0]} | {s['accuracy']:.1f}"
+                f" | {s['balanced_accuracy']:.1f} | {s['mean_auroc']:.1f} | "
+                + " | ".join(f"{a:.0f}" for a in s["auroc"])
+                + f" | {s['predicted_counts']}"
+                f" | {s['balanced_accuracy'] - q5['sources']['class_bank']['balanced_accuracy']:+.1f}"
+                f" [{ci['balanced_accuracy'][0]:+.1f}, {ci['balanced_accuracy'][1]:+.1f}]"
+                f" | {s['mean_auroc'] - q5['sources']['class_bank']['mean_auroc']:+.1f}"
+                f" [{ci['mean_auroc'][0]:+.1f}, {ci['mean_auroc'][1]:+.1f}] |"
+            )
+        lines += [
+            "",
+            (
+                "In class_bank_plus_descriptions the max over the own class's texts is a"
+                f" description for {q5['combined_own_class_max_is_description']:.1f}% of"
+                " the val images."
+            ),
+        ]
     lines += ["", "## Conclusion", ""]
     lines += [f"{i}. {text}" for i, text in enumerate(args.conclusion, start=1)]
     path = OUT_DIR / "summary.md"
@@ -840,24 +1026,71 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)
     embed = sub.add_parser(name="embed", help="Cache image embeddings of one split.")
-    embed.add_argument("--encoder", choices=ENCODERS, required=True)
+    embed.add_argument(
+        "--encoder",
+        choices=ENCODERS,
+        required=True,
+    )
     embed.add_argument("--split", choices=("train", "val"), required=True)
-    embed.add_argument("--max_per_class", type=int, default=0, help="0 = all images.")
+    embed.add_argument(
+        "--max_per_class",
+        type=int,
+        default=0,
+        help="0 = all images.",
+    )
     q1 = sub.add_parser(name="q1", help="Trial descriptions vs class names.")
-    q1.add_argument("--permutations", type=int, default=1000)
+    q1.add_argument(
+        "--permutations",
+        type=int,
+        default=1000,
+    )
     sub.add_parser(name="q2", help="Text-text cosine.")
     sub.add_parser(name="q3", help="Zero-shot on val with class-level prompts.")
     q4 = sub.add_parser(name="q4", help="k-NN and linear probe per encoder.")
-    q4.add_argument("--max_per_class", type=int, default=0, help="Train cache to use.")
-    q4.add_argument("--l2", type=float, default=1e-3)
-    q4.add_argument("--lbfgs_iterations", type=int, default=500)
-    q4.add_argument("--bank_repeats", type=int, default=5)
+    q4.add_argument(
+        "--max_per_class",
+        type=int,
+        default=0,
+        help="Train cache to use.",
+    )
+    q4.add_argument(
+        "--l2",
+        type=float,
+        default=1e-3,
+    )
+    q4.add_argument(
+        "--lbfgs_iterations",
+        type=int,
+        default=500,
+    )
+    q4.add_argument(
+        "--bank_repeats",
+        type=int,
+        default=5,
+    )
+    q5 = sub.add_parser(name="q5", help="Zero-shot on val with the stored text files.")
+    q5.add_argument(
+        "--bootstrap",
+        type=int,
+        default=1000,
+    )
     summary = sub.add_parser(name="summary", help="Write summary.md.")
-    summary.add_argument("--conclusion", action="append", default=[])
-    summary.add_argument("--permutations_note", default="1000 shuffles, seed 0")
-    for p in (embed, q1, sub.choices["q2"], sub.choices["q3"], q4, summary):
-        p.add_argument("--batch_size", type=int, default=32)
-        p.add_argument("--seed", type=int, default=0)
+    summary.add_argument(
+        "--conclusion",
+        action="append",
+        default=[],
+    )
+    for p in (embed, q1, sub.choices["q2"], sub.choices["q3"], q4, q5, summary):
+        p.add_argument(
+            "--batch_size",
+            type=int,
+            default=32,
+        )
+        p.add_argument(
+            "--seed",
+            type=int,
+            default=0,
+        )
         p.add_argument("--threads", type=int, default=8, help="CPU threads (budget 8).")
     args = parser.parse_args()
     torch.set_num_threads(args.threads)
@@ -867,6 +1100,7 @@ def main() -> None:
         "q2": run_q2,
         "q3": run_q3,
         "q4": run_q4,
+        "q5": run_q5,
         "summary": run_summary,
     }[args.command](args)
 

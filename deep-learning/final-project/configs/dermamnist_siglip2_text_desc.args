@@ -1,0 +1,17 @@
+# Text source: the VLM descriptions of all 7,007 training images (data/text/descriptions.pt).
+# Text term with per-image VLM descriptions: 30 train images per class (210 texts,
+# dermadrift.describe --max_per_class 30 --select_seed 0, claude-opus-5-5, K=1, then
+# dermadrift.text_features --input data/text/descriptions_pilot.jsonl). Each view is pulled
+# toward the description of its class it is already closest to (max cosine over 30).
+# Use after the DermaMNIST baseline config (later files win, so out_dir comes from here):
+#   scripts/run.sh dermadrift.distill --config configs/dermamnist_dinov3.args configs/dermamnist_siglip2_text_desc.args
+# Descriptions alone, not merged with the class bank, so the run compares the two text sources.
+# Zero-shot on val (text_probe q5) these descriptions carry less class signal than the
+# 28-text bank (mean AUROC 61.5 vs 67.6), and merging them into the bank does not help (62.8).
+# text_weight 1.0, the same as the class-name and bank runs: none of the measurements says
+# the size of the term should change, and one weight keeps the three text runs comparable.
+--out_dir outputs/dermamnist/siglip2_text_desc
+--backbone siglip2
+--mode cls_grid
+--text_features data/text/descriptions.pt
+--text_weight 1.0
