@@ -1,0 +1,15 @@
+<section id="drift" data-transition="fade">
+<p class="tag">METHOD · DATASET DISTILLATION VIA DRIFTING</p>
+<h2>Drifting pulls each synthetic image toward real images and pushes it away from the other synthetic ones</h2>
+<div class="row as">
+<div class="col lcol" style="width:720px"><img src="/_blob/279d5093f4ff295d710f02bd1f88f239" alt="Figure from the Drifting paper: a black dot x among blue real samples and orange generated samples, with dashed arrows V plus toward the blue points, V minus toward the orange points, and a solid arrow V for the drift" style="width:640px;height:517px"></div>
+<div class="col g24 rcol grow">
+<p class="t30"><b>Goal.</b> Replace a whole training set with 10 synthetic images per class. A new classifier trained only on them should score as high as possible.</p>
+<p class="t30"><b>Picture.</b> Each point is one image, seen as the feature vector of a frozen pretrained encoder. Blue: real images. Orange: the other synthetic images. Black: the image being updated.</p>
+<p class="t30"><b>One step.</b> Move toward nearby real images and away from nearby synthetic ones: V = V<sup>+</sup> − V<sup>−</sup>. Only the pixels change.</p>
+<p class="t30 b blue">In words: look like the class, but do not all look the same.</p>
+</div>
+</div>
+<p class="foot">Figure from the Drifting paper (Deng et al., Generative Modeling via Drifting), cropped. Distillation paper: Dataset Distillation via Drifting, arXiv 2611.16642.</p>
+<aside>這頁只講直覺，不講公式。圖上每個點是一張影像，用一個凍結的預訓練 encoder 轉成特徵向量。藍點是這個類別的真實影像，橘點是其他合成影像，黑點是正在更新的那一張。每一步，黑點往附近的藍點靠，同時離開附近的橘點。圖上的虛線 V⁻ 指向橘點，真正的移動是 V⁺ 減掉 V⁻，所以結果是離開橘點，加起來就是箭頭 V。往真實影像靠，是為了像這個類別。離開其他合成影像，是為了不要每張都長一樣。整個過程只改像素，encoder 從頭到尾不訓練。</aside>
+</section>

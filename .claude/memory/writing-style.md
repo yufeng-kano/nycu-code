@@ -43,3 +43,11 @@ Memory 規則
 **Why:** user pasted these rules on 2026-10-13 and later asked to save them ("存起來").
 
 **How to apply:** follow on every reply and every document. Overlaps with [[concise-theory-plus-code]] (DL tutoring specifics) and [[report-writing-workflow]] (report process).
+
+## Plain speech when talking to the user (added 2026-12-19)
+
+The user said three times in one session (DL final project, 2026-12-17 to 12-19) that my replies were unreadable: 「字太多」, 「字太多看不懂」, then 「老實說你寫東西連我都看不懂說人話」. The last one came after a reply with bold section headers, a quoted draft full of terms (encoder, balanced accuracy) and several bullet groups.
+
+**Why:** short sentences were not enough; the problem was written-report tone, technical terms and too many sections. My interpretation: the user wants what they would hear from a friend explaining it out loud.
+
+**How to apply:** when answering the user directly (not writing a report or doc), talk the way a person would say it: what to do, in 3 to 6 plain sentences, everyday words, no section headers, no tables, technical terms only if the user used them first. Messages drafted for the user to send to classmates follow the same rule and match the user's own chat tone (very short, casual).

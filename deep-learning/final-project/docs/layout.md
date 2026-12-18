@@ -66,7 +66,10 @@ report/main.tex                        報告（XeLaTeX），數字全部來自 
 report/figures/*.pdf                   報告的圖（向量 PDF，印出寬度）
 report/tables/*.tex                    報告的表和數字巨集（numbers.tex）
 report/tables/results_table.md, .csv   results_table.py 的輸出，寫在這裡不寫 outputs/
+report/export_slide_images.py          簡報用的影像（真實和蒸餾影像拼成的 JPG，不含文字），寫到 report/slides-images/（不進 git）
 ```
+
+簡報是 claude.ai 的 Slides artifact（私人）。來源在 `slides/src/project/`（每頁一個 HTML、`deck.css`、`deck.json`）；`uv run --no-sync python slides/build.py` 把結果檔的數字填進圖表，寫到 `slides/deck/project/`（不進 git），再上傳到 artifact。影像由 `uv run --no-sync python report/export_slide_images.py` 產生後上傳；簡報裡的圖表是 HTML，數字來自 `outputs/eval/dermamnist/*/summary.json` 的測試集。
 
 報告的圖表只由 `report/make_figures.py` 產生，不手抄數字：
 

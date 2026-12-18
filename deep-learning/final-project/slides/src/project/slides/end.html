@@ -1,0 +1,24 @@
+<section id="end" class="dark" data-transition="fade">
+<p class="tag">CONCLUSION</p>
+<h2>On DermaMNIST at 10 images per class, distillation does not beat random images, image-only encoders distill best, and no text term beats the baseline</h2>
+<div class="col g32" style="margin-top:12px">
+<div class="row g16 as"><p class="num">1</p><p class="t34">The pipeline reproduces the paper on ImageNette: 56.54 against 56.4.</p></div>
+<div class="row g16 as"><p class="num">2</p><p class="t34">No distilled set beats 10 random real images per class: highest DINOv3 46.10, random 46.24–49.45.</p></div>
+<div class="row g16 as"><p class="num">3</p><p class="t34">Image-only encoders distill about 10 points better than image-text encoders.</p></div>
+<div class="row g16 as"><p class="num">4</p><div class="col g16 as"><p class="t34">No text term beats the no-text baseline beyond the noise band. SigLIP 2 at constant weight lowers it; EmbeddingGemma 2 versus SigLIP 2 is still open.</p><p class="pending">EmbeddingGemma 2 rerun (seed 100): 重跑待補</p></div></div>
+</div>
+<p class="foot">All scores: balanced accuracy (%) on the DermaMNIST test set, except ImageNette (top-1 accuracy).</p>
+<aside>總結四點。第一，我們的流程在 ImageNette 上重現了論文。第二，在 DermaMNIST 每類 10 張的設定下，沒有一個蒸餾結果贏過隨機挑的真實影像。第三，只看影像的 encoder 比圖文 encoder 好大約 10 分。第四，文字項沒有贏過不加文字的基準。SigLIP 2 固定權重會變差，EmbeddingGemma 2 和 SigLIP 2 誰比較好，要看標示格子裡的重跑結果。謝謝大家。
+
+以下是可能被問到的問題。
+
+為什麼不微調 encoder？論文的方法就是凍結 encoder、只改像素。我們要比的是每個 encoder 本身怎麼定義「像」，微調會把這個比較混在一起，也要更多算力。我們沒有試。
+
+為什麼隨機挑選這麼強？隨機挑的是真的病灶，顏色、大小和構圖差異大。蒸餾出的影像在類別之間很像，而且 drifting 每類分開算，沒有任何力把不同類別推開。設定也沿用 ImageNet，沒有調。這些是觀察，沒有驗證。
+
+為什麼 SigLIP 2 文字項會讓分數變差？原因沒有找到。一個可能是描述本身的類別訊號弱，全部描述當分類器，AUROC 只有 63.1（SigLIP 2）和 63.8（EmbeddingGemma 2，預算 280）。另一個可能是兩個文字 encoder 的拉力不同，同樣的權重不是同樣的力道。兩點都沒有驗證。
+
+為什麼每步只用 10 個 view 算文字項？因為速度。EmbeddingGemma 2 每步算 100 個 view 要 7.3 秒，一個類別大約 20 小時，截止前跑不完。這是預算 140 的量測，量的時候 GPU 上還有別的工作，可能偏高。所以每步只送 10 個 view，所有文字組都用同一個縮減設定，彼此還是可以比。
+
+驗證集也一樣嗎？大致一樣，但不完全。SigLIP 2 固定權重四次裡有三次低於基準的範圍，一次在範圍裡。權重遞減的兩次一次在範圍裡，一次低於範圍。EmbeddingGemma 2 第一次在範圍裡。</aside>
+</section>

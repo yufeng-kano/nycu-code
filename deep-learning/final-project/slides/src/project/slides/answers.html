@@ -1,0 +1,11 @@
+<section id="answers" data-transition="fade">
+<p class="tag">THE SHORT ANSWER</p>
+<h2>Distillation does not beat random real images here, and no text term beats the no-text baseline</h2>
+<div class="col">
+<div class="qa"><p class="t34 b navy">1 · Which pretrained encoder distills DermaMNIST best?</p><p class="t34">Image-only encoders, about 10 points above image-text encoders. But none beats 10 random real images per class.</p></div>
+<div class="qa"><p class="t34 b navy">2 · Does adding a text term help?</p><p class="t34">Not in our reduced setting: no text-term setting beats the no-text baseline beyond the noise band of reruns.</p></div>
+<div class="qa"><p class="t34 b navy">3 · EmbeddingGemma 2 or SigLIP 2 as the text encoder?</p><div class="col g16 as"><p class="t34">Still open. SigLIP 2 at constant weight lowered the score in all 4 runs. EmbeddingGemma 2’s first run is above all 4 of them.</p><p class="pending">EmbeddingGemma 2 rerun (seed 100): 重跑待補</p></div></div>
+</div>
+<p class="foot">Score: balanced accuracy on the DermaMNIST test set. Image-only encoders: DINOv3, MoCo-v3. Image-text encoders: SigLIP 2, CLIP.<br>Text term: an extra loss that pulls each synthetic image toward texts of its class. No-text baseline: MoCo-v3 without it.</p>
+<aside>先講結論。第一題，只看影像訓練的 encoder，比圖文一起訓練的 encoder 好大約 10 分，可是沒有一個蒸餾結果贏過每類隨機挑 10 張真實影像。第二題，在我們的縮減設定下，加文字項沒有一組明顯高過不加文字的基準的雜訊帶，SigLIP 2 固定權重的四次還都低於它。第三題還沒有答案。SigLIP 2 固定權重的四次全部變差，EmbeddingGemma 2 第一次的結果比那四次都高，重跑結果寫在投影片上標示的格子裡。後面每一頁就是這三個答案的證據。</aside>
+</section>

@@ -1,0 +1,18 @@
+<section id="limits" data-transition="fade">
+<p class="tag">LIMITS</p>
+<h2>Our numbers carry noise from reruns, GPUs and tiny classes, and the settings were not tuned for DermaMNIST</h2>
+<div class="row as">
+<div class="col g32 lcol" style="width:832px">
+<div class="col g8"><h3>Settings from ImageNet</h3><p class="t30">Temperature, number of steps and learning rate were not tuned for DermaMNIST.</p></div>
+<div class="col g8"><h3>Few reruns</h3><p class="t30">The baseline was distilled 3 times, every other setting once or twice.</p></div>
+<div class="col g8"><h3>Own evaluation code</h3><p class="t30">Our DermaMNIST evaluator was not checked against a published number.</p></div>
+</div>
+<div class="col g32 rcol" style="width:832px">
+<div class="col g8"><h3>Noisy evaluation</h3><p class="t30">Same images, same seed, rerun on GPU: 47.05, then 49.13. Hence 5 seeds per set.</p></div>
+<div class="col g8"><h3>Small rare classes</h3><p class="t30">Validation: df 12 and vasc 14 images. Test: vasc 29 images.</p></div>
+<div class="col g8"><h3>Five GPU types</h3><p class="t30">Same seed, GB10 against the local 3090 Ti: pixels differ by 12.5 on average (0–255 scale), 28% of a seed change (45.2). The other GPUs were not measured.</p></div>
+</div>
+</div>
+<p class="foot">Pixel difference: an NVIDIA GB10 machine against our RTX 3090 Ti, 300 steps, same seed. Code, weights and data checksums were identical; the difference comes from rounding.</p>
+<aside>限制有六點。左邊三點。溫度、步數、學習率都照 ImageNet 的設定，沒有在 DermaMNIST 上調。除了基準跑三次，其他組只跑一到兩次。DermaMNIST 的評估程式是我們自己寫的，沒有對過已知的數字。右邊三點。同一組影像、同一個種子在 GPU 上重跑，分數也會差兩分，所以每組都用 5 個種子。小類別非常小，vasc 測試集只有 29 張。類別分散在五種 GPU 上跑，我們只量了 GB10 對本機 3090 Ti，換機器的像素差異大約是換種子的四分之一多，其他 GPU 沒有量。</aside>
+</section>

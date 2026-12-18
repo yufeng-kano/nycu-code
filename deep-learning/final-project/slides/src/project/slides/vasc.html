@@ -1,0 +1,8 @@
+<section id="vasc" data-transition="fade">
+<p class="tag">RESULTS · PER CLASS</p>
+<h2>SigLIP 2 text lowers vasc recall in all 4 constant-weight runs</h2>
+<!--CHART:dots_vasc-->
+<p class="t28">Pooled over the two SigLIP 2 description runs, 25.5% of vasc images go to nv (baseline: 16.8%). vasc has only 29 test images, so one image moves one classifier’s vasc recall by 3.4 points.</p>
+<p class="foot">vasc: vascular lesions. Recall: the share of a class’s test images classified correctly, mean of 5 classifier seeds. Shaded band: the three no-text runs.<br>Random real images reach a vasc recall of 80.0–88.3.</p>
+<aside>把分數拆到每個類別，SigLIP 2 的下降集中在 vasc，也就是血管病灶。四次固定權重，vasc 的 recall 都在 44.8 到 51.7，基準是 63.4 到 71.7。少掉的 vasc 主要被判成 nv。權重遞減後，一次回到雜訊帶裡，另一次還在雜訊帶下面，所以遞減不一定能救回 vasc。EmbeddingGemma 2 第一次的 vasc 在雜訊帶裡，重跑結果寫在圖上標示的格子。要提醒的是 vasc 測試集只有 29 張，一個分類器多答對或答錯一張，它的 vasc recall 就差 3.4 分。</aside>
+</section>

@@ -1,0 +1,66 @@
+{
+ "v": 5,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-18T19:57:23Z"
+ },
+ "lists": "css",
+ "format": {
+  "v": 1,
+  "shared": [
+   "project/deck.css"
+  ]
+ },
+ "title": "Final project: distilling skin-lesion images with Drifting",
+ "cover": "cover",
+ "order": [
+  "cover",
+  "answers",
+  "drift",
+  "loop",
+  "data",
+  "imagenette",
+  "random",
+  "encoders",
+  "textterm",
+  "noise",
+  "textmain",
+  "vasc",
+  "lessons",
+  "limits",
+  "end"
+ ],
+ "sections": {
+  "intro": {
+   "description": "The three questions and their short answers.",
+   "start": "cover"
+  },
+  "method": {
+   "description": "How Drifting distillation works, the DermaMNIST data and how every image set is scored.",
+   "start": "drift"
+  },
+  "encoders": {
+   "description": "Reproduction on ImageNette, then the encoder comparison against random real images.",
+   "start": "imagenette"
+  },
+  "text": {
+   "description": "The text term from a second frozen encoder, measured against the noise band of the no-text baseline.",
+   "start": "textterm"
+  },
+  "wrap": {
+   "description": "What did not work, the limits and the conclusion.",
+   "start": "lessons"
+  }
+ },
+ "faces": {
+  "source-sans-3": {
+   "family": "Source Sans 3",
+   "href": "https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;700&display=swap"
+  },
+  "noto-sans-tc": {
+   "family": "Noto Sans TC",
+   "href": "https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap"
+  }
+ },
+ "designSystems": []
+}

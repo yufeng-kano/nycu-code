@@ -39,7 +39,9 @@
 | 13 | 實驗 7 換蒸餾 seed 重跑：加 `--seed 100`，輸出 `mocov3_text_siglip2_desc_seed100` | MoCo-v3 | SigLIP 2，逐張描述 | 文字對照組只跑過一次（40.84），重跑一次才知道它比基準低是不是雜訊 |
 | 14 | 實驗 6 換蒸餾 seed 重跑：加 `--seed 100`，輸出 `mocov3_text_eg2_desc_seed100`。類別 3、6、0 在 GB10，其餘在本機 | MoCo-v3 | EmbeddingGemma 2，逐張描述 | 主實驗只跑過一次，重跑一次才有它自己的雜訊範圍 |
 | 15 | 和實驗 7 相同，文字改用類別文字庫：`--text_features data/text/class_bank.pt`，輸出 `mocov3_text_siglip2_bank` | MoCo-v3 | SigLIP 2，類別文字庫 | 舊設計裡文字庫比沒有文字高 3.3 分，是唯一看到文字有幫助的地方；換成 MoCo-v3 drifting 後還成不成立 |
-| 16 | 類別吸引項 | 依結果決定 | 無 | 有時間才跑 |
+| 16 | 實驗 12 換蒸餾 seed 重跑：加 `--seed 100`，輸出 `mocov3_text_siglip2_desc_decay_seed100` | MoCo-v3 | SigLIP 2，逐張描述，權重遞減 | 權重遞減只跑過一次（42.75），重跑一次才知道「回到基準範圍」是不是雜訊 |
+| 17 | 實驗 15 換蒸餾 seed 重跑：加 `--seed 100`，輸出 `mocov3_text_siglip2_bank_seed100` | MoCo-v3 | SigLIP 2，類別文字庫 | 讓每一個文字項的組都有兩次蒸餾，表格裡的比較基礎一致 |
+| 18 | 類別吸引項 | 依結果決定 | 無 | 有時間才跑 |
 
 EmbeddingGemma 2 在 2026-12-18 通過檢查：自己的張量路徑和官方 `encode` 的 cosine 不低於 0.995，梯度能傳回像素。但它很慢：100 個 view 全部算文字項，一步約 3.7 秒，一個類別約 10 小時。所以實驗 6 和 7 用同一組縮減設定：
 
