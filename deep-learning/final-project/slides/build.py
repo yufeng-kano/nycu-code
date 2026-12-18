@@ -25,9 +25,6 @@ INK, ACCENT, GRAY, HOLLOW = (
 )
 
 
-EG2_RERUN: bool = (EVAL / "mocov3_text_eg2_desc_seed100" / "summary.json").exists()
-
-
 def test(run: str, key: str = "balanced_accuracy") -> float:
     return json.loads((EVAL / run / "summary.json").read_text())["test"][key]["mean"]
 
@@ -128,7 +125,6 @@ def dot_plot(
     step: float,
     row_h: int,
     digits: int,
-    pending_row: int | None,
 ) -> str:
     x0, width = 544, 1000
     scale = width / (hi - lo)
@@ -154,20 +150,20 @@ def dot_plot(
         html.append(f'<p class="rlab" style="top:{top + 8}px">{label}</p>')
         html.append(f'<p class="rsub" style="top:{top + 42}px">{sub}</p>')
         xs = sorted((x0 + (v - lo) * scale, v) for v in values)
-        for order, (x, value) in enumerate(xs):
-            close = any(abs(x - other) < 70 for other, _ in xs if other != x)
-            below = close and order % 2 == 1
+        # runs that print the same value share one label
+        seen: set[str] = set()
+        for x, value in xs:
             html.append(
                 f'<div class="dot {marker}" style="left:{x - 13:.0f}px;top:{top + row_h // 2 + 4}px"></div>'
             )
+            if fmt(value) in seen:
+                continue
+            close = any(abs(x - ox) < 70 for ox, ov in xs if fmt(ov) != fmt(value))
+            below = close and len(seen) % 2 == 1
+            seen.add(fmt(value))
             label_top = top + row_h // 2 + 34 if below else top + row_h // 2 - 26
             html.append(
                 f'<p class="dlab {text_cls}" style="left:{x - 40:.0f}px;top:{label_top}px">{fmt(value)}</p>'
-            )
-        if pending_row == index:
-            html.append(
-                f'<p class="pending" style="position:absolute;left:{x0 + 12}px;top:{top + row_h // 2 - 20}px;width:556px;margin:0;white-space:nowrap;padding:6px 12px">'
-                "EmbeddingGemma 2 rerun (seed 100): 重跑待補</p>"
             )
     html.append("</div>")
     return "\n".join(html)
@@ -188,8 +184,10 @@ def arms(key: str) -> list[tuple[str, list[float]]]:
     return [
         (
             "eg2",
-            [test("mocov3_text_eg2_desc", key)]
-            + ([test("mocov3_text_eg2_desc_seed100", key)] if EG2_RERUN else []),
+            [
+                test("mocov3_text_eg2_desc", key),
+                test("mocov3_text_eg2_desc_seed100", key),
+            ],
         ),
         (
             "sig_desc",
@@ -230,9 +228,7 @@ def dots_text() -> str:
         ("No text term (baseline)", "3 distillation seeds = the band", base, INK),
         (
             "EmbeddingGemma 2 · descriptions",
-            "2 runs"
-            if EG2_RERUN
-            else f"first run {f2(min(base) - a['eg2'][0])} below the band",
+            f"1 run inside the band, 1 run {f2(min(base) - min(a['eg2']))} below",
             a["eg2"],
             GRAY,
         ),
@@ -250,7 +246,7 @@ def dots_text() -> str:
         ),
         (
             "SigLIP 2 · descriptions, weight 1 → 0",
-            f"mean {f2(decay_mean)}, baseline mean {f2(base_mean)}",
+            f"{f2(min(base) - min(a['decay']))} below, {f2(max(a['decay']) - max(base))} above the band: not a gain",
             a["decay"],
             HOLLOW,
         ),
@@ -263,7 +259,6 @@ def dots_text() -> str:
         step=1,
         row_h=72,
         digits=2,
-        pending_row=None if EG2_RERUN else 1,
     )
 
 
@@ -281,7 +276,7 @@ def dots_vasc() -> str:
         ),
         (
             "EmbeddingGemma 2 · descriptions",
-            "2 runs" if EG2_RERUN else "first run inside the band",
+            f"2 runs, both {f1(a['eg2'][0])}, inside the band",
             a["eg2"],
             GRAY,
         ),
@@ -312,7 +307,6 @@ def dots_vasc() -> str:
         step=5,
         row_h=96,
         digits=1,
-        pending_row=None if EG2_RERUN else 1,
     )
 
 

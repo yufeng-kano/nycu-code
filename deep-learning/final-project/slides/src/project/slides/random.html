@@ -4,5 +4,5 @@
 <!--CHART:bars_random-->
 <p class="t30"><b>On the validation set</b> DINOv3 (47.79) is above all three random draws (43.55–47.19). So the claim is “no win”, not “worse”.</p>
 <p class="foot">Balanced accuracy (%) on the test set, mean of 5 classifier seeds; all training images: 3 seeds, 300 epochs. Bold rows: distilled from noise,<br>10 images per class. Blue: image-only encoders. Dark gray: image-text encoders. Light gray: random real images.</p>
-<aside>這是第一個問題的主結果。最上面是用全部 7007 張訓練的上限，66.25。淺灰色是三組隨機挑的真實影像，46.24 到 49.45。藍色是只看影像的 encoder。最高的 DINOv3 是 46.10，剛好在隨機最低那組的虛線下面。MoCo-v3 蒸餾了三次，42.78 到 44.28。深灰色是圖文 encoder，SigLIP 2 和 CLIP 都只有 33 多。所以每類 10 張的設定下，沒有一個蒸餾結果贏過隨機挑選。但驗證集上 DINOv3 比三組隨機都高，所以我們只說「沒有贏」，不說「比較差」。</aside>
+<aside>這是第一個問題的主結果。最上面是用全部 7007 張訓練的上限，66.25。淺灰色是三組隨機挑的真實影像，46.24 到 49.45。藍色是只看影像的 encoder。最高的 DINOv3 是 46.10，剛好在隨機最低那組的虛線下面。MoCo-v3 蒸餾了三次，42.78 到 44.28。深灰色是圖文 encoder，SigLIP 2 和 CLIP 都只有 33 多。所以每類 10 張的設定下，沒有一個蒸餾結果贏過隨機挑選。但驗證集上 DINOv3 比三組隨機都高，所以我們只說沒有贏，不說比較差。</aside>
 </section>

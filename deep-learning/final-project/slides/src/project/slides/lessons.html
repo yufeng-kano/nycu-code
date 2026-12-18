@@ -7,6 +7,6 @@
 <div class="cmp2"><p class="t30 b">Check the texts before spending GPU hours</p><p class="t30">Pilot descriptions separated the classes worse than a 4-sentence class text bank (AUROC 61.5 vs 67.6, SigLIP 2).</p></div>
 <div class="cmp2"><p class="t30 b">Check validation and reruns before believing a gain</p><p class="t30">Old design: the class text bank was 3.29 points above no text on test, but equal on validation (32.24 vs 32.28), one run each.</p></div>
 </div>
-<p class="foot">AUROC: area under the ROC curve for “this class or not”, scoring each image by its best cosine to the class’s texts; 50 = no signal, 100 = perfect.<br>Short test: df, 200 steps, EmbeddingGemma 2 at vision budget 70, one run each. Old design: SigLIP 2 did both the drifting and the text term.</p>
+<p class="foot">AUROC: area under the ROC curve for “this class or not”, scoring each image by its best cosine to the class’s texts; 50 = no signal, 100 = perfect.<br>Short test: df, 200 steps, EmbeddingGemma 2 with up to 70 image tokens, one run each. Old design: SigLIP 2 did both the drifting and the text term.</p>
 <aside>這頁是我們走錯的三條路。第一，我們一開始把蒸餾時文字 cosine 上升，當成文字項有效的證據。但短測試裡權重幾乎是 0，cosine 也照樣上升，所以上升本身證明不了什麼。第二，我們用影像代替文字估過，以為每類 30 筆描述就夠，結果試做的描述分開類別的能力，比每類 4 句的類別文字庫還差。第三，舊設計裡類別文字庫在測試集高了 3.29 分，但驗證集一樣，而且只跑一次。三件事的共同教訓是，只有對著雜訊帶的評估才算證據。</aside>
 </section>

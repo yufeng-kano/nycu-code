@@ -1,29 +1,35 @@
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X l c r r r r@{}}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X l c r r l r r@{}}
 \toprule
- & & & \multicolumn{2}{c}{每類時間（分）} & \multicolumn{2}{c}{記憶體峰值（GiB）} \\
-\cmidrule(lr){4-5}\cmidrule(l){6-7}
-蒸餾設定 & GPU & 類別 & nv 以外平均 & nv & nv 以外最大 & nv \\
+ & \multicolumn{4}{c}{nv 以外的類別} & \multicolumn{3}{c}{nv} \\
+\cmidrule(lr){2-5}\cmidrule(l){6-8}
+蒸餾設定 & GPU & 類別數 & 每類分鐘 & GiB & GPU & 分鐘 & GiB \\
 \midrule
-DINOv3 & RTX 3090 Ti & 7 & 26.7 & 30.8 & 6.5 & 10.7 \\
-SigLIP 2 & RTX 3090 Ti & 7 & 27.8 & 31.2 & 6.0 & 10.7 \\
-MoCo-v3 & RTX 3090 Ti & 1 & — & 30.4 & — & 10.6 \\
- & RTX 5070 Ti & 6 & 21.3 & — & 5.9 & — \\
-CLIP & RTX 3090 Ti & 1 & — & 29.2 & — & 10.6 \\
- & RTX 5070 Ti & 6 & 21.1* & — & 6.8 & — \\
+\multicolumn{8}{@{}l}{\color{muted}蒸餾，沒有文字項：換 drifting 的 encoder} \\
+DINOv3 & 3090 Ti & 6 & 26.7 & 6.5 & 3090 Ti & 30.8 & 10.7 \\
+SigLIP 2 & 3090 Ti & 6 & 27.8 & 6.0 & 3090 Ti & 31.2 & 10.7 \\
+MoCo-v3 & 5070 Ti & 6 & 21.3 & 5.9 & 3090 Ti & 30.4 & 10.6 \\
+CLIP & 5070 Ti & 6 & 21.1* & 6.8 & 3090 Ti & 29.2 & 10.6 \\
 \midrule
-MoCo-v3 + EG2，逐張描述 & GB10 & 1 & 215.7 & — & 16.5 & — \\
- & L4 & 1 & 212.6 & — & 16.5 & — \\
- & RTX 3090 Ti & 5 & 93.2 & 150.9 & 16.3 & 14.2 \\
-MoCo-v3 + SigLIP 2，逐張描述 & RTX 3090 Ti & 1 & — & 32.5 & — & 11.0 \\
- & RTX 5070 Ti & 6 & 24.0 & — & 6.4 & — \\
-MoCo-v3 + SigLIP 2，逐張描述，權重 1~→~0 & RTX 3090 Ti & 1 & — & 35.0 & — & 11.0 \\
- & RTX 5070 Ti & 6 & 24.0 & — & 6.4 & — \\
-MoCo-v3 + SigLIP 2，類別文字庫 & \pending & & & & & \\
+\multicolumn{8}{@{}l}{\color{muted}MoCo-v3 換蒸餾種子重跑（同上一段的 MoCo-v3，只換種子）} \\
+MoCo-v3，種子 100 & 5070 Ti & 6 & 21.3 & 5.9 & L4 & 68.5 & 10.7 \\
+MoCo-v3，種子 200 & 5070 Ti & 6 & 21.3 & 5.9 & L4 & 67.8 & 10.7 \\
 \midrule
-SigLIP 2 + 同一個 SigLIP 2，逐張描述 & A100 40GB & 1 & — & 18.2 & — & 13.4 \\
- & RTX 5070 Ti & 6 & 21.8 & — & 6.0 & — \\
-SigLIP 2 + 同一個 SigLIP 2，類別文字庫 & L4 & 1 & — & 74.9 & — & 10.7 \\
- & RTX 5070 Ti & 6 & 21.7* & — & 6.0 & — \\
+\multicolumn{8}{@{}l}{\color{muted}MoCo-v3 drifting，另一個凍結的圖文 encoder 算文字項} \\
+EG2，逐張描述 & 3090 Ti & 4 & 93.2 & 16.3 & 3090 Ti & 150.9 & 14.2 \\
+ & GB10 & 1 & 215.7 & 16.5 &  &  &  \\
+ & L4 & 1 & 212.6 & 16.5 &  &  &  \\
+EG2，逐張描述，種子 100 & 3090 Ti & 3 & 98.6 & 16.5 & 3090 Ti & 148.9 & 14.2 \\
+ & GB10 & 3 & 213.4 & 16.2 &  &  &  \\
+SigLIP 2，逐張描述 & 5070 Ti & 6 & 24.0 & 6.4 & 3090 Ti & 32.5 & 11.0 \\
+SigLIP 2，逐張描述，種子 100 & 5070 Ti & 6 & 24.0 & 6.4 & 3090 Ti & 33.4 & 11.0 \\
+SigLIP 2，逐張描述，權重遞減 & 5070 Ti & 6 & 24.0 & 6.4 & 3090 Ti & 35.0 & 11.0 \\
+SigLIP 2，逐張描述，權重遞減，種子 100 & 5070 Ti & 6 & 24.0 & 6.4 & 3090 Ti & 34.0 & 11.0 \\
+SigLIP 2，類別文字庫 & 5070 Ti & 6 & 24.0 & 6.4 & 3090 Ti & 33.4 & 11.0 \\
+SigLIP 2，類別文字庫，種子 100 & 5070 Ti & 6 & 24.0 & 6.4 & 3090 Ti & 33.3 & 11.0 \\
+\midrule
+\multicolumn{8}{@{}l}{\color{muted}舊設計：SigLIP 2 同時負責 drifting 和文字項} \\
+同一個 SigLIP 2，逐張描述 & 5070 Ti & 6 & 21.8 & 6.0 & A100 40GB & 18.2 & 13.4 \\
+同一個 SigLIP 2，類別文字庫 & 5070 Ti & 6 & 21.7* & 6.0 & L4 & 74.9 & 10.7 \\
 \bottomrule
 \end{tabularx}
 \par\smallskip{\raggedright\footnotesize * 有類別從 checkpoint 續跑，那一類的時間不完整，不算進平均。\par}

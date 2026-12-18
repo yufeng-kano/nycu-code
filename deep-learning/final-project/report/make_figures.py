@@ -21,6 +21,8 @@ Outputs:
   tables/cost.tex                distillation time and peak memory from the run records; time
                                  excludes classes resumed from a checkpoint (marked *)
   tables/machines.tex            GPU that distilled each class of each run, from the run records
+  tables/minority.tex            test recall of the two smallest classes for every text-term run
+                                 against the range of the three no-text MoCo-v3 runs
   tables/numbers.tex             \\newcommand macros with the key numbers for the text
   figures/class_counts.pdf       training images per class
   figures/recall.pdf             per-class test recall of the encoders vs random selection
@@ -286,9 +288,21 @@ DISTILLED_RUNS: list[Run] = [
         label="MoCo-v3 + SigLIP 2 desc.,\nweight 1 to 0",
         group="text",
         drift="MoCo-v3",
-        text="SigLIP 2，逐張描述，權重 1~→~0",
+        text="SigLIP 2，逐張描述，權重遞減",
         color=ORANGE,
         marker="D",
+    ),
+    Run(
+        key="mocov3_text_siglip2_desc_decay_seed100",
+        macro="MocoSiglipDecayRerun",
+        label="MoCo-v3 + SigLIP 2 desc.,\nweight 1 to 0, seed 100",
+        group="text",
+        drift="MoCo-v3",
+        text="SigLIP 2，逐張描述，權重遞減",
+        color=ORANGE,
+        marker="D",
+        distill_seed=100,
+        compare=False,
     ),
     Run(
         key="mocov3_text_siglip2_bank",
@@ -299,6 +313,18 @@ DISTILLED_RUNS: list[Run] = [
         text="SigLIP 2，類別文字庫",
         color=VIOLET,
         marker="s",
+    ),
+    Run(
+        key="mocov3_text_siglip2_bank_seed100",
+        macro="MocoSiglipBankRerun",
+        label="MoCo-v3 + SigLIP 2\nclass bank, seed 100",
+        group="text",
+        drift="MoCo-v3",
+        text="SigLIP 2，類別文字庫",
+        color=VIOLET,
+        marker="s",
+        distill_seed=100,
+        compare=False,
     ),
     Run(
         key="siglip2_text_desc",
@@ -361,18 +387,22 @@ TEXT_ARMS: list[Arm] = [
     Arm(
         stem="DecayArm",
         label="+ SigLIP 2 desc., weight 1 to 0",
-        runs=("mocov3_text_siglip2_desc_decay",),
+        runs=(
+            "mocov3_text_siglip2_desc_decay",
+            "mocov3_text_siglip2_desc_decay_seed100",
+        ),
         color=ORANGE,
         marker="D",
     ),
     Arm(
         stem="BankArm",
         label="+ SigLIP 2 class bank",
-        runs=("mocov3_text_siglip2_bank",),
+        runs=("mocov3_text_siglip2_bank", "mocov3_text_siglip2_bank_seed100"),
         color=VIOLET,
         marker="s",
     ),
 ]
+ARM_BY_STEM: dict[str, Arm] = {arm.stem: arm for arm in TEXT_ARMS}
 # Pooled confusion matrices quoted in the text: arm stem and its runs.
 CONFUSION_GROUPS: list[tuple[str, tuple[str, ...]]] = [
     ("Random", tuple(run.key for run in RANDOM_RUNS)),
@@ -521,6 +551,16 @@ def run_name(run: Run) -> str:
     if run.distill_seed is None:
         return run.drift
     return f"{run.drift}，蒸餾種子 {run.distill_seed}"
+
+
+def short_name(run: Run) -> str:
+    """Shorter LaTeX name for the narrow first column of the machine and cost tables,
+    which print the group title above the runs: the text term only for runs that have
+    one, and "種子" for the distillation seed (said in the caption)."""
+    name: str = run.drift if run.text == "無" else run.text
+    if run.distill_seed is None:
+        return name
+    return f"{name}，種子 {run.distill_seed}"
 
 
 def main_table(rows: dict[str, dict[str, str]], macros: list[str]) -> None:
@@ -895,15 +935,17 @@ def text_band_figure(summaries: dict[str, dict]) -> None:
                 )
                 continue
             result: dict = summaries[key]["test"]["balanced_accuracy"]
-            rerun: bool = run.distill_seed is not None
+            # Filled: default distillation seed (and the random sets); hollow: seed 100;
+            # a cross: seed 200 (baseline only).
+            run_marker: str = "x" if run.distill_seed == 200 else marker
             axis.errorbar(
                 x=result["mean"],
                 y=row + position,
                 xerr=result["std"],
                 color=color,
-                marker=marker,
-                markersize=5.0 if marker in "^vP" else 4.2,
-                markerfacecolor="white" if rerun else color,
+                marker=run_marker,
+                markersize=5.0 if run_marker in "^vPx" else 4.2,
+                markerfacecolor="white" if run.distill_seed == 100 else color,
                 markeredgecolor=color,
                 markeredgewidth=0.9,
                 elinewidth=0.8,
@@ -917,7 +959,7 @@ def text_band_figure(summaries: dict[str, dict]) -> None:
     axis.set_xlim(34.5, 52.5)
     axis.set_xlabel("test balanced accuracy (%), mean ± std over 5 training seeds")
     axis.grid(axis="y", visible=False)
-    # No legend: filled marker = default distillation seed, hollow = rerun (in the caption).
+    # No legend: the markers are explained in the caption.
     figure.tight_layout()
     figure.savefig(FIG_DIR / "text_band.pdf")
     plt.close(figure)
@@ -1357,7 +1399,7 @@ def probe_table(macros: list[str]) -> None:
     lines += [r"\bottomrule", r"\end{tabularx}"]
     lines.append(
         r"\par\smallskip{\raggedright\footnotesize 「—」：encoder 沒有文字端。「未做」：有文字端，但沒有做文字分析。「未量」：這個預算沒有算這一欄。"
-        + (r"† 來自短測試，沒有信賴區間。" if smoke_used else "")
+        + (r"† 來自初步文字分析，沒有信賴區間。" if smoke_used else "")
         + r"\par}"
     )
     (TABLE_DIR / "probe.tex").write_text("\n".join(lines) + "\n")
@@ -1400,30 +1442,49 @@ def imagenette_table(macros: list[str]) -> None:
 
 
 def cost_table(classes: list[dict], macros: list[str]) -> None:
-    """Per run and GPU: wall time per class and peak memory, nv apart; resumed classes have no time.
-    Minutes on the local RTX 3090 Ti also go to macros \\Cost<run>NvMin and \\Cost<run>OtherMin."""
+    """Per run: wall time per class and peak memory, the classes other than nv by GPU and
+    nv apart (one row per GPU of the other classes, nv on the first row); resumed classes
+    have no time. Minutes on the local RTX 3090 Ti also go to macros \\Cost<run>NvMin and
+    \\Cost<run>OtherMin."""
     nv_label: int = next(
         item["label"] for item in classes if item["short_name"] == "nv"
     )
     any_resumed: bool = False
+
+    def minutes(entries: list[dict]) -> str:
+        timed: list[float] = [
+            entry["wall_seconds"] / 60
+            for entry in entries
+            if not entry["resumed_from_checkpoint"]
+        ]
+        resumed: bool = len(timed) < len(entries)
+        return (fmt(float(np.mean(timed)), digits=1) if timed else "—") + (
+            "*" if resumed else ""
+        )
+
+    def memory(entries: list[dict]) -> str:
+        return fmt(max(entry["peak_memory_mib"] / 1024 for entry in entries), digits=1)
+
     lines: list[str] = [
-        r"\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X l c r r r r@{}}",
+        r"\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X l c r r l r r@{}}",
         r"\toprule",
-        r" & & & \multicolumn{2}{c}{每類時間（分）} & \multicolumn{2}{c}{記憶體峰值（GiB）} \\",
-        r"\cmidrule(lr){4-5}\cmidrule(l){6-7}",
-        r"蒸餾設定 & GPU & 類別 & nv 以外平均 & nv & nv 以外最大 & nv \\",
-        r"\midrule",
+        r" & \multicolumn{4}{c}{nv 以外的類別} & \multicolumn{3}{c}{nv} \\",
+        r"\cmidrule(lr){2-5}\cmidrule(l){6-8}",
+        r"蒸餾設定 & GPU & 類別數 & 每類分鐘 & GiB & GPU & 分鐘 & GiB \\",
     ]
-    for group in ("encoder", "text", "old_text"):
-        for run in (
-            run for run in DISTILLED_RUNS if run.group == group and run.compare
-        ):
+    for group in ("encoder", "moco_rerun", "text", "old_text"):
+        lines += [
+            r"\midrule",
+            rf"\multicolumn{{8}}{{@{{}}l}}{{\color{{muted}}{GROUP_TITLES[group]}}} \\",
+        ]
+        for run in (run for run in DISTILLED_RUNS if run.group == group):
             records: list[dict] = [
                 entry
                 | {
                     "gpu": record["gpu"]
                     .replace("NVIDIA ", "")
                     .replace("GeForce ", "")
+                    .replace("RTX ", "")
                     .replace("-SXM4-", " ")
                 }
                 for path in sorted((DISTILLED_DIR / run.key).glob("run-*.json"))
@@ -1431,53 +1492,44 @@ def cost_table(classes: list[dict], macros: list[str]) -> None:
                 for entry in record["classes"]
                 if not entry["skipped_already_done"]
             ]
-            name: str = run.drift if run.text == "無" else f"{run.drift} + {run.text}"
+            name: str = short_name(run=run)
             if not records:
                 missing.append(f"run records of {run.key}")
-                lines.append(rf"{name} & {PENDING_TEX} & & & & & \\")
+                lines.append(rf"{name} & {PENDING_TEX} & & & & & & \\")
                 continue
-            for gpu in sorted({entry["gpu"] for entry in records}):
-                on_gpu: list[dict] = [entry for entry in records if entry["gpu"] == gpu]
-                timed: list[dict] = [
-                    entry for entry in on_gpu if not entry["resumed_from_checkpoint"]
-                ]
-                other_time: list[float] = [
-                    e["wall_seconds"] / 60 for e in timed if e["class_idx"] != nv_label
-                ]
-                nv_time: list[float] = [
-                    e["wall_seconds"] / 60 for e in timed if e["class_idx"] == nv_label
-                ]
-                other_memory: list[float] = [
-                    e["peak_memory_mib"] / 1024
-                    for e in on_gpu
-                    if e["class_idx"] != nv_label
-                ]
-                nv_memory: list[float] = [
-                    e["peak_memory_mib"] / 1024
-                    for e in on_gpu
-                    if e["class_idx"] == nv_label
-                ]
-                resumed: int = len(on_gpu) - len(timed)
-                any_resumed = any_resumed or resumed > 0
-                count: str = str(len({entry["class_idx"] for entry in on_gpu}))
+            nv: list[dict] = [e for e in records if e["class_idx"] == nv_label]
+            other: list[dict] = [e for e in records if e["class_idx"] != nv_label]
+            any_resumed = any_resumed or any(
+                entry["resumed_from_checkpoint"] for entry in records
+            )
+            nv_cells: list[str] = (
+                ["/".join(sorted({e["gpu"] for e in nv})), minutes(nv), memory(nv)]
+                if nv
+                else ["—", "—", "—"]
+            )
+            for gpu in sorted({entry["gpu"] for entry in other}):
+                on_gpu: list[dict] = [e for e in other if e["gpu"] == gpu]
                 cells: list[str] = [
                     name,
                     gpu,
-                    count,
-                    (fmt(float(np.mean(other_time)), digits=1) if other_time else "—")
-                    + ("*" if resumed else ""),
-                    fmt(float(np.mean(nv_time)), digits=1) if nv_time else "—",
-                    fmt(max(other_memory), digits=1) if other_memory else "—",
-                    fmt(max(nv_memory), digits=1) if nv_memory else "—",
+                    str(len({entry["class_idx"] for entry in on_gpu})),
+                    minutes(on_gpu),
+                    memory(on_gpu),
+                    *nv_cells,
                 ]
                 lines.append(" & ".join(cells) + r" \\")
                 name = ""
-                if gpu == "RTX 3090 Ti":
-                    for stem, times in (("Nv", nv_time), ("Other", other_time)):
-                        if times:
-                            macros.append(
-                                rf"\newcommand{{\Cost{run.macro}{stem}Min}}{{{fmt(float(np.mean(times)), digits=1)}}}"
-                            )
+                nv_cells = ["", "", ""]
+            for stem, entries in (("Nv", nv), ("Other", other)):
+                local: list[float] = [
+                    e["wall_seconds"] / 60
+                    for e in entries
+                    if e["gpu"] == "3090 Ti" and not e["resumed_from_checkpoint"]
+                ]
+                if local:
+                    macros.append(
+                        rf"\newcommand{{\Cost{run.macro}{stem}Min}}{{{fmt(float(np.mean(local)), digits=1)}}}"
+                    )
             done: int = sum(
                 class_done(run_key=run.key, label=item["label"]) for item in classes
             )
@@ -1485,9 +1537,7 @@ def cost_table(classes: list[dict], macros: list[str]) -> None:
                 missing.append(
                     f"distillation {run.key}: {done} of {len(classes)} classes done"
                 )
-        lines.append(r"\midrule")
-    lines[-1] = r"\bottomrule"
-    lines.append(r"\end{tabularx}")
+    lines += [r"\bottomrule", r"\end{tabularx}"]
     if any_resumed:
         lines.append(
             r"\par\smallskip{\raggedright\footnotesize * 有類別從 checkpoint 續跑，那一類的時間不完整，不算進平均。\par}"
@@ -1559,10 +1609,7 @@ def machine_table(classes: list[dict], macros: list[str]) -> None:
                         if tint == "FFFFFF"
                         else rf"\cellcolor[HTML]{{{tint}}}{text}"
                     )
-            name_cell: str = run_name(run=run) + (
-                "" if run.text == "無" else f" + {run.text}"
-            )
-            lines.append(" & ".join([name_cell, *cells]) + r" \\")
+            lines.append(" & ".join([short_name(run=run), *cells]) + r" \\")
     lines += [r"\bottomrule", r"\end{tabularx}"]
     (TABLE_DIR / "machines.tex").write_text("\n".join(lines) + "\n")
 
@@ -1576,13 +1623,150 @@ def machine_table(classes: list[dict], macros: list[str]) -> None:
             if by_run[first].get(label_of[name]) != by_run[second].get(label_of[name])
         )
 
-    for first, second, stem in (
-        ("mocov3_text_eg2_desc", "mocov3_noise_ipc10", "MachineDiffEgBase"),
-        ("mocov3_text_siglip2_desc", "mocov3_noise_ipc10", "MachineDiffSigBase"),
-        ("mocov3_noise_ipc10_seed100", "mocov3_noise_ipc10", "MachineDiffRerunBase"),
-    ):
-        macros.append(rf"\newcommand{{\{stem}}}{{{differing(first, second)}}}")
+    macros.append(
+        rf"\newcommand{{\MachineDiffRerunBase}}{{{differing(first='mocov3_noise_ipc10_seed100', second='mocov3_noise_ipc10')}}}"
+    )
+    # Every text-term run against the no-text run of the same distillation seed;
+    # "無" when every class ran on the same machine.
+    sig_differing: dict[int | None, set[str]] = {}
+    for run in (run for run in DISTILLED_RUNS if run.group == "text"):
+        base_key: str = (
+            "mocov3_noise_ipc10"
+            if run.distill_seed is None
+            else f"mocov3_noise_ipc10_seed{run.distill_seed}"
+        )
+        classes_differing: str = differing(first=run.key, second=base_key) or "無"
+        macros.append(rf"\newcommand{{\MachineDiff{run.macro}}}{{{classes_differing}}}")
+        if "siglip2" in run.key:
+            sig_differing.setdefault(run.distill_seed, set()).add(classes_differing)
+    # The text states one value for the three SigLIP 2 settings per distillation seed.
+    for seed, stem in ((None, "MachineDiffSigFirst"), (100, "MachineDiffSigRerun")):
+        if len(sig_differing[seed]) != 1:
+            checks.append(
+                f"SigLIP 2 text runs of seed {seed} differ from the baseline on different"
+                f" classes: {sig_differing[seed]}; rewrite the machine sentence"
+            )
+        macros.append(
+            rf"\newcommand{{\{stem}}}{{{'／'.join(sorted(sig_differing[seed]))}}}"
+        )
     macros.append(rf"\newcommand{{\NumMachines}}{{{len(MACHINES)}}}")
+
+
+def minority_table(
+    classes: list[dict], summaries: dict[str, dict], macros: list[str]
+) -> None:
+    """Test recall of the two smallest classes for every text-term run, against the
+    range of the three no-text MoCo-v3 runs (one-decimal values, as printed)."""
+    smallest: list[str] = class_order(classes=classes)[-2:]
+    by_name: dict[str, dict] = {item["short_name"]: item for item in classes}
+    lines: list[str] = [
+        r"\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X r r@{}}",
+        r"\toprule",
+        "文字項 & "
+        + " & ".join(
+            f"{name}（訓練 {by_name[name]['counts']['train']} 張，測試 {by_name[name]['counts']['test']} 張）"
+            for name in smallest
+        )
+        + r" \\",
+        r"\midrule",
+    ]
+    band: dict[str, tuple[float, float]] = {}
+    for name in smallest:
+        values: list[float] = [
+            float(fmt(summaries[key]["test"][f"recall/{name}"]["mean"], 1))
+            for key in BASE_ARM.runs
+        ]
+        band[name] = (min(values), max(values))
+        # One test image of the class, in recall points of one classifier seed.
+        macros.append(
+            rf"\newcommand{{\PointsPerImage{name.title()}}}{{{fmt(100 / by_name[name]['counts']['test'], 1)}}}"
+        )
+    lines.append(
+        r"無（基準三次的範圍） & "
+        + " & ".join(
+            f"{fmt(band[name][0], 1)}–{fmt(band[name][1], 1)}" for name in smallest
+        )
+        + r" \\"
+    )
+    for arm in TEXT_ARMS:
+        lines.append(r"\midrule")
+        for key in arm.runs:
+            run: Run = RUN_BY_KEY[key]
+            cells: list[str] = []
+            for name in smallest:
+                if key not in summaries:
+                    cells.append(PENDING_TEX)
+                    continue
+                value: float = float(
+                    fmt(summaries[key]["test"][f"recall/{name}"]["mean"], 1)
+                )
+                low, high = band[name]
+                note: str = (
+                    f"低 {fmt(low - value, 1)}"
+                    if value < low
+                    else f"高 {fmt(value - high, 1)}"
+                    if value > high
+                    else "範圍內"
+                )
+                cells.append(f"{fmt(value, 1)}（{note}）")
+            lines.append(" & ".join([short_name(run=run), *cells]) + r" \\")
+    lines += [r"\bottomrule", r"\end{tabularx}"]
+    (TABLE_DIR / "minority.tex").write_text("\n".join(lines) + "\n")
+
+    # df above the baseline's highest run: how many text-term runs, which one most,
+    # and how many test images the gaps are (one-decimal values, as printed).
+    assert "df" in smallest
+    df_high: float = band["df"][1]
+    df_point: float = 100 / by_name["df"]["counts"]["test"]
+    text_keys: list[str] = [key for arm in TEXT_ARMS for key in arm.runs]
+    df_value: dict[str, float] = {
+        key: float(fmt(summaries[key]["test"]["recall/df"]["mean"], 1))
+        for key in text_keys
+    }
+    df_above: dict[str, float] = {
+        key: value - df_high for key, value in df_value.items() if value > df_high
+    }
+    eg_keys: tuple[str, ...] = ARM_BY_STEM["EgArm"].runs
+    df_top: str = max(df_above, key=lambda key: df_above[key])
+    eg_top: float = max(df_above.get(key, 0.0) for key in eg_keys)
+    base_df_mean: float = float(
+        fmt(
+            np.mean(
+                [summaries[key]["test"]["recall/df"]["mean"] for key in BASE_ARM.runs]
+            ),
+            1,
+        )
+    )
+    eg_over_mean: float = max(df_value[key] for key in eg_keys) - base_df_mean
+
+    def define(name: str, value: str) -> None:
+        macros.append(rf"\newcommand{{\{name}}}{{{value}}}")
+
+    define(name="TextRunCount", value=str(len(text_keys)))
+    define(name="DfAboveCount", value=str(len(df_above)))
+    define(
+        name="DfAboveSigCount",
+        value=str(len([key for key in df_above if key not in eg_keys])),
+    )
+    define(name="DfAboveMaxGap", value=fmt(df_above[df_top], 1))
+    define(name="DfAboveMaxImages", value=str(round(df_above[df_top] / df_point)))
+    define(name="EgDfAboveMaxGap", value=fmt(eg_top, 1))
+    define(name="EgDfAboveImages", value=str(round(eg_top / df_point)))
+    define(name="EgDfOverBaseMean", value=fmt(eg_over_mean, 1))
+    define(name="EgDfOverBaseMeanImages", value=str(round(eg_over_mean / df_point)))
+    # The text says: both EmbeddingGemma 2 runs above the band on df, the largest
+    # gap from the SigLIP 2 decay rerun, and some SigLIP 2 runs above it too.
+    macros.append(r"\newif\ifDfAsWritten")
+    if (
+        all(key in df_above for key in eg_keys)
+        and df_top == "mocov3_text_siglip2_desc_decay_seed100"
+        and len(df_above) > len(eg_keys)
+    ):
+        macros.append(r"\DfAsWrittentrue")
+    else:
+        checks.append(
+            f"df above the baseline band: {df_above}; rewrite the red df sentences"
+        )
 
 
 def log_start_cosine() -> dict[str, dict[int, float]]:
@@ -1826,6 +2010,37 @@ def prose_macros(
             define(name=f"RecallRandomMin{stem}", value=fmt(min(means), 1))
             define(name=f"RecallRandomMax{stem}", value=fmt(max(means), 1))
 
+    # Image-text encoders without text: the two classes they lose most on against the
+    # random mean (printed one-decimal values, so the page adds up).
+    random_recall: dict[str, str] = {
+        item: fmt(
+            np.mean(
+                [
+                    summaries[run.key]["test"][f"recall/{item}"]["mean"]
+                    for run in RANDOM_RUNS
+                ]
+            ),
+            1,
+        )
+        for item in names
+    }
+    for run_key, stem in (
+        ("siglip2_noise_ipc10", "Siglip"),
+        ("clip_noise_ipc10", "Clip"),
+    ):
+        recall: dict[str, str] = {
+            item: fmt(summaries[run_key]["test"][f"recall/{item}"]["mean"], 1)
+            for item in names
+        }
+        gaps: list[tuple[float, str]] = sorted(
+            (float(recall[item]) - float(random_recall[item]), item) for item in names
+        )
+        for rank, (gap, item) in zip(("One", "Two"), gaps[:2], strict=True):
+            define(name=f"{stem}Loss{rank}Name", value=item)
+            define(name=f"{stem}Loss{rank}Gap", value=fmt(-gap, 1))
+            define(name=f"{stem}Loss{rank}Recall", value=recall[item])
+            define(name=f"{stem}Loss{rank}Random", value=random_recall[item])
+
     # EmbeddingGemma 2 probe: all-description comparison with SigLIP 2, intervals.
     intervals: dict = probe["ci95_balanced_accuracy_and_auroc"]
     for source, stem in (
@@ -2005,21 +2220,34 @@ def prose_macros(
 
 
 def relation_phrase(values: list[float], low: float, high: float) -> str:
-    """Where each value lies against a band [low, high], in words (Traditional Chinese)."""
-    words: list[str] = [
-        "低於基準最低的一次"
-        if value < low
-        else "高於基準最高的一次"
-        if value > high
-        else "在基準三次的範圍內"
+    """Where each value lies against a band [low, high], with its distance to the
+    nearest edge, in words (Traditional Chinese)."""
+    sides: list[str] = [
+        "below" if value < low else "above" if value > high else "inside"
         for value in values
+    ]
+    gaps: list[str] = [
+        fmt(low - value) if side == "below" else fmt(value - high)
+        for value, side in zip(values, sides, strict=True)
+    ]
+    if len(set(sides)) == 1 and len(values) > 1:
+        count: str = {2: "兩", 3: "三"}.get(len(values), str(len(values)))
+        if sides[0] == "inside":
+            return f"{count}次都在基準三次的範圍內"
+        word: str = "低於基準最低" if sides[0] == "below" else "高於基準最高"
+        sign: str = "低" if sides[0] == "below" else "高"
+        return f"{count}次都{word}的一次（{sign} {' 和 '.join(gaps)} 分）"
+    words: list[str] = [
+        f"比基準最低的一次低 {gap} 分"
+        if side == "below"
+        else f"比基準最高的一次高 {gap} 分"
+        if side == "above"
+        else "在基準三次的範圍內"
+        for side, gap in zip(sides, gaps, strict=True)
     ]
     if len(words) == 1:
         return words[0]
-    if len(set(words)) == 1:
-        count: str = {2: "兩", 3: "三"}.get(len(words), str(len(words)))
-        return f"{count}次都{words[0]}"
-    return "、".join(f"第 {index + 1} 次{word}" for index, word in enumerate(words))
+    return "，".join(f"第 {index + 1} 次{word}" for index, word in enumerate(words))
 
 
 def text_term_macros(
@@ -2070,6 +2298,8 @@ def text_term_macros(
         value: float = printed(rows=rows, key=run.key, name=bal)
         define(name=f"{run.macro}MinusBase", value=signed(value - base_mean, 2))
         define(name=f"{run.macro}MinusBaseMin", value=signed(value - base_low, 2))
+        define(name=f"{run.macro}MinusBaseMax", value=signed(value - base_high, 2))
+        define(name=f"{run.macro}MinusBaseMaxAbs", value=fmt(abs(value - base_high)))
         define(name=f"{run.macro}MinusBaseAbs", value=fmt(abs(value - base_mean)))
         define(name=f"{run.macro}MinusBaseMinAbs", value=fmt(abs(value - base_low)))
 
@@ -2083,7 +2313,7 @@ def text_term_macros(
         # Number of runs behind a pooled number, on its own line of the key-number
         # strip; a pending rerun is said on the page.
         if 0 < len(keys) < len(arm.runs):
-            note: str = rf"\newline {len(keys)} 次，重跑待補"
+            note: str = rf"\newline {len(keys)} 次，{PENDING_TEX}"
         elif len(keys) > 1:
             note = rf"\newline {len(keys)} 次平均"
         else:
@@ -2110,34 +2340,119 @@ def text_term_macros(
             name=f"{arm.stem}RelBase",
             value=relation_phrase(values=values, low=base_low, high=base_high),
         )
+    # The same placement on the validation set, against the baseline's validation range.
+    val: str = "val_balanced_accuracy"
+    base_val: tuple[float, float, float] | None = pooled(
+        rows=rows, keys=BASE_ARM.runs, name=val
+    )
+    assert base_val is not None
+    val_values: dict[str, list[float]] = {
+        arm.stem: [
+            printed(rows=rows, key=key, name=val) for key in arm.runs if key in rows
+        ]
+        for arm in TEXT_ARMS
+    }
+    for arm in TEXT_ARMS:
+        define(
+            name=f"{arm.stem}ValRelBase",
+            value=relation_phrase(
+                values=val_values[arm.stem], low=base_val[1], high=base_val[2]
+            ),
+        )
+    # Validation order of the two description settings, paired by distillation seed
+    # (arm.runs: default seed first, then seed 100), against the baseline's own range.
+    pairs: list[tuple[float, float]] = list(
+        zip(val_values["SigArm"], val_values["EgArm"], strict=True)
+    )
+    define(
+        name="ValDescPairs",
+        value="、".join(f"{fmt(sig)} 對 {fmt(eg)}" for sig, eg in pairs),
+    )
+    define(name="ValDescGapMin", value=fmt(min(sig - eg for sig, eg in pairs)))
+    define(name="ValDescGapMax", value=fmt(max(sig - eg for sig, eg in pairs)))
+    define(name="BaseValSpread", value=fmt(base_val[2] - base_val[1]))
+    define(name="BankValMin", value=fmt(min(val_values["BankArm"])))
+    define(name="BankValMax", value=fmt(max(val_values["BankArm"])))
+    # The text says SigLIP 2 descriptions beat EmbeddingGemma 2 on validation at both
+    # seeds, by less than the baseline's validation range, and both class bank runs
+    # stay below every EmbeddingGemma 2 run.
+    macros.append(r"\newif\ifValReversedAsWritten")
+    if (
+        all(sig > eg for sig, eg in pairs)
+        and max(sig - eg for sig, eg in pairs) < base_val[2] - base_val[1]
+        and max(val_values["BankArm"]) < min(val_values["EgArm"])
+    ):
+        macros.append(r"\ValReversedAsWrittentrue")
+    else:
+        checks.append(
+            f"validation order of the description settings changed: {pairs}; rewrite the red sentences"
+        )
+
     eg: list[float] = arm_values["EgArm"]
     sig: list[float] = arm_values["SigArm"]
+    # SigLIP 2 at constant weight: per-image descriptions and the class bank, four runs.
+    sig_const: list[float] = arm_values["SigArm"] + arm_values["BankArm"]
     define(
         name="EgArmMinusSigArm",
         value=signed(float(fmt(np.mean(eg))) - float(fmt(np.mean(sig))), 2),
     )
-    if min(eg) > max(sig):
-        relation: str = "EmbeddingGemma 2 的每一次都高於 SigLIP 2 的每一次"
-    elif max(eg) < min(sig):
-        relation = "EmbeddingGemma 2 的每一次都低於 SigLIP 2 的每一次"
+    define(
+        name="EgArmMinusSigArmAbs",
+        value=fmt(abs(float(fmt(np.mean(eg))) - float(fmt(np.mean(sig))))),
+    )
+    define(name="SigConstRuns", value=str(len(sig_const)))
+    define(name="SigConstMin", value=fmt(min(sig_const)))
+    define(name="SigConstMax", value=fmt(max(sig_const)))
+    define(name="SigConstBelowBaseMinLow", value=fmt(base_low - max(sig_const)))
+    define(name="SigConstBelowBaseMinHigh", value=fmt(base_low - min(sig_const)))
+    # Closest pair of an EmbeddingGemma 2 run and a constant-weight SigLIP 2 run.
+    define(name="EgMinMinusSigConstMax", value=signed(min(eg) - max(sig_const), 2))
+    define(name="EgMinMinusSigConstMaxAbs", value=fmt(abs(min(eg) - max(sig_const))))
+    if min(eg) > max(sig_const):
+        relation: str = (
+            f"EmbeddingGemma 2 的兩次都高於 SigLIP 2 固定權重的 {len(sig_const)} 次"
+        )
+    elif max(eg) < min(sig_const):
+        relation = (
+            f"EmbeddingGemma 2 的兩次都低於 SigLIP 2 固定權重的 {len(sig_const)} 次"
+        )
     else:
-        relation = "EmbeddingGemma 2 和 SigLIP 2 的範圍重疊"
+        relation = "EmbeddingGemma 2 和 SigLIP 2 固定權重的範圍重疊"
     define(name="EgRelSig", value=relation)
 
-    # Headlines that hold only while no text-term run beats the baseline: a computed flag,
-    # so a pending run that lands above the band turns them red instead of staying wrong.
+    # Headlines that hold only while no text-term setting beats the baseline: a computed
+    # flag, so a result that lands clearly above the band turns them red instead of
+    # staying wrong. Clearly above: a setting's mean above the highest baseline run, or
+    # one run above it by more than the baseline's own spread.
     text_runs: list[str] = [
         run.key for run in DISTILLED_RUNS if run.group == "text" and run.key in rows
     ]
     above: list[str] = [
         key for key in text_runs if printed(rows=rows, key=key, name=bal) > base_high
     ]
+    beats: list[str] = [
+        arm.stem
+        for arm in TEXT_ARMS
+        if float(np.mean(arm_values[arm.stem])) > base_high
+    ] + [
+        key
+        for key in above
+        if printed(rows=rows, key=key, name=bal) - base_high > base_high - base_low
+    ]
     macros.append(r"\newif\ifTextBeatsBase")
-    if above:
+    if beats:
         macros.append(r"\TextBeatsBasetrue")
         checks.append(
-            f"text-term runs above the highest no-text MoCo-v3 run: {', '.join(above)};"
+            f"text-term results clearly above the no-text MoCo-v3 band: {', '.join(beats)};"
             " rewrite the headlines marked in red"
+        )
+    # The text names the one run above the band; red if that is no longer the case.
+    macros.append(r"\newif\ifAboveAsWritten")
+    if above == ["mocov3_text_siglip2_desc_decay_seed100"]:
+        macros.append(r"\AboveAsWrittentrue")
+    else:
+        checks.append(
+            f"runs above the band are {above}, not only the decay rerun; rewrite the red sentence"
         )
     # The reversed bkl descriptions: does any EmbeddingGemma 2 run fall below the baseline on bkl?
     low_bkl: list[str] = [
@@ -2158,6 +2473,20 @@ def text_term_macros(
             printed(rows=rows, key="dinov3_noise_ipc10", name=bal) - base_high, 2
         ),
     )
+    define(
+        name="DinoMinusBaseMaxAbs",
+        value=fmt(
+            abs(printed(rows=rows, key="dinov3_noise_ipc10", name=bal) - base_high)
+        ),
+    )
+    # The text calls DINOv3 the highest-scoring encoder.
+    encoder_scores: dict[str, float] = {
+        key: printed(rows=rows, key=key, name=bal)
+        for key in ("dinov3_noise_ipc10", "siglip2_noise_ipc10", "clip_noise_ipc10")
+        + BASE_ARM.runs
+    }
+    if max(encoder_scores, key=lambda key: encoder_scores[key]) != "dinov3_noise_ipc10":
+        checks.append("DINOv3 is no longer the highest-scoring encoder run")
 
     # Old design (SigLIP 2 drifts and scores the text) against the baseline mean.
     old: list[float] = [
@@ -2235,54 +2564,47 @@ def text_term_macros(
 
     # Text-term cosine at step 0 of the full runs (budget of the run, from the logs).
     cosine: dict[str, dict[int, float]] = log_start_cosine()
-    eg_cos: dict[int, float] = cosine.get("mocov3_text_eg2_desc", {})
-    sig_cos: dict[int, float] = {
-        label: value
-        for key in (
-            "mocov3_text_siglip2_desc",
-            "mocov3_text_siglip2_desc_seed100",
-            "mocov3_text_siglip2_desc_decay",
-        )
-        for label, value in cosine.get(key, {}).items()
-    }
-    sig_values: list[float] = [
-        value
-        for key in (
-            "mocov3_text_siglip2_desc",
-            "mocov3_text_siglip2_desc_seed100",
-            "mocov3_text_siglip2_desc_decay",
-        )
-        for value in cosine.get(key, {}).values()
-    ]
-    define(name="CosStartEgMin", value=f"{min(eg_cos.values()):.2f}")
-    define(name="CosStartEgMax", value=f"{max(eg_cos.values()):.2f}")
-    define(name="CosStartEgClasses", value=str(len(eg_cos)))
-    # Classes of the run without a local step-0 log line, and the machine that ran them.
-    eg_machines: dict[int, set[str]] = class_machines(
-        run=RUN_BY_KEY["mocov3_text_eg2_desc"]
+    eg_keys: tuple[str, ...] = ARM_BY_STEM["EgArm"].runs
+    sig_keys: tuple[str, ...] = (
+        ARM_BY_STEM["SigArm"].runs + ARM_BY_STEM["DecayArm"].runs
     )
-    no_log: list[str] = [
-        f"{by_label[label]} 在 "
-        + "/".join(MACHINES.get(gpu, (gpu, ""))[0] for gpu in sorted(gpus))
-        + " 上蒸餾，它的 log 沒有取回本機"
-        for label, gpus in sorted(eg_machines.items())
-        if label not in eg_cos
+    bank_keys: tuple[str, ...] = ARM_BY_STEM["BankArm"].runs
+    eg_values: list[float] = [
+        value for key in eg_keys for value in cosine.get(key, {}).values()
     ]
-    define(name="CosStartEgNote", value=f"（{'；'.join(no_log)}）" if no_log else "")
+    sig_values: list[float] = [
+        value for key in sig_keys for value in cosine.get(key, {}).values()
+    ]
+    bank_values: list[float] = [
+        value for key in bank_keys for value in cosine.get(key, {}).values()
+    ]
+    sig_classes: set[int] = {label for key in sig_keys for label in cosine.get(key, {})}
+    define(name="CosStartEgMin", value=f"{min(eg_values):.2f}")
+    define(name="CosStartEgMax", value=f"{max(eg_values):.2f}")
+    define(name="CosStartEgLogs", value=str(len(eg_values)))
+    define(name="CosStartEgClassTotal", value=str(len(classes) * len(eg_keys)))
     define(name="CosStartSigMin", value=f"{min(sig_values):.2f}")
     define(name="CosStartSigMax", value=f"{max(sig_values):.2f}")
     define(
         name="CosStartSigClassNames",
-        value="、".join(by_label[label] for label in sorted(sig_cos)),
+        value="、".join(by_label[label] for label in sorted(sig_classes)),
     )
     define(name="CosStartSigRuns", value=str(len(sig_values)))
+    define(name="CosStartBankMin", value=f"{min(bank_values):.2f}")
+    define(name="CosStartBankMax", value=f"{max(bank_values):.2f}")
+    # Loss value 1 - cosine at step 0: SigLIP 2 descriptions over EmbeddingGemma 2.
+    define(
+        name="LossRatioSigEg",
+        value=fmt((1 - np.mean(sig_values)) / (1 - np.mean(eg_values)), 1),
+    )
+    define(name="LossStartEg", value=fmt(1 - np.mean(eg_values)))
+    define(name="LossStartSig", value=fmt(1 - np.mean(sig_values)))
 
-    # Weight decay of the decay run, and the size of the class text bank.
+    # Weight decay of the decay runs, and the size of the class text bank.
     decay_steps: set[int] = {
         json.loads(path.read_text())["args"]["text_decay_steps"]
-        for path in (DISTILLED_DIR / "mocov3_text_siglip2_desc_decay").glob(
-            "run-*.json"
-        )
+        for key in ARM_BY_STEM["DecayArm"].runs
+        for path in (DISTILLED_DIR / key).glob("run-*.json")
     }
     assert len(decay_steps) == 1, decay_steps
     define(name="DecaySteps", value=f"{decay_steps.pop():,}")
@@ -2293,6 +2615,80 @@ def text_term_macros(
     )
     assert len(bank_sizes) == 1, bank_sizes
     define(name="BankPerClass", value=str(bank_sizes.pop()))
+
+    # Pixel distance between synthetic image sets (0-255, image i against image i).
+    label_of: dict[str, int] = {item["short_name"]: item["label"] for item in classes}
+
+    def pixel_difference(first: str, second: str, name: str) -> str:
+        folders: list[Path] = [
+            DISTILLED_DIR / key / f"{label_of[name]:04d}" for key in (first, second)
+        ]
+        files: list[list[str]] = [
+            sorted(path.name for path in folder.glob("*.png")) for folder in folders
+        ]
+        assert files[0] == files[1] and files[0], (first, second, name)
+        stacks: list[np.ndarray] = [
+            np.stack(
+                [
+                    np.asarray(Image.open(folder / file).convert("RGB"), np.float64)
+                    for file in files[0]
+                ]
+            )
+            for folder in folders
+        ]
+        same_machine: bool = class_machines(run=RUN_BY_KEY[first]).get(
+            label_of[name]
+        ) == class_machines(run=RUN_BY_KEY[second]).get(label_of[name])
+        if not same_machine:
+            checks.append(
+                f"pixel pair {first} / {second} ({name}) ran on different machines;"
+                " the text says every quoted pair ran on one machine"
+            )
+        return fmt(float(np.abs(stacks[0] - stacks[1]).mean()), 1)
+
+    define(
+        name="PixVascDescDecay",
+        value=pixel_difference(
+            first="mocov3_text_siglip2_desc",
+            second="mocov3_text_siglip2_desc_decay",
+            name="vasc",
+        ),
+    )
+    define(
+        name="PixVascDescDecayRerun",
+        value=pixel_difference(
+            first="mocov3_text_siglip2_desc_seed100",
+            second="mocov3_text_siglip2_desc_decay_seed100",
+            name="vasc",
+        ),
+    )
+    define(
+        name="PixVascBaseDesc",
+        value=pixel_difference(
+            first="mocov3_noise_ipc10", second="mocov3_text_siglip2_desc", name="vasc"
+        ),
+    )
+    seed_pairs: list[float] = [
+        float(pixel_difference(first=first, second=second, name="vasc"))
+        for index, first in enumerate(BASE_ARM.runs)
+        for second in BASE_ARM.runs[index + 1 :]
+    ]
+    define(name="PixVascBaseSeedMin", value=fmt(min(seed_pairs), 1))
+    define(name="PixVascBaseSeedMax", value=fmt(max(seed_pairs), 1))
+    # nv of the default seed: the only class where the EmbeddingGemma 2 run, the SigLIP 2
+    # run and the no-text run all ran on the same machine.
+    define(
+        name="PixNvBaseEg",
+        value=pixel_difference(
+            first="mocov3_noise_ipc10", second="mocov3_text_eg2_desc", name="nv"
+        ),
+    )
+    define(
+        name="PixNvBaseSig",
+        value=pixel_difference(
+            first="mocov3_noise_ipc10", second="mocov3_text_siglip2_desc", name="nv"
+        ),
+    )
 
     # Cross-machine check of the distillation itself (pixel values 0-255).
     xenv: dict[str, dict] = json.loads(XENV_DIFF.read_text())
@@ -2340,6 +2736,7 @@ def main() -> None:
     imagenette_table(macros=macros)
     cost_table(classes=classes, macros=macros)
     machine_table(classes=classes, macros=macros)
+    minority_table(classes=classes, summaries=summaries, macros=macros)
     for item in classes:
         macros.append(
             rf"\newcommand{{\Count{item['short_name'].title()}}}{{{item['counts']['train']:,}}}"

@@ -9,19 +9,21 @@ MoCo-v3 & 3090 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}50
 CLIP & 3090 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti \\
 \midrule
 \multicolumn{8}{@{}l}{\color{muted}MoCo-v3 換蒸餾種子重跑（同上一段的 MoCo-v3，只換種子）} \\
-MoCo-v3，蒸餾種子 100 & \cellcolor[HTML]{E4F5EF}L4 & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti \\
-MoCo-v3，蒸餾種子 200 & \cellcolor[HTML]{E4F5EF}L4 & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti \\
+MoCo-v3，種子 100 & \cellcolor[HTML]{E4F5EF}L4 & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti \\
+MoCo-v3，種子 200 & \cellcolor[HTML]{E4F5EF}L4 & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti \\
 \midrule
 \multicolumn{8}{@{}l}{\color{muted}MoCo-v3 drifting，另一個凍結的圖文 encoder 算文字項} \\
-MoCo-v3 + EG2，逐張描述 & 3090 Ti & \cellcolor[HTML]{FDE9DD}GB10 & \cellcolor[HTML]{E4F5EF}L4 & 3090 Ti & 3090 Ti & 3090 Ti & 3090 Ti \\
-MoCo-v3，蒸餾種子 100 + EG2，逐張描述 & \pending & \pending & \pending & \pending & \pending & \pending & \pending \\
-MoCo-v3 + SigLIP 2，逐張描述 & 3090 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti \\
-MoCo-v3，蒸餾種子 100 + SigLIP 2，逐張描述 & 3090 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti \\
-MoCo-v3 + SigLIP 2，逐張描述，權重 1~→~0 & 3090 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti \\
-MoCo-v3 + SigLIP 2，類別文字庫 & \pending & \pending & \pending & \pending & \pending & \pending & \pending \\
+EG2，逐張描述 & 3090 Ti & \cellcolor[HTML]{FDE9DD}GB10 & \cellcolor[HTML]{E4F5EF}L4 & 3090 Ti & 3090 Ti & 3090 Ti & 3090 Ti \\
+EG2，逐張描述，種子 100 & 3090 Ti & 3090 Ti & 3090 Ti & 3090 Ti & \cellcolor[HTML]{FDE9DD}GB10 & \cellcolor[HTML]{FDE9DD}GB10 & \cellcolor[HTML]{FDE9DD}GB10 \\
+SigLIP 2，逐張描述 & 3090 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti \\
+SigLIP 2，逐張描述，種子 100 & 3090 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti \\
+SigLIP 2，逐張描述，權重遞減 & 3090 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti \\
+SigLIP 2，逐張描述，權重遞減，種子 100 & 3090 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti \\
+SigLIP 2，類別文字庫 & 3090 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti \\
+SigLIP 2，類別文字庫，種子 100 & 3090 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti \\
 \midrule
 \multicolumn{8}{@{}l}{\color{muted}舊設計：SigLIP 2 同時負責 drifting 和文字項} \\
-SigLIP 2 + 同一個 SigLIP 2，逐張描述 & \cellcolor[HTML]{ECE7FB}A100 & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti \\
-SigLIP 2 + 同一個 SigLIP 2，類別文字庫 & \cellcolor[HTML]{E4F5EF}L4 & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti \\
+同一個 SigLIP 2，逐張描述 & \cellcolor[HTML]{ECE7FB}A100 & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti \\
+同一個 SigLIP 2，類別文字庫 & \cellcolor[HTML]{E4F5EF}L4 & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti & \cellcolor[HTML]{E6F0FB}5070 Ti \\
 \bottomrule
 \end{tabularx}

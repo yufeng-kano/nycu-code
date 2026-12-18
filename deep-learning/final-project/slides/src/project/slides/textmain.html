@@ -3,10 +3,10 @@
 <h2>No text-term setting beats the no-text baseline beyond the noise band</h2>
 <!--CHART:dots_text-->
 <div class="strip row g32">
-<p class="t28" style="width:500px"><b>Reduced setting.</b> Text term on 10 of 100 views per step. EmbeddingGemma 2 at vision budget 140, not 280.</p>
-<p class="t28" style="width:500px"><b>Unequal pull.</b> Cosine at step 0: 0.66 to 0.69 for EmbeddingGemma 2, 0.14 to 0.15 for SigLIP 2. Same weight, different pull.</p>
-<p class="t28" style="width:500px"><b>Machines.</b> Classes of one setting ran on different GPUs: 6 of 7 differ between EmbeddingGemma 2 and the first baseline.</p>
+<p class="t28" style="width:500px"><b>Reduced setting.</b> Text term on 10 of 100 views per step. EmbeddingGemma 2 gets at most 140 image tokens per view, not its default 280.</p>
+<p class="t28" style="width:500px"><b>Unequal pull.</b> Cosine at step 0: 0.66 to 0.69 for EmbeddingGemma 2, 0.14 to 0.15 for SigLIP 2 (nv). Same weight, different loss.</p>
+<p class="t28" style="width:500px"><b>Machines.</b> In each EmbeddingGemma 2 run, 6 of 7 classes ran on other GPUs than in the first baseline. SigLIP 2 descriptions: same GPUs.</p>
 </div>
-<p class="foot">Test balanced accuracy (%). Each dot: one distillation run, mean of 5 classifier seeds. Shaded band: the three no-text runs (42.78–44.28).<br>On validation, 3 of the 4 SigLIP 2 constant-weight runs are below the no-text runs; one is inside.</p>
-<aside>這是第二、三題的主圖。淺灰色的帶子是雜訊帶，也就是不加文字的三次。SigLIP 2 固定權重的四次全部在雜訊帶左邊，也就是都變差。把權重從 1 慢慢降到 0，兩次平均和基準幾乎一樣，傷害不見了，但也沒有變好。EmbeddingGemma 2 第一次比雜訊帶低一點，比 SigLIP 2 那四次都高，重跑結果寫在圖上標示的格子。下面灰框是這組比較的三個限制。這些都是測試集，驗證集上 SigLIP 2 固定權重四次裡有三次低於基準，一次在範圍裡。</aside>
+<p class="foot">Test balanced accuracy (%). Each dot: one distillation run, mean of 5 classifier seeds. Shaded band: the three no-text runs (42.78–44.28).<br>Validation (no text 44.04–47.30): EmbeddingGemma 2 44.36, 42.32; SigLIP 2 descriptions 45.04, 43.28. There the two do not separate.</p>
+<aside>這是第二和第三題的主圖。淺灰色的帶子是雜訊帶，也就是不加文字的三次。每一組文字項都蒸餾了兩次。SigLIP 2 固定權重的四次全部在雜訊帶左邊，也就是都變差。EmbeddingGemma 2 的兩次，一次在帶子裡，一次比帶子低 0.42，兩次平均只比基準平均低 0.33，遠小於重跑本身的 1.5 分，所以和不加文字分不出來。EmbeddingGemma 2 的兩次都比 SigLIP 2 那四次高，最接近的一對差 1.52，大約就是一條雜訊帶的寬度。這可能是它的文字特徵引導比較好，也可能只是它拉得比較輕，它的 cosine 起點高很多，同樣的權重，loss 只有 SigLIP 2 的大約 2.6 分之一，拉力我們沒有量，下面中間的灰框就是這一點。把 SigLIP 2 的權重從 1 慢慢降到 0，一次比下緣低 0.04，一次比上緣高 0.13，兩次都在邊緣，不算變好。兩次平均 43.58，基準平均 43.51，傷害不見了，但也沒有變好。這就是企劃第一個預期的結果，我們預期文字前期帶出形狀，後期交給真實影像會更好，結果和不加文字一樣。這些都是測試集。驗證集上 EmbeddingGemma 2 兩次是 44.36 和 42.32，SigLIP 2 逐張描述是 45.04 和 43.28，兩個文字 encoder 在驗證集分不開。</aside>
 </section>
