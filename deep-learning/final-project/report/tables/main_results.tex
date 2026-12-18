@@ -1,25 +1,39 @@
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{4.6cm} r r r c@{}}
+\begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X r r r@{}}
 \toprule
- & & \multicolumn{2}{c}{測試集} & 驗證集 & \\
+ & & \multicolumn{2}{c}{測試集} & 驗證集 \\
 \cmidrule(lr){3-4}\cmidrule(lr){5-5}
-訓練影像 & 文字項 & balanced acc. & accuracy & balanced acc. & seed \\
+訓練影像 & 文字項 & balanced acc. & accuracy & balanced acc. \\
 \midrule
-隨機挑選（seed 0） & — & 49.45 ± 1.09 & 47.76 ± 1.37 & 43.55 ± 1.06 & 5 \\
-隨機挑選（seed 1） & — & 47.75 ± 1.09 & 51.63 ± 1.39 & 47.19 ± 2.39 & 5 \\
-隨機挑選（seed 2） & — & 46.24 ± 1.36 & 55.82 ± 2.24 & 44.51 ± 1.72 & 5 \\
-\textbf{隨機挑選，三組平均} & — & \textbf{47.81} & \textbf{51.74} & \textbf{45.08} & 3 × 5 \\
-\quad 三組平均的範圍 & — & 46.24–49.45 & 47.76–55.82 & 43.55–47.19 & \\
-全部訓練資料 & — & \pending & \pending & \pending & \pending \\
+\multicolumn{5}{@{}l}{\color{muted}對照：真實影像} \\
+隨機挑選（挑選種子 0） & — & 49.45~±~1.09 & 47.76~±~1.37 & 43.55~±~1.06 \\
+隨機挑選（挑選種子 1） & — & 47.75~±~1.09 & 51.63~±~1.39 & 47.19~±~2.39 \\
+隨機挑選（挑選種子 2） & — & 46.24~±~1.36 & 55.82~±~2.24 & 44.51~±~1.72 \\
+\textbf{隨機挑選，三組平均} & — & \textbf{47.81} & \textbf{51.74} & \textbf{45.08} \\
+\quad 平均的範圍 & — & 46.24–49.45 & 47.76–55.82 & 43.55–47.19 \\
+全部訓練資料 & — & 66.25~±~1.88 & 84.04~±~0.61 & 68.06~±~0.88 \\
 \midrule
-蒸餾（DINOv3） & 無 & 46.10 ± 1.85 & 53.89 ± 1.49 & 47.79 ± 2.30 & 5 \\
-蒸餾（SigLIP 2） & 無 & 33.78 ± 0.89 & 26.67 ± 5.17 & 32.28 ± 1.45 & 5 \\
-蒸餾（MoCo-v3） & 無 & 44.28 ± 2.37 & 52.81 ± 2.89 & 47.30 ± 1.14 & 5 \\
-蒸餾（CLIP） & 無 & \pending & \pending & \pending & \pending \\
+\multicolumn{5}{@{}l}{\color{muted}蒸餾，沒有文字項：換 drifting 的 encoder} \\
+DINOv3 & 無 & 46.10~±~1.85 & 53.89~±~1.49 & 47.79~±~2.30 \\
+SigLIP 2 & 無 & 33.78~±~0.89 & 26.67~±~5.17 & 32.28~±~1.45 \\
+MoCo-v3 & 無 & 44.28~±~2.37 & 52.81~±~2.89 & 47.30~±~1.14 \\
+CLIP & 無 & 33.53~±~3.18 & 21.12~±~6.58 & 29.19~±~2.43 \\
 \midrule
-蒸餾（MoCo-v3） & EmbeddingGemma 2，逐張描述 & \pending & \pending & \pending & \pending \\
-蒸餾（MoCo-v3） & SigLIP 2，逐張描述 & \pending & \pending & \pending & \pending \\
+\multicolumn{5}{@{}l}{\color{muted}MoCo-v3 換蒸餾種子重跑（同上一段的 MoCo-v3，只換種子）} \\
+MoCo-v3，蒸餾種子 100 & 無 & 43.47~±~2.41 & 55.88~±~1.37 & 44.04~±~3.27 \\
+MoCo-v3，蒸餾種子 200 & 無 & 42.78~±~1.20 & 56.51~±~0.53 & 44.79~±~1.62 \\
+\textbf{MoCo-v3，三次平均} & — & \textbf{43.51} & \textbf{55.07} & \textbf{45.38} \\
+\quad 平均的範圍 & — & 42.78–44.28 & 52.81–56.51 & 44.04–47.30 \\
 \midrule
-蒸餾（SigLIP 2） & 同一個 SigLIP 2，逐張描述 & 34.48 ± 2.80 & 31.47 ± 2.23 & 32.66 ± 1.78 & 5 \\
-蒸餾（SigLIP 2） & 同一個 SigLIP 2，類別文字庫 & \pending & \pending & \pending & \pending \\
+\multicolumn{5}{@{}l}{\color{muted}MoCo-v3 drifting，另一個凍結的圖文 encoder 算文字項} \\
+MoCo-v3 & EG2，逐張描述 & 42.36~±~1.15 & 52.55~±~0.89 & 44.36~±~1.75 \\
+MoCo-v3，蒸餾種子 100 & EG2，逐張描述 & \pending & \pending & \pending \\
+MoCo-v3 & SigLIP 2，逐張描述 & 40.84~±~1.67 & 54.31~±~2.89 & 45.04~±~0.69 \\
+MoCo-v3，蒸餾種子 100 & SigLIP 2，逐張描述 & 39.52~±~1.22 & 54.78~±~0.74 & 43.28~±~3.21 \\
+MoCo-v3 & SigLIP 2，逐張描述，權重 1~→~0 & 42.75~±~1.54 & 54.78~±~1.23 & 45.01~±~2.17 \\
+MoCo-v3 & SigLIP 2，類別文字庫 & \pending & \pending & \pending \\
+\midrule
+\multicolumn{5}{@{}l}{\color{muted}舊設計：SigLIP 2 同時負責 drifting 和文字項} \\
+SigLIP 2 & 同一個 SigLIP 2，逐張描述 & 34.48~±~2.80 & 31.47~±~2.23 & 32.66~±~1.78 \\
+SigLIP 2 & 同一個 SigLIP 2，類別文字庫 & 37.07~±~1.56 & 24.68~±~2.26 & 32.24~±~1.42 \\
 \bottomrule
 \end{tabularx}

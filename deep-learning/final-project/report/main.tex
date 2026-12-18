@@ -13,6 +13,8 @@
 \usepackage{enumitem}
 \usepackage{caption}
 \usepackage{float}
+\usepackage{placeins}
+\usepackage{needspace}
 \usepackage[hidelinks]{hyperref}
 
 % Fonts: PingFang TC for CJK, SF Pro for Latin (licensed Apple fonts, registered with fontconfig)
@@ -39,6 +41,11 @@
 \definecolor{muted}{HTML}{6E6E73}
 \definecolor{rule}{HTML}{D2D2D7}
 
+% Floats: never a page of floats only; at least a fifth of a text page stays text
+\renewcommand{\topfraction}{0.75}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.2}
+\renewcommand{\floatpagefraction}{0.8}
 \setlist{nosep,leftmargin=1.1em,topsep=2pt,itemsep=2pt}
 \setlist[itemize]{label=\textcolor{accent}{\raisebox{0.1ex}{$\bullet$}}}
 \usepackage{fancyhdr}
@@ -63,32 +70,34 @@
 \newcommand{\todo}[1]{\textcolor{red}{待補：#1}}
 \input{tables/numbers.tex}
 
+
 \newcommand{\keynum}[2]{%
-  \begin{tabular}[t]{@{}c@{}}
-    {\sffamily\bfseries\fontsize{17pt}{20pt}\selectfont #1}\\[1pt]
-    {\footnotesize\color{muted}#2}
-  \end{tabular}}
+  {\sffamily\bfseries\fontsize{17pt}{20pt}\selectfont #1}\par\vspace{1pt}%
+  {\footnotesize\color{muted}#2}}
 \newcommand{\lead}[1]{\textbf{#1}\quad}
 
 \begin{document}
 \color{ink}
+\suppressfloats[t]
 
 {\sffamily\bfseries\fontsize{18pt}{24pt}\selectfont DL 期末專案　用 Drifting 蒸餾皮膚鏡影像}\hfill
 {\color{muted}黃毓峰　315834011}
 
 \vspace{4pt}
 {\renewcommand{\arraystretch}{1}%
-\begin{tabularx}{\linewidth}{@{}*{4}{>{\centering\arraybackslash}X}@{}}
+\begin{tabularx}{\linewidth}{@{}*{6}{>{\centering\arraybackslash}X}@{}}
 \arrayrulecolor{ink}\toprule[0.8pt]\addlinespace[5pt]
-\keynum{\DinoTestBalMean}{DINOv3 蒸餾，每類 \DistIpc 張} &
-\keynum{\RandomTestBalMean}{每類隨機挑 \DistIpc 張真實影像} &
-\keynum{\SiglipTestBalMean}{SigLIP 2 蒸餾，每類 \DistIpc 張} &
-\keynum{\MocoEgTestBalMean}{MoCo-v3 加 EG2 文字項} \\
+\keynum{\RandomTestBalMean}{隨機挑真實影像} &
+\keynum{\DinoTestBalMean}{DINOv3 蒸餾} &
+\keynum{\SiglipTestBalMean}{SigLIP 2 蒸餾} &
+\keynum{\BaseTestBalMean}{MoCo-v3 蒸餾\newline \BaseRuns 次平均} &
+\keynum{\EgArmTestBalMean}{MoCo-v3 + EG2 描述\EgArmRunsNote} &
+\keynum{\SigArmTestBalMean}{MoCo-v3 + SigLIP 2 描述\SigArmRunsNote} \\
 \addlinespace[3pt]\arrayrulecolor{rule}\bottomrule
 \end{tabularx}}
 
 \vspace{-2pt}
-{\footnotesize\color{muted}DermaMNIST 測試集的 balanced accuracy（\%），\EvalSeeds 個訓練種子的平均。最後一個是主實驗，EG2 是 EmbeddingGemma 2。}
+{\footnotesize\color{muted}DermaMNIST 測試集的 balanced accuracy（\%），每類 \DistIpc 張。每一次是 \EvalSeeds 個訓練種子的平均；「幾次平均」是換蒸餾種子重跑後再平均。隨機挑選是三組的平均。EG2 是 EmbeddingGemma 2，「描述」是加上逐張描述的文字項。}
 
 \section{問題與結論}
 論文 Dataset Distillation via Drifting\,\cite{drift} 把一個類別的大量真實影像，濃縮成 \DistIpc 張合成影像。
@@ -97,15 +106,23 @@
 第二，加上「合成影像要和文字描述相似」的文字項，有沒有變好。
 第三，文字項用 EmbeddingGemma 2 和用 SigLIP 2，哪個好。
 
-主要指標是 balanced accuracy：每個類別各自答對的比例，再取平均。結論如下。
+主要指標是 balanced accuracy：每個類別各自答對的比例，再取平均。下面的結論都以測試集為準。
 \begin{itemize}
-  \item \textbf{蒸餾沒有贏隨機挑選}：DINOv3 蒸餾的影像訓練出的分類器是 \DinoTestBal；每類隨機挑 \DistIpc 張真實影像，三組是 \RandomTestBalMin 到 \RandomTestBalMax。DINOv3 減三組隨機的平均是 \DinoMinusRandom，比同一設定重跑一次的差異（\RerunDiff）還小，看不出差別。
-  \item \textbf{SigLIP 2 明顯落後 DINOv3 和 MoCo-v3}：SigLIP 2 只有 \SiglipTestBal。MoCo-v3 的 \MocoTestBal 和 DINOv3 分不出高下，這和論文在 ImageNet-1k 上 MoCo-v3 明顯領先不同。CLIP 是 \ClipTestBal。
-  \item \textbf{舊設計的逐張描述文字項沒有改變結果}：讓 SigLIP 2 同時負責蒸餾和文字項，是 \SiglipDescTestBal，減去沒有文字項的 SigLIP 2 是 \SiglipDescMinusSiglip。
-  \item \textbf{主實驗}：MoCo-v3 負責蒸餾、EmbeddingGemma 2 只負責文字項，結果是 \MocoEgTestBal；文字項換成 SigLIP 2 的對照是 \MocoSiglipTestBal。\todo{兩組結果到齊後寫一句結論。}
+  \item \textbf{蒸餾沒有贏隨機挑選}：四個 encoder 蒸餾出的影像，都沒有贏每類隨機挑 \DistIpc 張真實影像（三組 \RandomTestBalMin 到 \RandomTestBalMax，表 \ref{tab:main}）。最好的 DINOv3 是 \DinoTestBalMean。同一套蒸餾程式在 ImageNette 上重現了論文的數字（\InetOwn 對 \InetPaper）。
+  \item \textbf{只看圖的 encoder 比圖文 encoder 好}：DINOv3 \DinoTestBalMean，MoCo-v3 換蒸餾種子跑三次是 \BaseTestBalMin 到 \BaseTestBalMax；SigLIP 2 \SiglipTestBalMean、CLIP \ClipTestBalMean。兩群之間差 \EncGapMin 到 \EncGapMax 分。
+  \item \ifTextBeatsBase\todo{有文字項的組高於基準最高的一次，這個標題要改寫}\else\textbf{文字項沒有贏過沒有文字項的 MoCo-v3}\fi：沒有文字項的 MoCo-v3 的三次（下稱基準）是 \BaseTestBalMin 到 \BaseTestBalMax（圖 \ref{fig:band}）。SigLIP 2 逐張描述兩次都低於這個範圍，兩次平均比基準平均低 \SigArmMinusBaseAbs 分。
+  \ifDoneMocoEgRerun
+    EmbeddingGemma 2 逐張描述兩次平均 \EgArmTestBalMean，減去基準平均是 \EgArmMinusBase；\EgArmRelBase，\EgRelSig（基準重跑本身差 \BaseSpread）。
+  \else
+    EmbeddingGemma 2 逐張描述只跑完一次，是 \MocoEgTestBalMean，比基準最低的一次低 \MocoEgMinusBaseMinAbs 分，高於 SigLIP 2 的兩次。它是否真的比 SigLIP 2 傷害小，要等重跑。
+  \fi
+  SigLIP 2 的權重遞減到 0 時，分數回到基準最低的一次附近（低 \MocoSiglipDecayMinusBaseMinAbs 分），沒有超過基準。
+  \ifDoneMocoSiglipBank SigLIP 2 改用類別文字庫（只跑一次）是 \MocoSiglipBankTestBalMean，\BankArmRelBase。\fi
+  文字項都在縮減設定下跑：每步 \DistViews 個 view 只有 \TextViews 個算文字項，EmbeddingGemma 2 的 vision token 預算是 \EgBudget，不是預設的 \EgDefaultBudget（第 \ref{sec:method} 節）。
+  \item \textbf{舊設計的類別文字庫只在測試集較高}：SigLIP 2 同時負責 drifting 和文字項時，類別文字庫比沒有文字項高 \SiglipBankMinusSiglipAbs 分，驗證集卻一樣（\SiglipBankValBalMean 對 \SiglipValBalMean），兩組各只蒸餾一次。舊設計的三組都比基準平均低 \OldBelowBaseMin 到 \OldBelowBaseMax 分。
 \end{itemize}
 
-\section{方法}
+\section{方法}\label{sec:method}
 \lead{資料集蒸餾}資料集蒸餾（dataset distillation）想用很少的合成影像取代整個訓練集。
 評估時只拿這些合成影像，從頭訓練一個新的分類器，再到真實的測試影像上算分。
 分數越接近用全部資料訓練的結果越好；至少要贏「每類隨機挑同樣張數的真實影像」，蒸餾才有意義。
@@ -129,8 +146,10 @@ encoder 不訓練、不微調，全程凍結。換 encoder，等於換一套判�
 
 \lead{文字項}先複習 cosine 相似度：兩個向量的內積除以兩者長度的乘積，也就是夾角的 cosine。方向相同是 1，互相垂直是 0。
 圖文 encoder 把影像和文字放進同一個向量空間，影像和描述得對的文字，cosine 會比較高。
-文字項的做法：每個 view 在同類別的描述裡，找 cosine 最高的那一句；loss 是 1 減去這個 cosine 的平均，乘上權重 \TextWeight，加到 drifting 的 loss 上。
-它只把合成影像拉向同類的描述，不會把它推離別類的描述。
+文字項的做法：每個 view 在同類別的文字裡，找 cosine 最高的那一句；loss 是 1 減去這個 cosine 的平均，乘上權重 \TextWeight，加到 drifting 的 loss 上。
+它只把合成影像拉向同類的文字，不會把它推離別類的文字。
+文字有兩種來源：每張訓練影像一段的逐張描述（下面說明），和每類 \BankPerClass 句的類別文字庫（模板句、只有病名、另一種模板句、外觀的白話描述）。
+權重遞減的版本讓權重在 \DecaySteps 步內從 \TextWeight 線性降到 0，文字只在前期引導。
 
 \lead{兩個 encoder 的設計}舊設計讓 SigLIP 2 同時當 drifting 的 encoder 和文字項的影像端，不用多跑一次模型。
 可是 SigLIP 2 當 drifting 的 encoder 本身就很弱（第 \ref{sec:results} 節）。論文在 ImageNet-1k 上也是只看圖的 encoder 比較好：MoCo-v3 \PaperInMoco、DINOv3 \PaperInDino、SigLIP 2 \PaperInSiglip、CLIP \PaperInClip。
@@ -145,8 +164,15 @@ encoder 不訓練、不微調，全程凍結。換 encoder，等於換一套判�
 
 \lead{縮減的文字項設定}EmbeddingGemma 2 很慢。它先依 vision token 預算把影像放大，預算越大，看得越細，也越慢。
 每步 \DistViews 個 view 全部算文字項時，光 EmbeddingGemma 2 每步就要 \GateSecondsMid 秒（預算 \EgBudget；量的時候 GPU 上還有別的工作，可能偏高），一類約 \GateHoursMid 小時，截止前跑不完。
-所以主實驗和對照用同一組縮減設定：每一步只把每張合成影像的一個 view（共 \TextViews 個）送進文字 encoder；預算用 \EgBudget，不是模型預設的 \EgDefaultBudget；權重固定 \TextWeight，\DistSteps 步都算。
-短測試推算，這樣最大類別 nv 一類約 \SmokeEgNvMin 分鐘（預算 \SmokeBudget），只用 MoCo-v3 約 \SmokeMocoNvMin 分鐘。
+所以 MoCo-v3 加文字項的各組都用同一組縮減設定：每一步只把每張合成影像的一個 view（共 \TextViews 個）送進文字 encoder；EmbeddingGemma 2 的預算用 \EgBudget，不是模型預設的 \EgDefaultBudget；權重 \TextWeight，\DistSteps 步都算。
+這樣在 3090 Ti 上，最大類別 nv 一類要 \CostMocoEgNvMin 分鐘，其他類平均 \CostMocoEgOtherMin 分鐘；只用 MoCo-v3 時 nv 是 \CostMocoNvMin 分鐘（表 \ref{tab:cost}）。
+
+\begin{table}[tb]
+\centering\footnotesize
+\caption{蒸餾的時間和 GPU 記憶體峰值，依實驗和 GPU 分列；重跑的組不列。nv 有 \CountNv 張真實影像，比其他類別多很多，所以分開列。EG2 是 EmbeddingGemma 2。}
+\label{tab:cost}
+\input{tables/cost.tex}
+\end{table}
 
 \section{實驗設定}
 \begin{minipage}[t]{0.52\linewidth}
@@ -172,80 +198,79 @@ encoder 不訓練、不微調，全程凍結。換 encoder，等於換一套判�
 
 比較的對象：
 \begin{itemize}
-  \item \textbf{隨機挑選}：每類隨機挑 \DistIpc 張真實影像。用三個挑選種子挑三組，各自評估，避免剛好挑到特別好或特別差的一組。蒸餾要贏它才有意義。
+  \item \textbf{隨機挑選}：每類隨機挑 \DistIpc 張真實影像。用三個挑選種子挑三組，各自評估，避免剛好挑到特別好或特別差的一組。
   \item \textbf{全部訓練資料}：上限，用全部 \CountTotal 張。
   \item \textbf{encoder 之間}：DINOv3、SigLIP 2、MoCo-v3、CLIP，蒸餾設定完全相同。
-  \item \textbf{文字項}：主實驗和對照只差文字 encoder，兩者再和沒有文字項的 MoCo-v3 比。
+  \item \textbf{蒸餾重跑}：沒有文字項的 MoCo-v3 另用蒸餾種子 100 和 200 各跑一次。三次的差距是蒸餾本身的雜訊，文字項各組都和它比。
+  \item \textbf{文字項}：MoCo-v3 負責 drifting，文字 encoder 用 EmbeddingGemma 2 或 SigLIP 2，其他相同。SigLIP 2 另有兩個變化：權重遞減、改用類別文字庫。SigLIP 2 逐張描述重跑一次\ifDoneMocoEgRerun，EmbeddingGemma 2 逐張描述也重跑一次\else；EmbeddingGemma 2 逐張描述的重跑還沒有結果\fi。
   \item \textbf{重現}：在 ImageNette（ImageNet 的 10 類子集）上用官方評估程式，確認流程和論文一致。
 \end{itemize}
 
-蒸餾分散在 \NumGpuKinds 種 GPU 上：本機的 RTX 3090 Ti、和正式服務共用的 RTX 5070 Ti、Google Colab 的 A100（表 \ref{tab:cost}，第 \ref{sec:limits} 節）。
-同一組實驗的不同類別，可能在不同的 GPU 上跑。
-
+蒸餾分散在 \NumGpuKinds 種 GPU 上，同一組實驗的不同類別可能在不同機器上跑。每一類在哪台機器跑列在表 \ref{tab:machines}，影響在第 \ref{sec:results} 節的文字項段落討論。
 
 \section{結果}\label{sec:results}
-\lead{ImageNette 重現}ImageNette 的評估用官方的評估程式，不用 DermaMNIST 那套自己寫的主流程。
-指標是 top-1 準確率：分類器分數最高的類別就是正確答案的比例。
-官方釋出的蒸餾影像在本機跑三個種子是 \InetOfficial，論文是 \InetPaper（表 \ref{tab:inet}），官方評估程式在本機的結果和論文一致。
-我們自己蒸餾的 ImageNette 是 \InetOwn。\todo{三個種子到齊後，寫它和官方影像是否一致。}
-
-\begin{table}[H]
+\begin{minipage}[t]{0.47\linewidth}
+\vspace{0pt}\raggedright\setlength{\parskip}{4pt}
+\lead{ImageNette：自己蒸餾的影像重現了論文}ImageNette 用官方的評估程式，指標是 top-1 準確率，也就是分數最高的類別剛好是正確答案的比例。
+我蒸餾的影像是 \InetOwn，論文是 \InetPaper（表 \ref{tab:inet}）。
+所以蒸餾程式和官方評估程式在本機都和論文一致。
+\end{minipage}\hfill
+\begin{minipage}[t]{0.5\linewidth}
+\vspace{2pt}
 \centering\small
-\caption{ImageNette，DINOv3，雜訊初始化，每類 \DistIpc 張，ResNet-18 從頭訓練}
+\captionsetup{justification=raggedright,singlelinecheck=false}
+\captionof{table}{ImageNette，DINOv3，雜訊初始化，每類 \DistIpc 張，ResNet-18 從頭訓練}
 \label{tab:inet}
-\input{tables/imagenette.tex}
-\end{table}
+{\setlength{\tabcolsep}{4pt}\input{tables/imagenette.tex}}
+\end{minipage}
 
-\begin{table}[!htb]
+\lead{蒸餾沒有贏隨機挑選}所有數字在表 \ref{tab:main}。測試集上，DINOv3 減三組隨機的平均是 \DinoMinusRandom，略低於隨機最低的一組（\RandomTestBalMin）。
+MoCo-v3 的三次（\BaseTestBalMin 到 \BaseTestBalMax）也都低於隨機最低的一組。
+驗證集不同：DINOv3 的 \DinoValBalMean 高於隨機三組（\RandomValBalMin 到 \RandomValBalMax），MoCo-v3 三次的 \BaseValBalMin 到 \BaseValBalMax 和隨機重疊。
+所以結論只到「沒有贏」，不能說蒸餾比較差。全部訓練資料的上限是 \FullTestBal。
+
+\begin{table}[t]
 \centering\small
-\caption{DermaMNIST 的主要結果（\%）。每列是一組訓練影像，\EvalSeeds 個訓練種子的平均 ± 樣本標準差。「三組平均」是三組隨機挑選各自平均後再平均，下一列是三個平均的範圍。全部訓練資料只跑 \FullSeeds 個種子、\FullEpochs 個 epoch。}
+\caption{DermaMNIST 的結果（\%）。每列是一組訓練影像，\EvalSeeds 個訓練種子的平均 ± 樣本標準差。粗體列：每組先取 \EvalSeeds 個訓練種子的平均，再對三組（三次）取平均；下一列是這三個平均的最小到最大。全部訓練資料只跑 \FullSeeds 個種子、\FullEpochs 個 epoch。EG2 是 EmbeddingGemma 2。}
 \label{tab:main}
 {\setlength{\tabcolsep}{4pt}\input{tables/main_results.tex}}
 \end{table}
 
-\lead{encoder 比較}我原本預期 MoCo-v3 最好，因為論文在 ImageNet-1k 上它明顯領先 DINOv3（\PaperInMoco 對 \PaperInDino）。
-結果 MoCo-v3 減 DINOv3 是 \MocoMinusDino，驗證集上兩者又幾乎一樣（\MocoValBalMean 對 \DinoValBalMean），分不出高下。
-SigLIP 2 比 DINOv3 和 MoCo-v3 都差很多，只有 \SiglipTestBal，這點和論文的排名一樣。
-CLIP 是 \ClipTestBal。\todo{CLIP 結果到齊後補一句排名。}
+\lead{只看圖的 encoder 比圖文 encoder 好}兩群之間差 \EncGapMin 到 \EncGapMax 分（MoCo-v3 的三次都算進去）。
+群內分不出高低：DINOv3 \DinoTestBalMean 減 MoCo-v3 最高的一次是 \DinoMinusBaseMax，只比 MoCo-v3 重跑的差距 \BaseSpread 大一點，而且 DINOv3 只蒸餾一次；SigLIP 2 \SiglipTestBalMean 和 CLIP \ClipTestBalMean 只差 \ClipMinusSiglipAbs。
+論文在 ImageNet-1k 上也是只看圖的較好，但論文裡 MoCo-v3 明顯領先 DINOv3（\PaperInMoco 對 \PaperInDino）、CLIP 遠低於 SigLIP 2（\PaperInClip 對 \PaperInSiglip），這兩點這裡都沒有出現。
 
-\lead{蒸餾和隨機挑選}我原本以為蒸餾至少會贏隨機挑的真實影像，這是資料集蒸餾的出發點。
-可是在測試集上，DINOv3 減三組隨機的平均是 \DinoMinusRandom，MoCo-v3 是 \MocoMinusRandom，兩者都在三組隨機的最低值以下。
-驗證集卻反過來：DINOv3 \DinoValBalMean、MoCo-v3 \MocoValBalMean，都高於隨機的平均 \RandomValBalMean。
-兩個切分方向相反，DINOv3 的差距又和重跑差異（\RerunDiff）差不多。
-所以我的結論是：看不出蒸餾和隨機挑選有差別，不能說蒸餾比較差。MoCo-v3 在測試集上的差距比重跑差異大一些，但驗證集不支持。
-全部訓練資料的上限是 \FullTestBal。
-
-\begin{figure}[!htb]
+\begin{figure}[b]
 \centering
 \includegraphics[width=\linewidth]{figures/recall.pdf}
-\caption{測試集各類別的 recall（該類影像被答對的比例），類別依訓練張數由多到少排列。灰色帶是三組隨機挑選的範圍，中間的線是平均；點是 \EvalSeeds 個訓練種子的平均，直線是最小到最大。(a) 沒有文字項的 encoder 比較；(b) MoCo-v3 drifting 加上文字項。}
+\caption{沒有文字項時，測試集各類別的 recall（該類影像被答對的比例），類別依訓練張數由多到少排列。灰色帶是三組隨機挑選的範圍，中間的線是平均；虛線是全部訓練資料。點是 \EvalSeeds 個訓練種子的平均，直線是最小到最大。MoCo-v3 是預設蒸餾種子的那一次。}
 \label{fig:recall}
 \end{figure}
 
-\lead{各類別}圖 \ref{fig:recall} 把差距拆到每個類別。
+圖 \ref{fig:recall} 和混淆矩陣（沒有列圖）把差距拆到每個類別：
 \begin{itemize}
-  \item \textbf{SigLIP 2 崩在 nv 和 vasc}：nv \RecallSiglipNv（隨機平均 \RecallRandomNv），vasc \RecallSiglipVasc（隨機 \RecallRandomVasc）。nv 佔測試集大半，所以它的 accuracy 只有 \SiglipTestAccMean，比全部猜 nv 的 \AlwaysNvTest 還低。
+  \item \textbf{SigLIP 2 和 CLIP 的 nv recall 遠低於隨機}：nv 的 recall 是 \RecallSiglipNv 和 \RecallClipNv，隨機平均 \RecallRandomNv。nv 佔測試集 \AlwaysNvTest\%，SigLIP 2 卻只把 \PredShareSiglipNv\% 的測試影像判成 nv，判成 mel 的最多（\PredShareSiglipMel\%）。CLIP 的 nv 分散到 mel（\ConfClipNvToMel\%）和 df（\ConfClipNvToDf\%）。所以兩者的 accuracy（\SiglipTestAccMean、\ClipTestAccMean）都比全部猜 nv 還低。
+  \item \textbf{SigLIP 2 的 vasc recall 也遠低於隨機}：\RecallSiglipVasc，隨機 \RecallRandomVasc；\ConfSiglipVascToBcc\% 的 vasc 被判成 bcc。
   \item \textbf{DINOv3 輸在 bcc}：\RecallDinoBcc，隨機是 \RecallRandomMinBcc 到 \RecallRandomMaxBcc。最大的 nv 反而略高（\RecallDinoNv 對 \RecallRandomNv）。
-  \item \textbf{MoCo-v3 輸在兩個小類別}：df \RecallMocoDf（隨機 \RecallRandomDf）、vasc \RecallMocoVasc（隨機 \RecallRandomVasc）。
-  \item \textbf{輸的類別大小不一}：沒有「類別越大，壓成 \DistIpc 張越吃虧」的規律。
+  \item \textbf{MoCo-v3 輸在 vasc 和 df}：三次合併（圖 \ref{fig:recall} 只畫預設種子那一次），vasc \RecallBaseVasc（隨機 \RecallRandomVasc）、df \RecallBaseDf（隨機 \RecallRandomDf）。MoCo-v3 把 \ConfBaseNvToVasc\% 的 nv 判成 vasc（隨機挑選 \ConfRandomNvToVasc\%），判成 vasc 的佔全部預測的 \PredShareBaseVasc\%，真正的 vasc 只佔測試集的 \TestShareVasc\%。
 \end{itemize}
 
-\begin{figure}[!htb]
+\begin{figure}[tb]
 \centering
 \includegraphics[width=\linewidth]{figures/grid_dinov3_noise_ipc10.pdf}
 \caption{左：隨機挑選第一組的真實影像。右：DINOv3 蒸餾出的 \DistIpc 張合成影像。三列依序是最大的 nv、中型的 mel、最小的 df，左側數字是訓練張數。}
 \label{fig:grid}
 \end{figure}
 
-圖 \ref{fig:grid} 是 DINOv3 的合成影像。三個類別的合成影像都是畫面中央一塊病灶、周圍是粉白色的皮膚紋理，類別之間很像。
-真實影像在顏色、病灶大小和構圖上的差異反而更大。
+DINOv3 三個類別的合成影像都是中央一塊病灶、周圍粉白色的皮膚紋理，類別之間很像；真實影像在顏色、病灶大小和構圖上差異更大（圖 \ref{fig:grid}）。
 
-\lead{特徵分析}蒸餾 EmbeddingGemma 2 的文字項很花時間，所以我先不蒸餾，直接看它的特徵（表 \ref{tab:probe}）。
-線性探針是凍結 encoder，用訓練影像的特徵訓練一個 logistic regression，在驗證集上算 balanced accuracy，看特徵本身分不分得開類別。
-k-NN 5（k nearest neighbors，k = 5）是找特徵最像的 5 張訓練影像投票。
-文字這幾欄把文字當成分類器：影像和各類文字的最高 cosine 當分數，算每一類「是這類 vs 不是」的 AUROC（area under the ROC curve）再平均。50 是完全沒有訊號，100 是完美。
+\needspace{3\baselineskip}
+\lead{特徵分析：EmbeddingGemma 2 的影像特徵和 AUROC 沒有比 SigLIP 2 強}文字項用 EmbeddingGemma 2 蒸餾很花時間，所以我先不蒸餾，直接看它的特徵（表 \ref{tab:probe}）。
+線性探針是凍結 encoder，用訓練影像（每類最多 \ProbeMaxPerClass 張，共 \ProbeTrainImages 張）的特徵訓練一個 logistic regression，在驗證集上算 balanced accuracy，看特徵本身分不分得開類別。
+k-NN 5（k nearest neighbors，k = 5）是在同一批訓練影像裡找特徵最像的 5 張投票。
+文字這幾欄把文字當成分類器：每一類取影像和該類文字的最高 cosine 當分數，算每一類「是這類 vs 不是」的 AUROC（area under the ROC curve）再平均。50 是完全沒有訊號，100 是完美。
 
-\begin{table}[!htb]
+\begin{table}[!t]
 \centering\small
 \caption{特徵分析，驗證集 \CountVal 張（\%）。文字欄的數字是可用的文字筆數；試點描述是每類 \PilotPerClass 張訓練影像的描述。EmbeddingGemma 2 的預算是 vision token 預算，主實驗用 \EgBudget。}
 \label{tab:probe}
@@ -254,7 +279,7 @@ k-NN 5（k nearest neighbors，k = 5）是找特徵最像的 5 張訓練影像�
 
 \begin{itemize}
   \item \textbf{影像特徵和 SigLIP 2 同一級}：EmbeddingGemma 2（預算 \EgDefaultBudget）的線性探針減 SigLIP 2 是 \ProbeLinearDiff，95\% 信賴區間 \ProbeLinearCi，跨過 0。
-  \item \textbf{全部描述上和 SigLIP 2 打平}：同樣是預算 \EgDefaultBudget，AUROC 相減是 \ProbeDescAurocDiff（區間 \ProbeDescAurocCi）。balanced accuracy 是 \ProbeEgDescBalAcc 對 \ProbeSiglipDescBalAcc，相減 \ProbeDescBalDiff（區間 \ProbeDescBalCi）。
+  \item \textbf{全部描述：AUROC 打平，balanced accuracy EmbeddingGemma 2 較高}：同樣是預算 \EgDefaultBudget，AUROC 相減 \ProbeDescAurocDiff（區間 \ProbeDescAurocCi）。每張影像判給分數最高的類別時，balanced accuracy 是 \ProbeEgDescBalAcc 對 \ProbeSiglipDescBalAcc，相減 \ProbeDescBalDiff（區間 \ProbeDescBalCi）。
   \item \textbf{bkl 的方向是反的}：預算 \EgDefaultBudget 時，EmbeddingGemma 2 在 bkl 的 AUROC 只有 \ProbeEgDescAurocBkl，低於 50；SigLIP 2 是 \ProbeSiglipDescAurocBkl。預算 \EgLowBudget 的短測試也只有 \ProbeEgLowDescAurocBkl。主實驗會把 bkl 的合成影像拉向這組描述。
   \item \textbf{預算降低先傷到文字端}：預算 \EgBudget 的線性探針（\ProbeEgMidLinear）和 \EgDefaultBudget 相近，試點描述的 AUROC 卻從 \ProbeEgHighAurocDescriptionsPilot 降到 \ProbeEgMidAurocDescriptionsPilot。預算 \EgLowBudget 時線性探針也掉到 \ProbeEgLowLinear。主實驗的預算 \EgBudget 在全部描述上的 AUROC 沒有量。
 \end{itemize}
@@ -262,67 +287,130 @@ k-NN 5（k nearest neighbors，k = 5）是找特徵最像的 5 張訓練影像�
 試點描述之前，我用影像代替文字估過：每類拿 \PilotPerClass 張訓練影像當「文字庫」，SigLIP 2 的 AUROC 有 \ProxySiglipThirty。
 所以我猜每類 \PilotPerClass 筆描述也能接近這個水準。
 可是試點描述在 SigLIP 2 上只有 \ProbeSiglipAurocDescriptionsPilot，比類別文字庫（\ProbeSiglipAurocClassBank）還低，這個猜測不成立。
-同一批試點描述，EmbeddingGemma 2 是 \ProbeEgHighAurocDescriptionsPilot，比 SigLIP 2 高 \ProbePilotAurocDiff（區間 \ProbePilotAurocCi）；換成全部 \NumDescriptions 筆描述，這個優勢就不見了。
+同一批試點描述，EmbeddingGemma~2 是 \ProbeEgHighAurocDescriptionsPilot，減去 SigLIP~2 是 \ProbePilotAurocDiff（區間 \ProbePilotAurocCi）；換成全部 \NumDescriptions 筆描述，AUROC 的優勢就不見了。
 
-\lead{文字項}舊設計（SigLIP 2 同時負責兩件事）用全部描述是 \SiglipDescTestBal，用類別文字庫是 \SiglipBankTestBal；沒有文字項的 SigLIP 2 是 \SiglipTestBal。
-文字項沒有把 SigLIP 2 救回來：nv 的 recall 仍是 \RecallSiglipDescNv，vasc \RecallSiglipDescVasc。
-\todo{類別文字庫的結果到齊後補一句。}
+\lead{蒸餾本身重跑差 \BaseSpread 分}沒有文字項的 MoCo-v3 只換蒸餾種子，跑了三次：\MocoTestBalMean、\MocoRerunATestBalMean、\MocoRerunBTestBalMean。
+最高減最低是 \BaseSpread；每一次自己的訓練種子標準差是 \BaseStdMin 到 \BaseStdMax。
+三次的 \MachineDiffRerunBase 不在同一台機器（表 \ref{tab:machines}），所以這個差距同時包含換種子和換機器。
+下面的文字項各組都和這三次（基準）比。
 
-主實驗（表 \ref{tab:main} 第三段、圖 \ref{fig:recall}b）：EmbeddingGemma 2 文字項是 \MocoEgTestBal，減去沒有文字項的 MoCo-v3 是 \MocoEgMinusMoco；SigLIP 2 文字項是 \MocoSiglipTestBal，減去後是 \MocoSiglipMinusMoco。EmbeddingGemma 2 減 SigLIP 2 是 \MocoEgMinusMocoSiglip。
-\todo{和重跑差異 \RerunDiff 比較後下結論；看 bkl 的 recall 是否因為反向的描述變差。}
+\lead{\ifTextBeatsBase\todo{有文字項的組高於基準最高的一次，這個標題要改寫}\else 沒有一組文字項贏過沒有文字項的 MoCo-v3\fi}每一次蒸餾的結果在圖 \ref{fig:band}。
+\begin{itemize}
+  \item \textbf{SigLIP 2 逐張描述，兩次都低於基準}：\MocoSiglipTestBalMean 和 \MocoSiglipRerunTestBalMean，兩次平均比基準平均低 \SigArmMinusBaseAbs 分。驗證集只有重跑那次低於基準：\MocoSiglipValBalMean、\MocoSiglipRerunValBalMean，基準是 \BaseValBalMin 到 \BaseValBalMax。
+  \item \textbf{EmbeddingGemma 2 逐張描述}：第一次是 \MocoEgTestBalMean，比基準最低的一次低 \MocoEgMinusBaseMinAbs 分，比 SigLIP 2 的兩次高 \MocoEgMinusMocoSiglipAbs 和 \MocoEgMinusMocoSiglipRerunAbs 分。
+  \ifDoneMocoEgRerun
+    重跑（蒸餾種子 100）是 \MocoEgRerunTestBal。兩次平均 \EgArmTestBalMean，減去基準平均是 \EgArmMinusBase；\EgArmRelBase，\EgRelSig。EmbeddingGemma 2 兩次平均減去 SigLIP 2 兩次平均是 \EgArmMinusSigArm，基準重跑本身差 \BaseSpread。
+  \else
+    只有一次蒸餾，不能說它比基準差，也不能說它比 SigLIP 2 好：蒸餾本身重跑就差 \BaseSpread。重跑（蒸餾種子 100）還在跑：\MocoEgRerunTestBalMean。
+  \fi
+  \item \textbf{SigLIP 2 權重遞減，回到基準的下緣}：\MocoSiglipDecayTestBalMean，比 SigLIP 2 逐張描述的兩次高 \MocoSiglipDecayMinusMocoSiglipAbs 和 \MocoSiglipDecayMinusMocoSiglipRerunAbs 分，比基準最低的一次低 \MocoSiglipDecayMinusBaseMinAbs 分。只跑一次。
+  \item \textbf{MoCo-v3 + SigLIP 2 類別文字庫}：
+  \ifDoneMocoSiglipBank
+    \MocoSiglipBankTestBal，\BankArmRelBase；減去 SigLIP 2 逐張描述的第一次是 \MocoBankMinusMocoSiglip。只跑一次。
+  \else
+    還在跑（\MocoSiglipBankTestBalMean）。舊設計裡只有它比沒有文字項高，這組看換成 MoCo-v3 drifting 後還成不成立。
+  \fi
+\end{itemize}
 
-\begin{figure}[!htb]
+\begin{figure}[tb]
 \centering
-\includegraphics[width=0.9\linewidth]{figures/compare_nv.pdf}
-\caption{nv 類別：第一列是隨機挑選的真實影像，其餘每列是一個實驗的 \DistIpc 張合成影像。\ComparePendingNote}
+\includegraphics[width=\linewidth]{figures/text_band.pdf}
+\caption{MoCo-v3 drifting 加文字項的每一次蒸餾，和基準三次（綠色帶）比較。點是測試集 balanced accuracy 的 \EvalSeeds 個訓練種子平均，橫線是 ± 標準差。實心是預設的蒸餾種子，空心是換種子重跑。\ifDoneMocoEgRerun\ifDoneMocoSiglipBank\else 紅字是還沒有結果的組。\fi\else 紅字是還沒有結果的組。\fi EG2 是 EmbeddingGemma 2，desc. 是逐張描述。}
+\label{fig:band}
+\end{figure}
+
+這組比較有三個限制：
+\begin{itemize}
+  \item \textbf{縮減的設定}：每步 \DistViews 個 view 只有 \TextViews 個算文字項；EmbeddingGemma 2 的預算是 \EgBudget，不是預設的 \EgDefaultBudget。結論只適用這個設定。
+  \item \textbf{兩個文字 encoder 的拉力不同}：第 0 步的 cosine，EmbeddingGemma 2 有紀錄的 \CosStartEgClasses 個類別是 \CosStartEgMin 到 \CosStartEgMax\CosStartEgNote；SigLIP 2 只有 \CosStartSigClassNames 的紀錄（\CosStartSigRuns 次），是 \CosStartSigMin 到 \CosStartSigMax。loss 是 1 減 cosine，同樣的權重 \TextWeight 不代表同樣的拉力。哪個拉得比較用力沒有量，權重也沒有調。
+  \item \textbf{同一組的類別在不同機器上跑}：表 \ref{tab:machines}。同一個種子跑 \XenvSteps 步，同一台機器重跑，像素（0–255）最大差 \XenvSameMax；GB10 對本機最大差 \XenvCrossMax、平均 \XenvCrossMean，是換種子（平均 \XenvSeedMean）的 \XenvRatioPct\%。程式、權重、資料的 checksum 都相同，差異來自數值捨入。Colab 和 nptu 沒有量。EmbeddingGemma 2 的第一次和基準第一次在 \MachineDiffEgBase 用了不同機器；SigLIP 2 逐張描述和基準第一次每一類的機器都相同。
+\end{itemize}
+
+\begin{table}[tb]
+\centering\footnotesize
+\caption{每一組每個類別在哪台機器蒸餾，來自蒸餾的執行紀錄。3090 Ti 是本機；5070 Ti 是和正式服務共用的 nptu 主機；GB10 是另一台 aarch64 主機；L4、A100 是 Google Colab。類別依訓練張數由多到少排列。EG2 是 EmbeddingGemma 2。}
+\label{tab:machines}
+{\setlength{\tabcolsep}{3.5pt}\input{tables/machines.tex}}
+\end{table}
+
+\needspace{4\baselineskip}
+\lead{各類別：SigLIP 2 逐張描述的下降集中在 vasc（圖 \ref{fig:recalltext}、\ref{fig:confusion}）}
+\begin{itemize}
+  \item \textbf{vasc 是唯一兩次都低於基準範圍的類別}：SigLIP 2 逐張描述兩次是 \RecallSigArmMinVasc 和 \RecallSigArmMaxVasc，基準三次是 \RecallBaseMinVasc 到 \RecallBaseMaxVasc。vasc 測試集只有 \TestVasc 張。少掉的 vasc 主要被判成 nv（\ConfSigArmVascToNv\%，基準 \ConfBaseVascToNv\%）和 bcc（\ConfSigArmVascToBcc\%，基準 \ConfBaseVascToBcc\%）。
+  \item \textbf{vasc 的合成影像看不出原因}：圖 \ref{fig:compare} 右半是 vasc 的前 5 張。SigLIP 2 逐張描述和權重遞減兩組的影像幾乎一樣，vasc 的 recall 卻是 \RecallMocoSiglipVasc 對 \RecallMocoSiglipDecayVasc。
+  \item \textbf{權重遞減後 vasc 回到基準範圍}：\RecallDecayArmVasc。判成 nv 的 vasc 是 \ConfDecayArmVascToNv\%，SigLIP 2 逐張描述是 \ConfSigArmVascToNv\%，基準是 \ConfBaseVascToNv\%。
+  \item \ifEgBklLow\todo{有一次 EmbeddingGemma 2 的 bkl 低於基準範圍，改寫這一點}\else\textbf{EmbeddingGemma 2 的 bkl 沒有低於基準範圍}\fi：\ifDoneMocoEgRerun 兩次的 bkl 是 \RecallMocoEgBkl 和 \RecallMocoEgRerunBkl\else 只有第一次，bkl 是 \RecallMocoEgBkl\fi，基準範圍 \RecallBaseMinBkl 到 \RecallBaseMaxBkl（平均 \RecallBaseBkl）。特徵分析裡 bkl 的描述方向是反的，評估結果看不到這個影響。第一次超出基準範圍的類別是 akiec（\RecallMocoEgAkiec，基準最低 \RecallBaseMinAkiec）和 df（\RecallMocoEgDf，基準最高 \RecallBaseMaxDf）。
+\end{itemize}
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=\linewidth]{figures/recall_text.pdf}
+\caption{MoCo-v3 加文字項，測試集各類別的 recall。綠色帶是基準三次的範圍，中間的線是三次的平均。點：每次蒸餾先取 \EvalSeeds 個訓練種子的平均，有兩次的組再取兩次的平均；直線是兩次的範圍。EG2 是 EmbeddingGemma 2，desc. 是逐張描述。}
+\label{fig:recalltext}
+\end{figure}
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=\linewidth]{figures/confusion.pdf}
+\caption{測試集混淆矩陣，每列是真實類別，按列正規化（\%）。(a) 基準三次的所有訓練種子合併。(b)–(e) 各組減去 (a)，單位是百分點，只標出絕對值不小於 5 的格子。EG2 是 EmbeddingGemma 2，desc. 是逐張描述。}
+\label{fig:confusion}
+\end{figure}
+
+\lead{舊設計：類別文字庫只在測試集高}SigLIP 2 同時負責 drifting 和文字項時，沒有文字項是 \SiglipTestBalMean，逐張描述 \SiglipDescTestBalMean，類別文字庫 \SiglipBankTestBalMean，比沒有文字項高 \SiglipBankMinusSiglipAbs 分。
+文字庫的提高來自兩個小類別：vasc 從 \RecallSiglipVasc 到 \RecallSiglipBankVasc，df 從 \RecallSiglipDf 到 \RecallSiglipBankDf；nv 仍只有 \RecallSiglipBankNv。
+驗證集上兩者一樣（\SiglipBankValBalMean 對 \SiglipValBalMean），而且各只蒸餾一次。
+三組都比基準平均低 \OldBelowBaseMin 到 \OldBelowBaseMax 分，所以主實驗改由 MoCo-v3 負責 drifting。
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.94\linewidth]{figures/compare.pdf}
+\caption{nv 和 vasc 各自前 5 張影像。第一列是隨機挑選的真實影像，其餘每列是一組設定的合成影像（預設蒸餾種子）。EG2 是 EmbeddingGemma 2，desc. 是逐張描述。\ComparePendingNote}
 \label{fig:compare}
 \end{figure}
 
 \section{分析}
-\lead{蒸餾為什麼沒贏隨機挑選}我列出想得到的原因，逐一對照證據。
+\lead{蒸餾為什麼沒贏隨機挑選}
 \begin{itemize}
-  \item \textbf{差距在雜訊範圍內}：支持。重跑一次就差 \RerunDiff，三組隨機的平均從 \RandomTestBalMin 到 \RandomTestBalMax，驗證集和測試集方向相反。
+  \item \textbf{差距在雜訊範圍內}：部分支持。測試集上 MoCo-v3 三次都低於隨機最低的一組，驗證集上兩者重疊（第 \ref{sec:results} 節）。
   \item \textbf{encoder 的特徵分不開這些病灶}：不支持。在 DINOv3 的特徵上，用 \ProbeTrainImages 張訓練影像訓練的線性探針有 \ProbeDinoLinear。類別資訊在特徵裡，只是蒸餾沒有把它留在 \DistIpcTotal 張影像裡。
-  \item \textbf{沒有東西把類別推開}：部分支持。drifting 每類各自計算，吸引和排斥都只發生在同一類裡面。圖 \ref{fig:grid} 的三類合成影像彼此很像。這是目視判斷，沒有量化。
+  \item \textbf{沒有東西把類別推開}：部分支持。drifting 每類各自計算，吸引和排斥都只發生在同一類裡面。圖 \ref{fig:grid} 的三類合成影像彼此很像，MoCo-v3 又把 \ConfBaseNvToVasc\% 的 nv 判成 vasc。這是目視和混淆矩陣的觀察，沒有量化類別之間的距離。
   \item \textbf{大類別壓縮太多}：不支持。DINOv3 在最大的 nv 略高於隨機，輸最多的是中型的 bcc。
   \item \textbf{設定沿用 ImageNet}：沒有測。溫度、步數、學習率都照官方，沒有在 DermaMNIST 上調。
-  \item \textbf{流程有錯}：不能完全排除。ImageNette 上只確認了官方評估程式；DermaMNIST 用的評估主流程是自己寫的，沒有對過已知的數字。自己蒸餾的 ImageNette 是 \InetOwn。\todo{到齊後依結果改寫這一點。}
+  \item \textbf{流程有錯}：蒸餾的部分不支持，ImageNette 上自己蒸餾的 \InetOwn 和論文的 \InetPaper 一致。DermaMNIST 的評估主流程是自己寫的，沒有對過已知的數字，不能完全排除。
 \end{itemize}
 
-\lead{SigLIP 2 為什麼弱}最直接的解釋是 SigLIP 2 的特徵分不開皮膚病灶。
-可是它的線性探針是 \ProbeSiglipLinear，和 DINOv3 的 \ProbeDinoLinear 差不多，這個解釋不成立。
-它崩在 nv 和 vasc 兩類，從圖 \ref{fig:compare} 看不出 nv 的合成影像有明顯的缺陷。
-論文在 ImageNet-1k 上 SigLIP 2 也落後 DINOv3（\PaperInSiglip 對 \PaperInDino），所以 SigLIP 2 弱可能不只發生在 DermaMNIST。真正的原因我沒有找到。
+\lead{SigLIP 2 和 CLIP 為什麼弱}原因沒有找到。
+SigLIP 2 的線性探針 \ProbeSiglipLinear 和 DINOv3 的 \ProbeDinoLinear 差不多，「特徵分不開病灶」對它不成立；CLIP 是 \ProbeClipLinear，這個解釋對 CLIP 不能排除。
+兩者都在 nv 掉最多，但圖 \ref{fig:compare} 的 nv 合成影像看不出明顯缺陷。
+論文在 ImageNet-1k 上 SigLIP 2 也落後 DINOv3（\PaperInSiglip 對 \PaperInDino）。
 
-\lead{特徵分析對主實驗的預測}特徵分析不支持 EmbeddingGemma 2 會明顯比 SigLIP 2 好。
-它的影像特徵沒有比較強；全部描述的 AUROC 打平；bkl 還是反向的。
-主實驗又用比預設低的預算 \EgBudget，影像特徵和預算 \EgDefaultBudget 相近，文字的 AUROC 卻比較低。
-\todo{主實驗結果到齊後，對照這個預測寫一句。}
+\lead{特徵分析的預測\ifDoneMocoEgRerun 和兩次蒸餾\else 還不能判定\fi}特徵分析的結果不一致：影像特徵和全部描述的 AUROC 和 SigLIP 2 一樣，描述當分類器的 balanced accuracy 較高，bkl 是反向的。
+\ifDoneMocoEgRerun
+  兩次蒸餾的結果：\EgRelSig。
+\else
+  第一次蒸餾高於 SigLIP 2 的兩次，和 AUROC 的預測方向不同，和描述分類器的 balanced accuracy 一致。
+\fi
+
+\lead{\ifTextBeatsBase\todo{有文字項的組高於基準最高的一次，這個標題要改寫}\else 文字項為什麼沒有幫助\fi}原因沒有找到，下面兩點都沒有驗證。
+\begin{itemize}
+  \item \textbf{文字本身的類別訊號弱}：全部描述當分類器，AUROC 只有 \ProbeSiglipAurocDescriptions（SigLIP 2）和 \ProbeEgHighAurocDescriptions（EmbeddingGemma 2，預算 \EgDefaultBudget）。文字項把合成影像拉向分不太開類別的描述。
+  \item \textbf{權重遞減分不出是時機還是力道}：遞減讓文字項的總量也少了一半。遞減只跑一次。
+\end{itemize}
 
 \lead{cosine 上升不代表文字項有用}我一開始把文字項的 cosine 上升，當成它在起作用的證據。
 可是在短測試裡（df、\SmokeSteps 步、預算 \SmokeBudget、各跑一次），權重 \TinyWeight 等於幾乎沒有文字項，cosine 也從 \CosEgDfTinyStart 升到 \CosEgDfTinyEnd；權重 \TextWeight{} 升到 \CosEgDfEnd，只多一點。
 我猜是 MoCo-v3 的 drifting 把合成影像從雜訊拉向像真實影像的樣子，cosine 就跟著上升。這個猜測沒有驗證。
-文字項有沒有用，只能看評估結果。
-另外兩個 encoder 的 cosine 尺度不同：nv 上 EmbeddingGemma 2 從 \CosEgNvStart 開始，SigLIP 2 從 \CosSigNvStart 開始。
 
+\FloatBarrier
 \section{限制}\label{sec:limits}
-\begin{table}[!htb]
-\centering\small
-\caption{蒸餾的時間和 GPU 記憶體峰值，依實驗和 GPU 分列。nv 有 \CountNv 張真實影像，比其他類別多很多，所以分開列。}
-\label{tab:cost}
-\input{tables/cost.tex}
-\end{table}
-
+文字項比較的三個限制（縮減設定、拉力不同、機器不同）寫在第 \ref{sec:results} 節的文字項段落。其他的限制：
 \begin{itemize}
-  \item \textbf{GPU 運算沒有決定性}：同一組影像、同一個種子、同樣設定重跑，測試集 balanced accuracy 從 \RerunFirst 變成 \RerunSecond，差 \RerunDiff。所以每組用 \EvalSeeds 個種子，比這個小的差距我不下結論。蒸餾本身重跑也不會逐像素相同。
-  \item \textbf{跑在 \NumGpuKinds 種 GPU 上}：同一組實驗的不同類別可能在不同 GPU 上蒸餾。我只確認過兩個軟體環境的差異和重跑一樣小，沒有量不同 GPU 的影響。
-  \item \textbf{每個設定只蒸餾一次}：\EvalSeeds 個種子只涵蓋分類器訓練的變異，不涵蓋蒸餾本身的變異。
-  \item \textbf{縮減的文字項}：每步只有 \TextViews 個 view 算文字項，其他 view 只受 drifting 影響。
-  \item \textbf{預算 \EgBudget 不是 \EgDefaultBudget}：試點描述的 AUROC 從 \ProbeEgHighAurocDescriptionsPilot 降到 \ProbeEgMidAurocDescriptionsPilot；預算 \EgBudget 在全部描述上的 AUROC 沒有量。
-  \item \textbf{兩個文字 encoder 的拉力不同}：cosine 的起點差很多，同樣的權重 \TextWeight 不代表同樣的力道，權重也沒有調。
-  \item \textbf{驗證集很小}：df 只有 \ValDf 張、vasc \ValVasc 張，一張答對答錯，該類 recall 就差好幾點。
+  \item \textbf{評估本身有雜訊}：同一組影像、同一個訓練種子、同樣設定重跑，測試集 balanced accuracy 從 \RerunFirst 變成 \RerunSecond，差 \RerunDiff（GPU 運算沒有決定性）。所以每組用 \EvalSeeds 個種子。
+  \item \textbf{蒸餾重跑的次數少}：沒有文字項的 MoCo-v3 跑三次、SigLIP 2 逐張描述兩次\ifDoneMocoEgRerun、EmbeddingGemma 2 逐張描述兩次\fi，其他組都只跑一次。只跑一次的組，和別組的差距要拿基準的 \BaseSpread 來看。
+  \item \textbf{驗證集很小}：df 只有 \ValDf 張、vasc \ValVasc 張，一張答對答錯，該類 recall 就差好幾點。測試集的 vasc 也只有 \TestVasc 張。
 \end{itemize}
 
+\FloatBarrier
 \section{相關研究}
 資料集蒸餾由 Wang 等人提出\,\cite{dd}。早期方法要求合成資料在訓練時產生的梯度\,\cite{dc}、特徵分布\,\cite{dm} 或整段訓練軌跡\,\cite{mtt} 和真實資料一致，都要在合成資料上反覆訓練網路。
 RDED\,\cite{rded} 改從真實影像中挑出有代表性的小塊拼在一起。

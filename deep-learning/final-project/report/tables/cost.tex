@@ -8,14 +8,22 @@ DINOv3 & RTX 3090 Ti & 7 & 26.7 & 30.8 & 6.5 & 10.7 \\
 SigLIP 2 & RTX 3090 Ti & 7 & 27.8 & 31.2 & 6.0 & 10.7 \\
 MoCo-v3 & RTX 3090 Ti & 1 & — & 30.4 & — & 10.6 \\
  & RTX 5070 Ti & 6 & 21.3 & — & 5.9 & — \\
-CLIP & RTX 5070 Ti & 6 & 21.1* & — & 6.8 & — \\
+CLIP & RTX 3090 Ti & 1 & — & 29.2 & — & 10.6 \\
+ & RTX 5070 Ti & 6 & 21.1* & — & 6.8 & — \\
 \midrule
-MoCo-v3 + EmbeddingGemma 2，逐張描述 & \pending & & & & & \\
-MoCo-v3 + SigLIP 2，逐張描述 & \pending & & & & & \\
+MoCo-v3 + EG2，逐張描述 & GB10 & 1 & 215.7 & — & 16.5 & — \\
+ & L4 & 1 & 212.6 & — & 16.5 & — \\
+ & RTX 3090 Ti & 5 & 93.2 & 150.9 & 16.3 & 14.2 \\
+MoCo-v3 + SigLIP 2，逐張描述 & RTX 3090 Ti & 1 & — & 32.5 & — & 11.0 \\
+ & RTX 5070 Ti & 6 & 24.0 & — & 6.4 & — \\
+MoCo-v3 + SigLIP 2，逐張描述，權重 1~→~0 & RTX 3090 Ti & 1 & — & 35.0 & — & 11.0 \\
+ & RTX 5070 Ti & 6 & 24.0 & — & 6.4 & — \\
+MoCo-v3 + SigLIP 2，類別文字庫 & \pending & & & & & \\
 \midrule
 SigLIP 2 + 同一個 SigLIP 2，逐張描述 & A100 40GB & 1 & — & 18.2 & — & 13.4 \\
  & RTX 5070 Ti & 6 & 21.8 & — & 6.0 & — \\
-SigLIP 2 + 同一個 SigLIP 2，類別文字庫 & RTX 5070 Ti & 6 & 21.7* & — & 6.0 & — \\
+SigLIP 2 + 同一個 SigLIP 2，類別文字庫 & L4 & 1 & — & 74.9 & — & 10.7 \\
+ & RTX 5070 Ti & 6 & 21.7* & — & 6.0 & — \\
 \bottomrule
 \end{tabularx}
-\par{\footnotesize * 有類別從 checkpoint 續跑，那一類的時間不完整，不算進平均。}
+\par\smallskip{\raggedright\footnotesize * 有類別從 checkpoint 續跑，那一類的時間不完整，不算進平均。\par}

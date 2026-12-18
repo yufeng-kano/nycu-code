@@ -5,29 +5,41 @@ Run from the project root (CPU only, the main environment has no matplotlib):
 
 Runs whose results are not there yet are skipped and listed on stdout. Tables show a
 red placeholder (\\pending) and figures show "pending" for them, so rerunning the script
-after the results arrive fills them in.
+after the results arrive fills them in. numbers.tex also defines \\ifDone<macro> per run,
+so main.tex can word a sentence for both states, and settings with several distillation
+seeds (Arm) are pooled over the runs that are done.
 
 Completion rules: a DermaMNIST evaluation needs summary.json, an ImageNette evaluation
 needs all three hard_seed*.json, a distilled class needs its "done" file.
 
 Outputs:
   tables/results_table.md, .csv  dermadrift.results_table, written here instead of outputs/tables
-  tables/main_results.tex        test and val metrics of every DermaMNIST run
+  tables/main_results.tex        test and val metrics of every DermaMNIST run, by group, with
+                                 the pooled random sets and the pooled no-text MoCo-v3 runs
   tables/probe.tex               feature probe on val (linear probe, k-NN, text AUROC)
   tables/imagenette.tex          ImageNette reproduction
   tables/cost.tex                distillation time and peak memory from the run records; time
                                  excludes classes resumed from a checkpoint (marked *)
+  tables/machines.tex            GPU that distilled each class of each run, from the run records
   tables/numbers.tex             \\newcommand macros with the key numbers for the text
   figures/class_counts.pdf       training images per class
-  figures/recall.pdf             per-class test recall, distilled sets vs random selection
+  figures/recall.pdf             per-class test recall of the encoders vs random selection
+  figures/recall_text.pdf        per-class test recall of the text-term settings vs the
+                                 three no-text MoCo-v3 runs
+  figures/text_band.pdf          test balanced accuracy of every text-term run vs the band
+                                 of the three no-text MoCo-v3 runs
+  figures/confusion.pdf          pooled test confusion of the no-text MoCo-v3 runs and each
+                                 text-term setting minus it
   figures/grid_<run>.pdf         10 synthetic images of nv, mel, df next to real images, per run
-  figures/compare_<class>.pdf    real images and every run's synthetic images of one class
+  figures/compare.pdf            real images and each setting's first synthetic images of nv
+                                 and vasc
 """
 
 import ast
 import csv
 import json
 import os
+import re
 import subprocess
 import sys
 from dataclasses import dataclass
@@ -58,7 +70,7 @@ EG2_SMOKE_AUROC: Path = ROOT / "outputs" / "smoke" / "eg2-verify" / "text_auroc.
 # Paper (Dataset Distillation via Drifting, arXiv 2611.16642), Table B.4: ImageNette,
 # DINOv3, noise init, 10 images per class, hard labels, ResNet-18. Literal (checked
 # against the arXiv HTML on 2026-12-18), like PAPER_IN1K below.
-PAPER_IMAGENETTE: str = "56.4 ± 0.8"
+PAPER_IMAGENETTE: str = "56.4~±~0.8"  # ~: no line break inside
 # Same paper, Table B.1: ImageNet-1k, from-scratch ResNet-18, noise init, hard labels,
 # 10 images per class, top-1 by distillation backbone (means only).
 PAPER_IN1K: dict[str, str] = {
@@ -120,11 +132,24 @@ class Run:
     key: str  # folder name under outputs/eval/dermamnist and outputs/dermamnist
     macro: str  # LaTeX macro stem in numbers.tex (letters only)
     label: str  # English figure label
-    group: str  # control, encoder, text, old_text
+    group: str  # control, encoder, moco_rerun, text, old_text
     drift: str  # LaTeX: drifting encoder or the training set
     text: str  # LaTeX: text term
     color: str = INK
     marker: str = "o"
+    distill_seed: int | None = None  # --seed of the distillation; None is the default
+    compare: bool = True  # one run per setting: rows of the compare and cost figures
+
+
+@dataclass(frozen=True)
+class Arm:
+    """One setting distilled once or more with different distillation seeds."""
+
+    stem: str  # LaTeX macro stem (letters only)
+    label: str  # English figure label
+    runs: tuple[str, ...]  # run keys; the first is the default distillation seed
+    color: str
+    marker: str
 
 
 RANDOM_RUNS: list[Run] = [
@@ -133,7 +158,7 @@ RANDOM_RUNS: list[Run] = [
         macro=f"Random{letter}",
         label=f"random s{seed}",
         group="control",
-        drift=f"隨機挑選（seed {seed}）",
+        drift=f"隨機挑選（挑選種子 {seed}）",
         text="—",
     )
     for seed, letter in ((0, "A"), (1, "B"), (2, "C"))
@@ -188,19 +213,55 @@ DISTILLED_RUNS: list[Run] = [
         marker="D",
     ),
     Run(
+        key="mocov3_noise_ipc10_seed100",
+        macro="MocoRerunA",
+        label="MoCo-v3, seed 100",
+        group="moco_rerun",
+        drift="MoCo-v3",
+        text="無",
+        color=AQUA,
+        marker="^",
+        distill_seed=100,
+        compare=False,
+    ),
+    Run(
+        key="mocov3_noise_ipc10_seed200",
+        macro="MocoRerunB",
+        label="MoCo-v3, seed 200",
+        group="moco_rerun",
+        drift="MoCo-v3",
+        text="無",
+        color=AQUA,
+        marker="^",
+        distill_seed=200,
+        compare=False,
+    ),
+    Run(
         key="mocov3_text_eg2_desc",
         macro="MocoEg",
-        label="MoCo-v3 + EmbeddingGemma 2 text",
+        label="MoCo-v3 + EG2 desc.",
         group="text",
         drift="MoCo-v3",
-        text="EmbeddingGemma 2，逐張描述",
+        text="EG2，逐張描述",
         color=GREEN,
         marker="v",
     ),
     Run(
+        key="mocov3_text_eg2_desc_seed100",
+        macro="MocoEgRerun",
+        label="MoCo-v3 + EG2 desc., seed 100",
+        group="text",
+        drift="MoCo-v3",
+        text="EG2，逐張描述",
+        color=GREEN,
+        marker="v",
+        distill_seed=100,
+        compare=False,
+    ),
+    Run(
         key="mocov3_text_siglip2_desc",
         macro="MocoSiglip",
-        label="MoCo-v3 + SigLIP 2 text",
+        label="MoCo-v3 + SigLIP 2 desc.",
         group="text",
         drift="MoCo-v3",
         text="SigLIP 2，逐張描述",
@@ -208,9 +269,41 @@ DISTILLED_RUNS: list[Run] = [
         marker="P",
     ),
     Run(
+        key="mocov3_text_siglip2_desc_seed100",
+        macro="MocoSiglipRerun",
+        label="MoCo-v3 + SigLIP 2 desc., seed 100",
+        group="text",
+        drift="MoCo-v3",
+        text="SigLIP 2，逐張描述",
+        color=MAGENTA,
+        marker="P",
+        distill_seed=100,
+        compare=False,
+    ),
+    Run(
+        key="mocov3_text_siglip2_desc_decay",
+        macro="MocoSiglipDecay",
+        label="MoCo-v3 + SigLIP 2 desc.,\nweight 1 to 0",
+        group="text",
+        drift="MoCo-v3",
+        text="SigLIP 2，逐張描述，權重 1~→~0",
+        color=ORANGE,
+        marker="D",
+    ),
+    Run(
+        key="mocov3_text_siglip2_bank",
+        macro="MocoSiglipBank",
+        label="MoCo-v3 + SigLIP 2\nclass bank",
+        group="text",
+        drift="MoCo-v3",
+        text="SigLIP 2，類別文字庫",
+        color=VIOLET,
+        marker="s",
+    ),
+    Run(
         key="siglip2_text_desc",
         macro="SiglipDesc",
-        label="SigLIP 2 + own text,\ndescriptions",
+        label="SigLIP 2 + own desc.",
         group="old_text",
         drift="SigLIP 2",
         text="同一個 SigLIP 2，逐張描述",
@@ -220,7 +313,7 @@ DISTILLED_RUNS: list[Run] = [
     Run(
         key="siglip2_text_bank",
         macro="SiglipBank",
-        label="SigLIP 2 + own text,\nclass bank",
+        label="SigLIP 2 + own\nclass bank",
         group="old_text",
         drift="SigLIP 2",
         text="同一個 SigLIP 2，類別文字庫",
@@ -230,6 +323,80 @@ DISTILLED_RUNS: list[Run] = [
 ]
 ALL_EVAL_RUNS: list[Run] = RANDOM_RUNS + [FULL_RUN] + DISTILLED_RUNS
 RUN_BY_KEY: dict[str, Run] = {run.key: run for run in ALL_EVAL_RUNS}
+GROUP_TITLES: dict[str, str] = {
+    "encoder": "蒸餾，沒有文字項：換 drifting 的 encoder",
+    "moco_rerun": "MoCo-v3 換蒸餾種子重跑（同上一段的 MoCo-v3，只換種子）",
+    "text": "MoCo-v3 drifting，另一個凍結的圖文 encoder 算文字項",
+    "old_text": "舊設計：SigLIP 2 同時負責 drifting 和文字項",
+}
+
+# Settings whose runs are pooled in the text-term comparison. The baseline is the
+# no-text MoCo-v3 distilled with three distillation seeds; its spread is the noise floor.
+BASE_ARM: Arm = Arm(
+    stem="Base",
+    label="MoCo-v3, no text",
+    runs=(
+        "mocov3_noise_ipc10",
+        "mocov3_noise_ipc10_seed100",
+        "mocov3_noise_ipc10_seed200",
+    ),
+    color=AQUA,
+    marker="^",
+)
+TEXT_ARMS: list[Arm] = [
+    Arm(
+        stem="EgArm",
+        label="+ EG2 desc.",
+        runs=("mocov3_text_eg2_desc", "mocov3_text_eg2_desc_seed100"),
+        color=GREEN,
+        marker="v",
+    ),
+    Arm(
+        stem="SigArm",
+        label="+ SigLIP 2 desc.",
+        runs=("mocov3_text_siglip2_desc", "mocov3_text_siglip2_desc_seed100"),
+        color=MAGENTA,
+        marker="P",
+    ),
+    Arm(
+        stem="DecayArm",
+        label="+ SigLIP 2 desc., weight 1 to 0",
+        runs=("mocov3_text_siglip2_desc_decay",),
+        color=ORANGE,
+        marker="D",
+    ),
+    Arm(
+        stem="BankArm",
+        label="+ SigLIP 2 class bank",
+        runs=("mocov3_text_siglip2_bank",),
+        color=VIOLET,
+        marker="s",
+    ),
+]
+# Pooled confusion matrices quoted in the text: arm stem and its runs.
+CONFUSION_GROUPS: list[tuple[str, tuple[str, ...]]] = [
+    ("Random", tuple(run.key for run in RANDOM_RUNS)),
+    (BASE_ARM.stem, BASE_ARM.runs),
+    *[(arm.stem, arm.runs) for arm in TEXT_ARMS],
+    ("Siglip", ("siglip2_noise_ipc10",)),
+    ("Clip", ("clip_noise_ipc10",)),
+    ("SiglipDesc", ("siglip2_text_desc",)),
+    ("SiglipBank", ("siglip2_text_bank",)),
+]
+# Machine of each distilled class, keyed on the GPU name in the run record (Colab
+# hostnames are random container ids). Short cell text and a light cell tint.
+MACHINES: dict[str, tuple[str, str]] = {
+    "NVIDIA GeForce RTX 3090 Ti": ("3090 Ti", "FFFFFF"),
+    "NVIDIA GeForce RTX 5070 Ti": ("5070 Ti", "E6F0FB"),
+    "NVIDIA GB10": ("GB10", "FDE9DD"),
+    "NVIDIA L4": ("L4", "E4F5EF"),
+    "NVIDIA A100-SXM4-40GB": ("A100", "ECE7FB"),
+}
+# Cross-machine check: MoCo-v3, no text, class 3, same seed, 300 steps, PNG pixels 0-255.
+XENV_DIFF: Path = ROOT / "outputs" / "smoke" / "gb10" / "xenv_pixel_diff.json"
+LOG_DIR: Path = ROOT / "outputs" / "logs"
+COMPARE_CLASSES: list[str] = ["nv", "vasc"]
+COMPARE_PER_CLASS: int = 5
 
 plt.rcParams.update(
     {
@@ -259,6 +426,9 @@ plt.rcParams.update(
 )
 
 missing: list[str] = []
+checks: list[
+    str
+] = []  # results that make a sentence of main.tex wrong; printed at the end
 
 
 def fmt(value: float, digits: int = 2) -> str:
@@ -266,7 +436,8 @@ def fmt(value: float, digits: int = 2) -> str:
 
 
 def pm(mean: float, std: float | None) -> str:
-    return fmt(mean) if std is None else f"{fmt(mean)} ± {fmt(std)}"
+    # Non-breaking spaces, so a mean and its std never split across lines.
+    return fmt(mean) if std is None else f"{fmt(mean)}~±~{fmt(std)}"
 
 
 def load_classes() -> list[dict]:
@@ -323,14 +494,33 @@ def metric(row: dict[str, str], name: str) -> tuple[float, float | None]:
     return float(row[f"{name}_mean"]), (float(std) if std else None)
 
 
+def printed(rows: dict[str, dict[str, str]], key: str, name: str) -> float:
+    """A run's mean as the tables print it (two decimals), so text and tables agree."""
+    return float(fmt(float(rows[key][f"{name}_mean"])))
+
+
+def pooled(
+    rows: dict[str, dict[str, str]], keys: list[str] | tuple[str, ...], name: str
+) -> tuple[float, float, float] | None:
+    """Mean of several runs' printed means, and their min and max; None if one is missing."""
+    if any(key not in rows for key in keys):
+        return None
+    means: list[float] = [printed(rows=rows, key=key, name=name) for key in keys]
+    return float(np.mean(means)), min(means), max(means)
+
+
 def random_pooled(
     rows: dict[str, dict[str, str]], name: str
 ) -> tuple[float, float, float] | None:
     """Mean of the three random sets' means, and the min and max of those means."""
-    if any(run.key not in rows for run in RANDOM_RUNS):
-        return None
-    means: list[float] = [float(rows[run.key][f"{name}_mean"]) for run in RANDOM_RUNS]
-    return float(np.mean(means)), min(means), max(means)
+    return pooled(rows=rows, keys=[run.key for run in RANDOM_RUNS], name=name)
+
+
+def run_name(run: Run) -> str:
+    """LaTeX name of a set of training images in the tables."""
+    if run.distill_seed is None:
+        return run.drift
+    return f"{run.drift}，蒸餾種子 {run.distill_seed}"
 
 
 def main_table(rows: dict[str, dict[str, str]], macros: list[str]) -> None:
@@ -345,17 +535,16 @@ def main_table(rows: dict[str, dict[str, str]], macros: list[str]) -> None:
         "val_balanced_accuracy": "ValBal",
     }
     lines: list[str] = [
-        r"\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{4.6cm} r r r c@{}}",
+        r"\begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X r r r@{}}",
         r"\toprule",
-        r" & & \multicolumn{2}{c}{測試集} & 驗證集 & \\",
+        r" & & \multicolumn{2}{c}{測試集} & 驗證集 \\",
         r"\cmidrule(lr){3-4}\cmidrule(lr){5-5}",
-        r"訓練影像 & 文字項 & balanced acc. & accuracy & balanced acc. & seed \\",
-        r"\midrule",
+        r"訓練影像 & 文字項 & balanced acc. & accuracy & balanced acc. \\",
     ]
 
     def run_line(run: Run) -> str:
         if run.key not in rows:
-            cells: list[str] = [PENDING_TEX] * 4
+            cells: list[str] = [PENDING_TEX] * 3
             stems: list[str] = [suffix[column] for column in columns]
             stems += [f"{stem}Mean" for stem in stems] + [
                 "Seeds",
@@ -377,7 +566,6 @@ def main_table(rows: dict[str, dict[str, str]], macros: list[str]) -> None:
                 macros.append(
                     rf"\newcommand{{\{run.macro}{suffix[column]}Mean}}{{{fmt(mean)}}}"
                 )
-            cells.append(row["seeds"])
             macros.append(rf"\newcommand{{\{run.macro}Seeds}}{{{row['seeds']}}}")
             macros.append(
                 rf"\newcommand{{\{run.macro}Epochs}}{{{int(row['epochs']):,}}}"
@@ -385,175 +573,457 @@ def main_table(rows: dict[str, dict[str, str]], macros: list[str]) -> None:
             macros.append(
                 rf"\newcommand{{\{run.macro}TrainImages}}{{{int(row['train_images']):,}}}"
             )
-        name: str = run.drift if run.group == "control" else f"蒸餾（{run.drift}）"
-        return " & ".join([name, run.text, *cells]) + r" \\"
+        return " & ".join([run_name(run=run), run.text, *cells]) + r" \\"
 
-    for run in RANDOM_RUNS:
-        lines.append(run_line(run=run))
-    pooled_means: list[str] = []
-    pooled_ranges: list[str] = []
-    for column in columns:
-        pooled = random_pooled(rows=rows, name=column)
-        if pooled is None:
-            pooled_means.append(PENDING_TEX)
-            pooled_ranges.append(PENDING_TEX)
-            macros.extend(
-                rf"\newcommand{{\Random{suffix[column]}{stat}}}{{{PENDING_TEX}}}"
-                for stat in ("Mean", "Min", "Max")
-            )
-            continue
-        mean, low, high = pooled
-        pooled_means.append(rf"\textbf{{{fmt(mean)}}}")
-        pooled_ranges.append(f"{fmt(low)}–{fmt(high)}")
-        macros.append(rf"\newcommand{{\Random{suffix[column]}Mean}}{{{fmt(mean)}}}")
-        macros.append(rf"\newcommand{{\Random{suffix[column]}Min}}{{{fmt(low)}}}")
-        macros.append(rf"\newcommand{{\Random{suffix[column]}Max}}{{{fmt(high)}}}")
-    lines.append(
-        r"\textbf{隨機挑選，三組平均} & — & "
-        + " & ".join(pooled_means)
-        + r" & 3 × 5 \\"
+    def pooled_lines(
+        keys: list[str] | tuple[str, ...], stem: str, title: str
+    ) -> list[str]:
+        """Bold mean row and range row of several runs; macros \\<stem><column>Mean, Min, Max."""
+        means: list[str] = []
+        ranges: list[str] = []
+        for column in columns:
+            result = pooled(rows=rows, keys=keys, name=column)
+            if result is None:
+                means.append(PENDING_TEX)
+                ranges.append(PENDING_TEX)
+                macros.extend(
+                    rf"\newcommand{{\{stem}{suffix[column]}{stat}}}{{{PENDING_TEX}}}"
+                    for stat in ("Mean", "Min", "Max")
+                )
+                continue
+            mean, low, high = result
+            means.append(rf"\textbf{{{fmt(mean)}}}")
+            ranges.append(f"{fmt(low)}–{fmt(high)}")
+            macros.append(rf"\newcommand{{\{stem}{suffix[column]}Mean}}{{{fmt(mean)}}}")
+            macros.append(rf"\newcommand{{\{stem}{suffix[column]}Min}}{{{fmt(low)}}}")
+            macros.append(rf"\newcommand{{\{stem}{suffix[column]}Max}}{{{fmt(high)}}}")
+        return [
+            rf"\textbf{{{title}}} & — & " + " & ".join(means) + r" \\",
+            r"\quad 平均的範圍 & — & " + " & ".join(ranges) + r" \\",
+        ]
+
+    def header(title: str) -> list[str]:
+        return [
+            r"\midrule",
+            rf"\multicolumn{{5}}{{@{{}}l}}{{\color{{muted}}{title}}} \\",
+        ]
+
+    lines += header(title="對照：真實影像")
+    lines += [run_line(run=run) for run in RANDOM_RUNS]
+    lines += pooled_lines(
+        keys=[run.key for run in RANDOM_RUNS],
+        stem="Random",
+        title="隨機挑選，三組平均",
     )
-    lines.append(r"\quad 三組平均的範圍 & — & " + " & ".join(pooled_ranges) + r" & \\")
     lines.append(run_line(run=FULL_RUN))
-    for group in ("encoder", "text", "old_text"):
-        lines.append(r"\midrule")
+    for group in ("encoder", "moco_rerun", "text", "old_text"):
+        lines += header(title=GROUP_TITLES[group])
         lines += [run_line(run=run) for run in DISTILLED_RUNS if run.group == group]
+        if group == "moco_rerun":
+            lines += pooled_lines(
+                keys=BASE_ARM.runs,
+                stem=BASE_ARM.stem,
+                title="MoCo-v3，三次平均",
+            )
     lines += [r"\bottomrule", r"\end{tabularx}"]
     (TABLE_DIR / "main_results.tex").write_text("\n".join(lines) + "\n")
 
 
-def recall_figure(summaries: dict[str, dict], classes: list[dict]) -> None:
-    order: list[dict] = sorted(classes, key=lambda item: -item["counts"]["train"])
-    names: list[str] = [item["short_name"] for item in order]
-    panels: list[tuple[str, list[Run]]] = [
-        (
-            "(a) encoder comparison, no text term. Marker: mean of 5 training seeds; bar: min to max",
-            [run for run in DISTILLED_RUNS if run.group == "encoder"],
-        ),
-        (
-            "(b) text term, MoCo-v3 drifting",
-            [
-                RUN_BY_KEY["mocov3_text_eg2_desc"],
-                RUN_BY_KEY["mocov3_noise_ipc10"],
-                RUN_BY_KEY["mocov3_text_siglip2_desc"],
-            ],
-        ),
+def class_order(classes: list[dict]) -> list[str]:
+    """Class short names from the largest to the smallest training class."""
+    return [
+        item["short_name"]
+        for item in sorted(classes, key=lambda item: -item["counts"]["train"])
     ]
-    figure, axes = plt.subplots(nrows=2, ncols=1, figsize=(TEXT_WIDTH, 3.8))
+
+
+def recall_axis(axis: plt.Axes, classes: list[dict], title: str) -> None:
+    """Ticks, limits and labels shared by the per-class recall panels."""
     counts: dict[str, int] = {
-        item["short_name"]: item["counts"]["train"] for item in order
+        item["short_name"]: item["counts"]["train"] for item in classes
     }
-    have_random: bool = all(run.key in summaries for run in RANDOM_RUNS)
-    for axis, (title, runs) in zip(axes, panels, strict=True):
-        for index, name in enumerate(names):
-            if have_random:
-                set_means: list[float] = [
-                    summaries[run.key]["test"][f"recall/{name}"]["mean"]
-                    for run in RANDOM_RUNS
-                ]
-                axis.add_patch(
-                    Rectangle(
-                        xy=(index - 0.42, min(set_means)),
-                        width=0.84,
-                        height=max(set_means) - min(set_means),
-                        facecolor=RANDOM_FILL,
-                        edgecolor="none",
-                        zorder=1,
-                    )
-                )
-                axis.plot(
-                    [index - 0.42, index + 0.42],
-                    [np.mean(set_means)] * 2,
-                    color=INK_SECONDARY,
-                    linewidth=0.9,
-                    zorder=2,
-                )
-            if FULL_RUN.key in summaries:
-                full_mean: float = summaries[FULL_RUN.key]["test"][f"recall/{name}"][
-                    "mean"
-                ]
-                axis.plot(
-                    [index - 0.42, index + 0.42],
-                    [full_mean] * 2,
-                    color=INK,
-                    linewidth=0.9,
-                    linestyle=(0, (3, 2)),
-                    zorder=2,
-                )
-        offsets: np.ndarray = np.linspace(-0.27, 0.27, num=len(runs))
-        for offset, run in zip(offsets, runs, strict=True):
-            if run.key not in summaries:
-                axis.plot(
-                    [],
-                    [],
-                    color=run.color,
-                    marker=run.marker,
-                    linestyle="none",
-                    markersize=5.5 if run.marker in "^vP" else 4.5,
-                    label=f"{run.label} (pending)",
-                )
-                continue
-            for index, name in enumerate(names):
-                values: list[float] = summaries[run.key]["test"][f"recall/{name}"][
-                    "values"
-                ]
-                axis.plot(
-                    [index + offset] * 2,
-                    [min(values), max(values)],
-                    color=run.color,
-                    linewidth=1.0,
-                    zorder=3,
-                )
-            axis.plot(
-                [index + offset for index in range(len(names))],
-                [
-                    summaries[run.key]["test"][f"recall/{name}"]["mean"]
-                    for name in names
-                ],
-                color=run.color,
-                marker=run.marker,
-                linestyle="none",
-                markersize=5.5 if run.marker in "^vP" else 4.5,
-                markeredgecolor="white",
-                markeredgewidth=0.6,
-                zorder=4,
-                label=run.label,
-            )
+    names: list[str] = class_order(classes=classes)
+    axis.set_ylim(0, 100)
+    axis.set_xlim(-0.55, len(names) - 0.45)
+    axis.set_xticks(range(len(names)))
+    axis.set_xticklabels([f"{name}\n{counts[name]:,}" for name in names])
+    axis.set_xlabel("class, with its number of training images", labelpad=2)
+    axis.set_ylabel("test recall (%)")
+    axis.set_title(title, loc="left")
+    axis.grid(axis="x", visible=False)
+    axis.legend(
+        loc="upper left",
+        bbox_to_anchor=(1.01, 1.0),
+        handletextpad=0.5,
+        borderaxespad=0,
+        labelspacing=0.6,
+    )
+
+
+def recall_band(
+    axis: plt.Axes,
+    summaries: dict[str, dict],
+    names: list[str],
+    keys: list[str] | tuple[str, ...],
+    color: str,
+    label: str,
+) -> None:
+    """Per class: a band from the lowest to the highest run mean, and a line at their mean."""
+    if any(key not in summaries for key in keys):
+        return
+    for index, name in enumerate(names):
+        means: list[float] = [
+            summaries[key]["test"][f"recall/{name}"]["mean"] for key in keys
+        ]
         axis.add_patch(
             Rectangle(
-                xy=(0, 0),
-                width=0,
-                height=0,
-                facecolor=RANDOM_FILL,
-                label="random real images:\nrange of the 3 sets, line = mean",
+                xy=(index - 0.42, min(means)),
+                width=0.84,
+                height=max(means) - min(means),
+                facecolor=color,
+                edgecolor="none",
+                zorder=1,
             )
         )
         axis.plot(
-            [],
-            [],
-            color=INK,
+            [index - 0.42, index + 0.42],
+            [np.mean(means)] * 2,
+            color=INK_SECONDARY,
             linewidth=0.9,
-            linestyle=(0, (3, 2)),
-            label="full training data"
-            + ("" if FULL_RUN.key in summaries else " (pending)"),
+            zorder=2,
         )
-        axis.set_ylim(0, 100)
-        axis.set_xlim(-0.55, len(names) - 0.45)
-        axis.set_xticks(range(len(names)))
-        axis.set_xticklabels([f"{name}\n{counts[name]:,}" for name in names])
-        axis.set_xlabel("class, with its number of training images", labelpad=2)
-        axis.set_ylabel("test recall (%)")
-        axis.set_title(title, loc="left")
-        axis.grid(axis="x", visible=False)
-        axis.legend(
-            loc="upper left",
-            bbox_to_anchor=(1.01, 1.0),
-            handletextpad=0.5,
-            borderaxespad=0,
-            labelspacing=0.6,
+    axis.add_patch(
+        Rectangle(xy=(0, 0), width=0, height=0, facecolor=color, label=label)
+    )
+
+
+def recall_figure(summaries: dict[str, dict], classes: list[dict]) -> None:
+    """Per-class test recall of the encoders without text, against random selection."""
+    names: list[str] = class_order(classes=classes)
+    runs: list[Run] = [run for run in DISTILLED_RUNS if run.group == "encoder"]
+    figure, axis = plt.subplots(figsize=(TEXT_WIDTH, 2.05))
+    recall_band(
+        axis=axis,
+        summaries=summaries,
+        names=names,
+        keys=[run.key for run in RANDOM_RUNS],
+        color=RANDOM_FILL,
+        label="random real images:\nrange of the 3 sets, line = mean",
+    )
+    if FULL_RUN.key in summaries:
+        for index, name in enumerate(names):
+            axis.plot(
+                [index - 0.42, index + 0.42],
+                [summaries[FULL_RUN.key]["test"][f"recall/{name}"]["mean"]] * 2,
+                color=INK,
+                linewidth=0.9,
+                linestyle=(0, (3, 2)),
+                zorder=2,
+            )
+    axis.plot(
+        [],
+        [],
+        color=INK,
+        linewidth=0.9,
+        linestyle=(0, (3, 2)),
+        label="full training data"
+        + ("" if FULL_RUN.key in summaries else " (pending)"),
+    )
+    offsets: np.ndarray = np.linspace(-0.27, 0.27, num=len(runs))
+    for offset, run in zip(offsets, runs, strict=True):
+        if run.key not in summaries:
+            axis.plot([], [], color=run.color, marker=run.marker, linestyle="none")
+            continue
+        for index, name in enumerate(names):
+            values: list[float] = summaries[run.key]["test"][f"recall/{name}"]["values"]
+            axis.plot(
+                [index + offset] * 2,
+                [min(values), max(values)],
+                color=run.color,
+                linewidth=1.0,
+                zorder=3,
+            )
+        axis.plot(
+            [index + offset for index in range(len(names))],
+            [summaries[run.key]["test"][f"recall/{name}"]["mean"] for name in names],
+            color=run.color,
+            marker=run.marker,
+            linestyle="none",
+            markersize=5.5 if run.marker in "^vP" else 4.5,
+            markeredgecolor="white",
+            markeredgewidth=0.6,
+            zorder=4,
+            label=run.label,
         )
-    figure.tight_layout(h_pad=1.0)
+    recall_axis(
+        axis=axis,
+        classes=classes,
+        title="Marker: mean of 5 training seeds; bar: min to max",
+    )
+    figure.tight_layout()
     figure.savefig(FIG_DIR / "recall.pdf")
+    plt.close(figure)
+
+
+def arm_runs(arm: Arm, summaries: dict[str, dict]) -> list[str]:
+    """Runs of a setting whose evaluation is done."""
+    return [key for key in arm.runs if key in summaries]
+
+
+def arm_label(arm: Arm, done: int) -> str:
+    """Figure label with the number of runs it pools; says so when a rerun is pending."""
+    label: str = f"{arm.label}\n({'mean of ' if done > 1 else ''}{done} run{'s' if done > 1 else ''}"
+    if done < len(arm.runs):
+        label += f", {len(arm.runs) - done} pending"
+    return label + ")"
+
+
+def recall_text_figure(summaries: dict[str, dict], classes: list[dict]) -> None:
+    """Per-class test recall of the text-term settings against the three no-text MoCo-v3 runs."""
+    names: list[str] = class_order(classes=classes)
+    arms: list[Arm] = TEXT_ARMS
+    figure, axis = plt.subplots(figsize=(TEXT_WIDTH, 2.05))
+    recall_band(
+        axis=axis,
+        summaries=summaries,
+        names=names,
+        keys=BASE_ARM.runs,
+        color="#cfeee6",
+        label="MoCo-v3, no text:\nrange of the 3 runs, line = mean",
+    )
+    offsets: np.ndarray = np.linspace(-0.22, 0.22, num=len(arms))
+    for offset, arm in zip(offsets, arms, strict=True):
+        keys: list[str] = arm_runs(arm=arm, summaries=summaries)
+        if not keys:
+            axis.plot(
+                [],
+                [],
+                color=arm.color,
+                marker=arm.marker,
+                linestyle="none",
+                label=f"{arm.label}\n(pending)",
+            )
+            continue
+        means: np.ndarray = np.array(
+            [
+                [summaries[key]["test"][f"recall/{name}"]["mean"] for name in names]
+                for key in keys
+            ]
+        )
+        if len(keys) > 1:
+            for index in range(len(names)):
+                axis.plot(
+                    [index + offset] * 2,
+                    [means[:, index].min(), means[:, index].max()],
+                    color=arm.color,
+                    linewidth=1.0,
+                    zorder=3,
+                )
+        axis.plot(
+            [index + offset for index in range(len(names))],
+            means.mean(axis=0),
+            color=arm.color,
+            marker=arm.marker,
+            linestyle="none",
+            markersize=5.5 if arm.marker in "^vP" else 4.5,
+            markeredgecolor="white",
+            markeredgewidth=0.6,
+            zorder=4,
+            label=arm_label(arm=arm, done=len(keys)),
+        )
+    recall_axis(
+        axis=axis,
+        classes=classes,
+        title="Marker: mean over runs of the 5-seed mean; bar: lowest to highest run",
+    )
+    figure.tight_layout()
+    figure.savefig(FIG_DIR / "recall_text.pdf")
+    plt.close(figure)
+
+
+def text_band_figure(summaries: dict[str, dict]) -> None:
+    """Test balanced accuracy of every run of the text-term settings, against the
+    band of the three no-text MoCo-v3 runs. Error bar: std over training seeds."""
+    rows: list[tuple[str, tuple[str, ...], str, str]] = [
+        (
+            "random real images",
+            tuple(run.key for run in RANDOM_RUNS),
+            INK_SECONDARY,
+            "o",
+        ),
+        ("MoCo-v3, no text", BASE_ARM.runs, BASE_ARM.color, BASE_ARM.marker),
+        *[(arm.label, arm.runs, arm.color, arm.marker) for arm in TEXT_ARMS],
+    ]
+    figure, axis = plt.subplots(figsize=(TEXT_WIDTH, 2.25))
+    if all(key in summaries for key in BASE_ARM.runs):
+        means: list[float] = [
+            summaries[key]["test"]["balanced_accuracy"]["mean"] for key in BASE_ARM.runs
+        ]
+        axis.axvspan(min(means), max(means), color="#cfeee6", zorder=0, linewidth=0)
+        axis.axvline(
+            float(np.mean(means)),
+            color=AQUA,
+            linewidth=0.8,
+            linestyle=(0, (3, 2)),
+            zorder=1,
+        )
+        axis.text(
+            x=float(np.mean(means)),
+            y=-0.75,
+            s="band: lowest to highest no-text MoCo-v3 run; dashed: their mean",
+            ha="center",
+            va="bottom",
+            fontsize=6.5,
+            color=INK_SECONDARY,
+        )
+    pending_x: float = 44.6
+    for row, (label, keys, color, marker) in enumerate(rows):
+        spread: np.ndarray = (
+            np.linspace(-0.18, 0.18, num=len(keys)) if len(keys) > 1 else np.zeros(1)
+        )
+        for position, key in zip(spread, keys, strict=True):
+            run: Run = RUN_BY_KEY[key]
+            if key not in summaries:
+                axis.text(
+                    x=pending_x,
+                    y=row + position,
+                    s=f"pending: {'rerun, seed ' + str(run.distill_seed) if run.distill_seed else 'not evaluated yet'}",
+                    ha="left",
+                    va="center",
+                    fontsize=6.5,
+                    color="#c0392b",
+                )
+                continue
+            result: dict = summaries[key]["test"]["balanced_accuracy"]
+            rerun: bool = run.distill_seed is not None
+            axis.errorbar(
+                x=result["mean"],
+                y=row + position,
+                xerr=result["std"],
+                color=color,
+                marker=marker,
+                markersize=5.0 if marker in "^vP" else 4.2,
+                markerfacecolor="white" if rerun else color,
+                markeredgecolor=color,
+                markeredgewidth=0.9,
+                elinewidth=0.8,
+                capsize=0,
+                linestyle="none",
+                zorder=3,
+            )
+    axis.set_yticks(range(len(rows)))
+    axis.set_yticklabels([row[0] for row in rows])
+    axis.set_ylim(len(rows) - 0.5, -0.8)
+    axis.set_xlim(34.5, 52.5)
+    axis.set_xlabel("test balanced accuracy (%), mean ± std over 5 training seeds")
+    axis.grid(axis="y", visible=False)
+    # No legend: filled marker = default distillation seed, hollow = rerun (in the caption).
+    figure.tight_layout()
+    figure.savefig(FIG_DIR / "text_band.pdf")
+    plt.close(figure)
+
+
+def pooled_confusion(keys: list[str] | tuple[str, ...]) -> np.ndarray | None:
+    """Sum of the test confusion matrices (rows true, columns predicted) over every
+    training seed of every listed run; None if a run has no summary yet."""
+    if any(not (EVAL_DIR / key / "summary.json").exists() for key in keys):
+        return None
+    matrices: list[np.ndarray] = [
+        np.array(json.loads(path.read_text())["test"]["confusion_matrix"])
+        for key in keys
+        for path in sorted((EVAL_DIR / key).glob("seed*.json"))
+    ]
+    return np.sum(matrices, axis=0)
+
+
+def confusion_figure(classes: list[dict], summaries: dict[str, dict]) -> None:
+    """Row-normalized test confusion of the no-text MoCo-v3 runs, and each text-term
+    setting minus it, in percentage points."""
+    by_label: list[str] = [
+        item["short_name"] for item in sorted(classes, key=lambda item: item["label"])
+    ]
+    names: list[str] = class_order(classes=classes)
+    order: list[int] = [by_label.index(name) for name in names]
+
+    def normalized(keys: list[str] | tuple[str, ...]) -> np.ndarray | None:
+        total: np.ndarray | None = pooled_confusion(keys=keys)
+        if total is None:
+            return None
+        total = total[np.ix_(order, order)]
+        return 100 * total / total.sum(axis=1, keepdims=True)
+
+    base: np.ndarray | None = normalized(keys=BASE_ARM.runs)
+    arms: list[Arm] = TEXT_ARMS
+    figure, axes = plt.subplots(
+        nrows=1, ncols=1 + len(arms), figsize=(TEXT_WIDTH, 2.05)
+    )
+    panels: list[tuple[str, np.ndarray | None, bool]] = [
+        ("(a) MoCo-v3, no text\n(3 runs pooled), row %", base, False)
+    ]
+    for letter, arm in zip("bcde", arms, strict=True):
+        keys: list[str] = arm_runs(arm=arm, summaries=summaries)
+        matrix: np.ndarray | None = normalized(keys=keys) if keys else None
+        runs: str = (
+            f"({len(keys)} run{'s' if len(keys) > 1 else ''}) minus (a)"
+            if keys
+            else "minus (a)"
+        )
+        panels.append(
+            (
+                f"({letter}) {arm.label.removeprefix('+ ').replace(', ', ',\n')}\n{runs}",
+                None if matrix is None or base is None else matrix - base,
+                True,
+            )
+        )
+    for axis, (title, matrix, difference) in zip(axes, panels, strict=True):
+        axis.set_title(title, loc="left", fontsize=6.5)
+        axis.set_xticks(range(len(names)))
+        axis.set_yticks(range(len(names)))
+        axis.set_xticklabels(names, rotation=90, fontsize=6)
+        axis.set_yticklabels(names if axis is axes[0] else [], fontsize=6)
+        axis.tick_params(length=0, pad=1.5)
+        axis.grid(visible=False)
+        for spine in axis.spines.values():
+            spine.set_visible(False)
+        if matrix is None:
+            # Empty image keeps the panel the same size as the others.
+            axis.imshow(np.full((len(names), len(names)), np.nan), cmap="Blues")
+            axis.text(
+                x=3,
+                y=3,
+                s="pending",
+                ha="center",
+                va="center",
+                fontsize=7,
+                color="#c0392b",
+            )
+            axis.set_xlim(-0.5, 6.5)
+            axis.set_ylim(6.5, -0.5)
+            continue
+        if difference:
+            axis.imshow(matrix, cmap="RdBu_r", vmin=-20, vmax=20)
+        else:
+            axis.imshow(matrix, cmap="Blues", vmin=0, vmax=100)
+        for row in range(len(names)):
+            for column in range(len(names)):
+                value: float = matrix[row, column]
+                if difference and abs(value) < 5:
+                    continue
+                dark: bool = abs(value) > 14 if difference else value > 55
+                axis.text(
+                    x=column,
+                    y=row,
+                    s=f"{value:+.0f}" if difference else f"{value:.0f}",
+                    ha="center",
+                    va="center",
+                    fontsize=5.2,
+                    color="white" if dark else INK,
+                )
+    axes[0].set_ylabel("true class", fontsize=6.5, labelpad=1)
+    for axis in axes:
+        axis.set_xlabel("predicted", fontsize=6.5, labelpad=1)
+    figure.tight_layout(w_pad=0.6)
+    figure.savefig(FIG_DIR / "confusion.pdf")
     plt.close(figure)
 
 
@@ -698,42 +1168,63 @@ def grid_figure(run: Run, classes_by_name: dict[str, dict]) -> bool:
     return True
 
 
-def compare_figure(name: str, classes_by_name: dict[str, dict]) -> None:
-    """One class: 10 real images, then every run's 10 synthetic images (pending rows stay grey)."""
-    info: dict = classes_by_name[name]
+def compare_figure(classes_by_name: dict[str, dict]) -> None:
+    """Real images, then one row per setting: the first COMPARE_PER_CLASS synthetic
+    images of each class in COMPARE_CLASSES side by side (pending cells stay grey)."""
+    labels: list[int] = [classes_by_name[name]["label"] for name in COMPARE_CLASSES]
+    count: int = COMPARE_PER_CLASS
+
+    def images(run_key: str) -> tuple[bool, list[np.ndarray | None]]:
+        cells: list[np.ndarray | None] = []
+        done: bool = True
+        for label in labels:
+            if run_key.startswith("random") or class_done(run_key=run_key, label=label):
+                cells += thumbs(
+                    folder=DISTILLED_DIR / run_key / f"{label:04d}", count=count
+                )
+            else:
+                cells += [None] * count
+                done = False
+        return done, cells
+
     rows: list[tuple[str, bool, list[np.ndarray | None]]] = [
-        (
-            "real, random set s0",
-            True,
-            list(
-                thumbs(
-                    folder=DISTILLED_DIR / "random_ipc10_s0" / f"{info['label']:04d}",
-                    count=10,
-                )
-            ),
-        )
+        ("real, random set s0", *images(run_key="random_ipc10_s0"))
     ]
-    for run in DISTILLED_RUNS:
-        if class_done(run_key=run.key, label=info["label"]):
-            rows.append(
-                (
-                    run.label,
-                    True,
-                    list(
-                        thumbs(
-                            folder=DISTILLED_DIR / run.key / f"{info['label']:04d}",
-                            count=10,
+    rows += [
+        (run.label, *images(run_key=run.key)) for run in DISTILLED_RUNS if run.compare
+    ]
+    gap: float = 0.35
+    width: float = count * len(labels) + gap * (len(labels) - 1)
+    label_width: float = 2.7  # cells reserved left of the images for the row labels
+    header: float = 0.45  # cells reserved above the images for the class names
+    cell_inches: float = TEXT_WIDTH / (width + label_width)
+    figure, axis = plt.subplots(
+        figsize=(TEXT_WIDTH, cell_inches * (len(rows) + header) + 0.02)
+    )
+    for row, (label, done, cells) in enumerate(rows):
+        for block in range(len(labels)):
+            block_cells: list[np.ndarray | None] = cells[
+                block * count : (block + 1) * count
+            ]
+            offset: float = block * (count + gap)
+            for column, image in enumerate(block_cells):
+                x: float = offset + column
+                if image is None:
+                    axis.add_patch(
+                        Rectangle(
+                            xy=(x + 0.03, row + 0.03),
+                            width=0.94,
+                            height=0.94,
+                            facecolor="#f2f1ee",
+                            edgecolor="none",
                         )
-                    ),
+                    )
+                    continue
+                axis.imshow(
+                    image,
+                    extent=(x + 0.03, x + 0.97, row + 0.97, row + 0.03),
+                    interpolation="none",
                 )
-            )
-        else:
-            rows.append((run.label, False, [None] * 10))
-    label_width: float = 2.3  # cells reserved left of the images for the row labels
-    cell_inches: float = TEXT_WIDTH / (10.1 + label_width)
-    figure, axis = plt.subplots(figsize=(TEXT_WIDTH, cell_inches * len(rows) + 0.02))
-    for row, (label, done, images) in enumerate(rows):
-        draw_row(axis=axis, images=images, row=row, gap_after=None)
         axis.text(
             x=-0.12,
             y=row + 0.5,
@@ -744,20 +1235,31 @@ def compare_figure(name: str, classes_by_name: dict[str, dict]) -> None:
         )
         if not done:
             axis.text(
-                x=5,
+                x=width / 2,
                 y=row + 0.5,
-                s="pending: class not distilled yet",
+                s="pending: not distilled yet",
                 ha="center",
                 va="center",
                 fontsize=7,
                 color="#c0392b",
             )
-    axis.set_xlim(-label_width, 10.1)
-    axis.set_ylim(len(rows), 0)
+    for block, name in enumerate(COMPARE_CLASSES):
+        info: dict = classes_by_name[name]
+        axis.text(
+            x=block * (count + gap) + count / 2,
+            y=-0.1,
+            s=f"{name} ({info['counts']['train']:,} training images), first {count} of 10",
+            ha="center",
+            va="bottom",
+            fontsize=7,
+            color=INK_SECONDARY,
+        )
+    axis.set_xlim(-label_width, width)
+    axis.set_ylim(len(rows), -header)
     axis.set_aspect("equal")
     axis.axis("off")
     figure.subplots_adjust(left=0, right=1, top=1, bottom=0)
-    figure.savefig(FIG_DIR / f"compare_{name}.pdf", dpi=300)
+    figure.savefig(FIG_DIR / "compare.pdf", dpi=300)
     plt.close(figure)
 
 
@@ -854,9 +1356,9 @@ def probe_table(macros: list[str]) -> None:
         lines.append(" & ".join([label, *cells]) + r" \\")
     lines += [r"\bottomrule", r"\end{tabularx}"]
     lines.append(
-        r"\par{\footnotesize 「—」：encoder 沒有文字端。「未做」：有文字端，但沒有做文字分析。「未量」：沒有量。"
+        r"\par\smallskip{\raggedright\footnotesize 「—」：encoder 沒有文字端。「未做」：有文字端，但沒有做文字分析。「未量」：這個預算沒有算這一欄。"
         + (r"† 來自短測試，沒有信賴區間。" if smoke_used else "")
-        + "}"
+        + r"\par}"
     )
     (TABLE_DIR / "probe.tex").write_text("\n".join(lines) + "\n")
 
@@ -865,8 +1367,8 @@ def imagenette_table(macros: list[str]) -> None:
     rows: list[tuple[str, str, str]] = [("論文", PAPER_IMAGENETTE, "—")]
     macros.append(rf"\newcommand{{\InetPaper}}{{{PAPER_IMAGENETTE}}}")
     for folder, label, stem in (
-        ("official_dinov3_noise_ipc10", "官方釋出的蒸餾影像，我們評估", "InetOfficial"),
-        ("own_dinov3_noise_ipc10", "我們自己蒸餾、自己評估", "InetOwn"),
+        ("official_dinov3_noise_ipc10", "官方釋出的影像", "InetOfficial"),
+        ("own_dinov3_noise_ipc10", "自己蒸餾的影像", "InetOwn"),
     ):
         paths: list[Path] = [
             IMAGENETTE_EVAL_DIR / folder / f"hard_seed{seed}.json"
@@ -886,19 +1388,20 @@ def imagenette_table(macros: list[str]) -> None:
         rows.append((label, mean, "、".join(fmt(value) for value in values)))
         macros.append(rf"\newcommand{{\{stem}}}{{{mean}}}")
     lines: list[str] = [
-        r"\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X r r@{}}",
+        r"\begin{tabular}{@{}l r r@{}}",
         r"\toprule",
-        r"影像 & top-1（\%） & seed 42、43、44 \\",
+        r"影像 & top-1（\%） & 訓練種子 42、43、44 \\",
         r"\midrule",
         *[" & ".join(row) + r" \\" for row in rows],
         r"\bottomrule",
-        r"\end{tabularx}",
+        r"\end{tabular}",
     ]
     (TABLE_DIR / "imagenette.tex").write_text("\n".join(lines) + "\n")
 
 
-def cost_table(classes: list[dict]) -> None:
-    """Per run and GPU: wall time per class and peak memory, nv apart; resumed classes have no time."""
+def cost_table(classes: list[dict], macros: list[str]) -> None:
+    """Per run and GPU: wall time per class and peak memory, nv apart; resumed classes have no time.
+    Minutes on the local RTX 3090 Ti also go to macros \\Cost<run>NvMin and \\Cost<run>OtherMin."""
     nv_label: int = next(
         item["label"] for item in classes if item["short_name"] == "nv"
     )
@@ -912,7 +1415,9 @@ def cost_table(classes: list[dict]) -> None:
         r"\midrule",
     ]
     for group in ("encoder", "text", "old_text"):
-        for run in (run for run in DISTILLED_RUNS if run.group == group):
+        for run in (
+            run for run in DISTILLED_RUNS if run.group == group and run.compare
+        ):
             records: list[dict] = [
                 entry
                 | {
@@ -967,6 +1472,12 @@ def cost_table(classes: list[dict]) -> None:
                 ]
                 lines.append(" & ".join(cells) + r" \\")
                 name = ""
+                if gpu == "RTX 3090 Ti":
+                    for stem, times in (("Nv", nv_time), ("Other", other_time)):
+                        if times:
+                            macros.append(
+                                rf"\newcommand{{\Cost{run.macro}{stem}Min}}{{{fmt(float(np.mean(times)), digits=1)}}}"
+                            )
             done: int = sum(
                 class_done(run_key=run.key, label=item["label"]) for item in classes
             )
@@ -979,9 +1490,119 @@ def cost_table(classes: list[dict]) -> None:
     lines.append(r"\end{tabularx}")
     if any_resumed:
         lines.append(
-            r"\par{\footnotesize * 有類別從 checkpoint 續跑，那一類的時間不完整，不算進平均。}"
+            r"\par\smallskip{\raggedright\footnotesize * 有類別從 checkpoint 續跑，那一類的時間不完整，不算進平均。\par}"
         )
     (TABLE_DIR / "cost.tex").write_text("\n".join(lines) + "\n")
+
+
+def class_machines(run: Run) -> dict[int, set[str]]:
+    """GPU of every class a run distilled, from its run records (one record per call;
+    a record may list no class if the call stopped early)."""
+    machines: dict[int, set[str]] = {}
+    for path in sorted((DISTILLED_DIR / run.key).glob("run-*.json")):
+        record: dict = json.loads(path.read_text())
+        assert record["args"]["seed"] == run.distill_seed, (path, run.distill_seed)
+        for entry in record["classes"]:
+            if not entry["skipped_already_done"]:
+                machines.setdefault(entry["class_idx"], set()).add(record["gpu"])
+    return machines
+
+
+def machine_table(classes: list[dict], macros: list[str]) -> None:
+    """Per run and class: the GPU that distilled it. Different machines do not follow
+    the same trajectory, so this is part of every comparison between runs."""
+    names: list[str] = class_order(classes=classes)
+    label_of: dict[str, int] = {item["short_name"]: item["label"] for item in classes}
+    lines: list[str] = [
+        r"\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X "
+        + " ".join(["c"] * len(names))
+        + "@{}}",
+        r"\toprule",
+        "蒸餾設定 & " + " & ".join(names) + r" \\",
+    ]
+    by_run: dict[str, dict[int, set[str]]] = {}
+    for group in ("encoder", "moco_rerun", "text", "old_text"):
+        lines += [
+            r"\midrule",
+            rf"\multicolumn{{{len(names) + 1}}}{{@{{}}l}}{{\color{{muted}}{GROUP_TITLES[group]}}} \\",
+        ]
+        for run in (run for run in DISTILLED_RUNS if run.group == group):
+            machines: dict[int, set[str]] = class_machines(run=run)
+            by_run[run.key] = machines
+            cells: list[str] = []
+            for name in names:
+                label: int = label_of[name]
+                if not class_done(run_key=run.key, label=label):
+                    cells.append(PENDING_TEX)
+                elif label not in machines:
+                    cells.append("?")
+                    missing.append(
+                        f"run record of {run.key} class {name} (machine table shows ?)"
+                    )
+                else:
+                    gpus: list[str] = sorted(machines[label])
+                    # An unlisted GPU shows its cleaned name without a tint.
+                    known: dict[str, tuple[str, str]] = {
+                        gpu: MACHINES.get(
+                            gpu,
+                            (
+                                gpu.replace("NVIDIA ", "").replace("GeForce ", ""),
+                                "FFFFFF",
+                            ),
+                        )
+                        for gpu in gpus
+                    }
+                    text: str = "/".join(known[gpu][0] for gpu in gpus)
+                    tint: str = known[gpus[0]][1] if len(gpus) == 1 else "FFFFFF"
+                    cells.append(
+                        text
+                        if tint == "FFFFFF"
+                        else rf"\cellcolor[HTML]{{{tint}}}{text}"
+                    )
+            name_cell: str = run_name(run=run) + (
+                "" if run.text == "無" else f" + {run.text}"
+            )
+            lines.append(" & ".join([name_cell, *cells]) + r" \\")
+    lines += [r"\bottomrule", r"\end{tabularx}"]
+    (TABLE_DIR / "machines.tex").write_text("\n".join(lines) + "\n")
+
+    # Classes on which two runs used different machines, for the text.
+    def differing(first: str, second: str) -> str:
+        if not by_run[first] or not by_run[second]:
+            return PENDING_TEX
+        return "、".join(
+            name
+            for name in names
+            if by_run[first].get(label_of[name]) != by_run[second].get(label_of[name])
+        )
+
+    for first, second, stem in (
+        ("mocov3_text_eg2_desc", "mocov3_noise_ipc10", "MachineDiffEgBase"),
+        ("mocov3_text_siglip2_desc", "mocov3_noise_ipc10", "MachineDiffSigBase"),
+        ("mocov3_noise_ipc10_seed100", "mocov3_noise_ipc10", "MachineDiffRerunBase"),
+    ):
+        macros.append(rf"\newcommand{{\{stem}}}{{{differing(first, second)}}}")
+    macros.append(rf"\newcommand{{\NumMachines}}{{{len(MACHINES)}}}")
+
+
+def log_start_cosine() -> dict[str, dict[int, float]]:
+    """Cosine of the text term at step 0, per run and class, from finished distillation
+    logs (a finished log names its run record)."""
+    found: dict[str, dict[int, float]] = {}
+    for path in sorted(LOG_DIR.rglob("*.log")):
+        text: str = path.read_text(errors="replace")
+        record: re.Match | None = re.search(
+            r"run record: outputs/dermamnist/(\w+)/run-", text
+        )
+        if record is None:
+            continue
+        for match in re.finditer(
+            r"\[class (\d+)\] step\s+0/\d+ text \|.*?\| cos ([\d.]+)", text
+        ):
+            found.setdefault(record.group(1), {})[int(match.group(1))] = float(
+                match.group(2)
+            )
+    return found
 
 
 def signed(value: float, digits: int = 1) -> str:
@@ -1063,8 +1684,13 @@ def prose_macros(
     else:
         for name in ("EgBudget", "TextViews", "TextWeight"):
             define(name=name, value=PENDING_TEX)
-    for record in records["mocov3_text_siglip2_desc"]:
-        assert eg_records and record["args"]["text_views"] == eg_args["text_views"]
+    # Every MoCo-v3 text-term run uses the same reduced setting as the main run.
+    for run in (run for run in DISTILLED_RUNS if run.group == "text"):
+        for record in records[run.key]:
+            assert eg_records and record["args"]["text_views"] == eg_args["text_views"]
+            assert record["args"]["text_weight"] == eg_args["text_weight"], run.key
+            if record["args"]["text_backbone"] == "embeddinggemma2":
+                assert record["args"]["text_soft_tokens"] == eg_args["text_soft_tokens"]
     probe: dict = json.loads(EG2_PROBE.read_text())
     define(name="EgDefaultBudget", value=str(probe["select_tokens"]))
     define(
@@ -1105,18 +1731,20 @@ def prose_macros(
     define(name="EvalSeedList", value=f"{min(dino['seeds'])}–{max(dino['seeds'])}")
     define(name="EvalEpochs", value=f"{dino['epochs']:,}")
     define(name="EvalSeconds", value=f"{dino['wall_seconds_mean']:.0f}")
-    pooled = random_pooled(rows=rows, name="test_balanced_accuracy")
+    random_test = random_pooled(rows=rows, name="test_balanced_accuracy")
     for run_key, stem in (
         ("dinov3_noise_ipc10", "Dino"),
         ("mocov3_noise_ipc10", "Moco"),
     ):
-        if pooled is None or run_key not in rows:
+        if random_test is None or run_key not in rows:
             define(name=f"{stem}MinusRandom", value=PENDING_TEX)
             continue
         define(
             name=f"{stem}MinusRandom",
             value=signed(
-                float(rows[run_key]["test_balanced_accuracy_mean"]) - pooled[0], 2
+                printed(rows=rows, key=run_key, name="test_balanced_accuracy")
+                - float(fmt(random_test[0])),
+                2,
             ),
         )
 
@@ -1128,18 +1756,39 @@ def prose_macros(
         ("siglip2_text_desc", "siglip2_noise_ipc10", "SiglipDescMinusSiglip"),
         ("siglip2_text_bank", "siglip2_noise_ipc10", "SiglipBankMinusSiglip"),
         ("mocov3_noise_ipc10", "dinov3_noise_ipc10", "MocoMinusDino"),
+        ("clip_noise_ipc10", "siglip2_noise_ipc10", "ClipMinusSiglip"),
+        (
+            "mocov3_text_eg2_desc",
+            "mocov3_text_siglip2_desc_seed100",
+            "MocoEgMinusMocoSiglipRerun",
+        ),
+        (
+            "mocov3_text_siglip2_desc_decay",
+            "mocov3_text_siglip2_desc",
+            "MocoSiglipDecayMinusMocoSiglip",
+        ),
+        (
+            "mocov3_text_siglip2_desc_decay",
+            "mocov3_text_siglip2_desc_seed100",
+            "MocoSiglipDecayMinusMocoSiglipRerun",
+        ),
+        (
+            "mocov3_text_siglip2_bank",
+            "mocov3_text_siglip2_desc",
+            "MocoBankMinusMocoSiglip",
+        ),
     ):
+        # <stem>Abs drops the sign, for sentences that say the direction in words;
+        # use it only for pairs whose results are final.
         if first_key not in rows or second_key not in rows:
             define(name=stem, value=PENDING_TEX)
+            define(name=f"{stem}Abs", value=PENDING_TEX)
             continue
-        define(
-            name=stem,
-            value=signed(
-                float(rows[first_key]["test_balanced_accuracy_mean"])
-                - float(rows[second_key]["test_balanced_accuracy_mean"]),
-                2,
-            ),
-        )
+        difference: float = printed(
+            rows=rows, key=first_key, name="test_balanced_accuracy"
+        ) - printed(rows=rows, key=second_key, name="test_balanced_accuracy")
+        define(name=stem, value=signed(difference, 2))
+        define(name=f"{stem}Abs", value=fmt(abs(difference)))
 
     # Same-config rerun of one evaluation.
     first, second = (json.loads(path.read_text()) for path in RERUN_PAIR)
@@ -1190,16 +1839,22 @@ def prose_macros(
         (bal_low, bal_high), (auroc_low, auroc_high) = intervals[f"text {source}"]
         define(name=f"ProbeEg{stem}BalAcc", value=fmt(eg["balanced_accuracy"], 1))
         define(name=f"ProbeSiglip{stem}BalAcc", value=fmt(sig["balanced_accuracy"], 1))
+        # Differences of the printed (one-decimal) values, so they add up on the page.
         define(
             name=f"Probe{stem}BalDiff",
-            value=signed(eg["balanced_accuracy"] - sig["balanced_accuracy"]),
+            value=signed(
+                float(fmt(eg["balanced_accuracy"], 1))
+                - float(fmt(sig["balanced_accuracy"], 1))
+            ),
         )
         define(
             name=f"Probe{stem}BalCi", value=f"{signed(bal_low)} 到 {signed(bal_high)}"
         )
         define(
             name=f"Probe{stem}AurocDiff",
-            value=signed(eg["mean_auroc"] - sig["mean_auroc"]),
+            value=signed(
+                float(fmt(eg["mean_auroc"], 1)) - float(fmt(sig["mean_auroc"], 1))
+            ),
         )
         define(
             name=f"Probe{stem}AurocCi",
@@ -1223,17 +1878,27 @@ def prose_macros(
             value=f"{smoke_auroc[f't{low_budget}_descriptions']['auroc'][index]:.0f}",
         )
     separability: dict = probe["separability"]
-    linear_diff: float = (
-        separability[f"embeddinggemma2_t{probe['select_tokens']}"]["linear_probe"][
-            "balanced_accuracy"
-        ]
-        - separability["siglip2"]["linear_probe"]["balanced_accuracy"]
-    )
+    linear_diff: float = float(
+        fmt(
+            separability[f"embeddinggemma2_t{probe['select_tokens']}"]["linear_probe"][
+                "balanced_accuracy"
+            ],
+            1,
+        )
+    ) - float(fmt(separability["siglip2"]["linear_probe"]["balanced_accuracy"], 1))
     (linear_low, linear_high), _ = intervals["probe vs siglip2"]
     define(name="ProbeLinearDiff", value=signed(linear_diff))
     define(name="ProbeLinearCi", value=f"{signed(linear_low)} 到 {signed(linear_high)}")
     q4_encoders: dict = json.loads(TEXT_PROBE_Q4.read_text())["encoders"]
-    define(name="ProbeTrainImages", value=f"{q4_encoders['dinov3']['n_train']:,}")
+    # Every probed encoder used the same capped training subset.
+    caps: set[tuple[int, int]] = {
+        (entry["n_train"], entry["train_max_per_class"])
+        for entry in [*separability.values(), *q4_encoders.values()]
+    }
+    assert len(caps) == 1, caps
+    train_images, max_per_class = caps.pop()
+    define(name="ProbeTrainImages", value=f"{train_images:,}")
+    define(name="ProbeMaxPerClass", value=str(max_per_class))
     bank: dict = q4_encoders["siglip2"]["image_bank_max"]
     define(name="ProxySiglipThirty", value=fmt(bank["30"]["mean_auroc_mean"], 1))
     define(name="ProxySiglipFour", value=fmt(bank["4"]["mean_auroc_mean"], 1))
@@ -1325,14 +1990,329 @@ def prose_macros(
     )
     define(name="InetOwnDone", value=str(own))
 
-    # Caption note of the nv comparison figure: only while some run has no nv images yet.
-    nv_label: int = nv["label"]
+    # Caption note of the comparison figure: only while a row has no images yet.
     unfinished: bool = any(
-        not class_done(run_key=run.key, label=nv_label) for run in DISTILLED_RUNS
+        not class_done(run_key=run.key, label=item["label"])
+        for run in DISTILLED_RUNS
+        if run.compare
+        for item in classes
+        if item["short_name"] in COMPARE_CLASSES
     )
     define(
         name="ComparePendingNote",
         value="灰色列是還沒蒸餾完的實驗。" if unfinished else "",
+    )
+
+
+def relation_phrase(values: list[float], low: float, high: float) -> str:
+    """Where each value lies against a band [low, high], in words (Traditional Chinese)."""
+    words: list[str] = [
+        "低於基準最低的一次"
+        if value < low
+        else "高於基準最高的一次"
+        if value > high
+        else "在基準三次的範圍內"
+        for value in values
+    ]
+    if len(words) == 1:
+        return words[0]
+    if len(set(words)) == 1:
+        count: str = {2: "兩", 3: "三"}.get(len(words), str(len(words)))
+        return f"{count}次都{words[0]}"
+    return "、".join(f"第 {index + 1} 次{word}" for index, word in enumerate(words))
+
+
+def text_term_macros(
+    macros: list[str],
+    classes: list[dict],
+    summaries: dict[str, dict],
+    rows: dict[str, dict[str, str]],
+) -> None:
+    """Macros for the text-term comparison: per-setting pooling over distillation seeds,
+    signed differences to the no-text MoCo-v3 runs, relation phrases that stay true
+    once pending reruns arrive, pooled confusion, step-0 cosine, cross-machine check."""
+
+    def define(name: str, value: str) -> None:
+        macros.append(rf"\newcommand{{\{name}}}{{{value}}}")
+
+    macros.append("% Text-term comparison")
+    bal: str = "test_balanced_accuracy"
+    names: list[str] = class_order(classes=classes)
+
+    # \ifDone<macro> is true once a run's evaluation exists.
+    for run in ALL_EVAL_RUNS:
+        macros.append(rf"\newif\ifDone{run.macro}")
+        if run.key in rows:
+            macros.append(rf"\Done{run.macro}true")
+
+    base: tuple[float, float, float] | None = pooled(
+        rows=rows, keys=BASE_ARM.runs, name=bal
+    )
+    assert base is not None, "the no-text MoCo-v3 baseline runs are all needed"
+    base_mean: float = float(fmt(base[0]))
+    base_low: float = base[1]
+    base_high: float = base[2]
+    define(name="BaseRuns", value=str(len(BASE_ARM.runs)))
+    define(name="BaseSpread", value=fmt(base_high - base_low))
+    stds: list[float] = [float(rows[key][f"{bal}_std"]) for key in BASE_ARM.runs]
+    define(name="BaseStdMin", value=fmt(min(stds)))
+    define(name="BaseStdMax", value=fmt(max(stds)))
+
+    # Every run of the text-term group against the baseline mean and its lowest run.
+    for run in DISTILLED_RUNS:
+        if run.group != "text":
+            continue
+        if run.key not in rows:
+            for stem in ("MinusBase", "MinusBaseMin"):
+                define(name=f"{run.macro}{stem}", value=PENDING_TEX)
+                define(name=f"{run.macro}{stem}Abs", value=PENDING_TEX)
+            continue
+        value: float = printed(rows=rows, key=run.key, name=bal)
+        define(name=f"{run.macro}MinusBase", value=signed(value - base_mean, 2))
+        define(name=f"{run.macro}MinusBaseMin", value=signed(value - base_low, 2))
+        define(name=f"{run.macro}MinusBaseAbs", value=fmt(abs(value - base_mean)))
+        define(name=f"{run.macro}MinusBaseMinAbs", value=fmt(abs(value - base_low)))
+
+    # Settings pooled over their available runs.
+    arm_values: dict[str, list[float]] = {}
+    for arm in TEXT_ARMS:
+        keys: list[str] = [key for key in arm.runs if key in rows]
+        values: list[float] = [printed(rows=rows, key=key, name=bal) for key in keys]
+        arm_values[arm.stem] = values
+        define(name=f"{arm.stem}Runs", value=str(len(keys)))
+        # Number of runs behind a pooled number, on its own line of the key-number
+        # strip; a pending rerun is said on the page.
+        if 0 < len(keys) < len(arm.runs):
+            note: str = rf"\newline {len(keys)} 次，重跑待補"
+        elif len(keys) > 1:
+            note = rf"\newline {len(keys)} 次平均"
+        else:
+            note = ""
+        define(name=f"{arm.stem}RunsNote", value=note)
+        if not keys:
+            for stem in (
+                "TestBalMean",
+                "TestBalMin",
+                "TestBalMax",
+                "MinusBase",
+                "MinusBaseAbs",
+            ):
+                define(name=f"{arm.stem}{stem}", value=PENDING_TEX)
+            define(name=f"{arm.stem}RelBase", value=PENDING_TEX)
+            continue
+        mean: float = float(fmt(float(np.mean(values))))
+        define(name=f"{arm.stem}TestBalMean", value=fmt(mean))
+        define(name=f"{arm.stem}TestBalMin", value=fmt(min(values)))
+        define(name=f"{arm.stem}TestBalMax", value=fmt(max(values)))
+        define(name=f"{arm.stem}MinusBase", value=signed(mean - base_mean, 2))
+        define(name=f"{arm.stem}MinusBaseAbs", value=fmt(abs(mean - base_mean)))
+        define(
+            name=f"{arm.stem}RelBase",
+            value=relation_phrase(values=values, low=base_low, high=base_high),
+        )
+    eg: list[float] = arm_values["EgArm"]
+    sig: list[float] = arm_values["SigArm"]
+    define(
+        name="EgArmMinusSigArm",
+        value=signed(float(fmt(np.mean(eg))) - float(fmt(np.mean(sig))), 2),
+    )
+    if min(eg) > max(sig):
+        relation: str = "EmbeddingGemma 2 的每一次都高於 SigLIP 2 的每一次"
+    elif max(eg) < min(sig):
+        relation = "EmbeddingGemma 2 的每一次都低於 SigLIP 2 的每一次"
+    else:
+        relation = "EmbeddingGemma 2 和 SigLIP 2 的範圍重疊"
+    define(name="EgRelSig", value=relation)
+
+    # Headlines that hold only while no text-term run beats the baseline: a computed flag,
+    # so a pending run that lands above the band turns them red instead of staying wrong.
+    text_runs: list[str] = [
+        run.key for run in DISTILLED_RUNS if run.group == "text" and run.key in rows
+    ]
+    above: list[str] = [
+        key for key in text_runs if printed(rows=rows, key=key, name=bal) > base_high
+    ]
+    macros.append(r"\newif\ifTextBeatsBase")
+    if above:
+        macros.append(r"\TextBeatsBasetrue")
+        checks.append(
+            f"text-term runs above the highest no-text MoCo-v3 run: {', '.join(above)};"
+            " rewrite the headlines marked in red"
+        )
+    # The reversed bkl descriptions: does any EmbeddingGemma 2 run fall below the baseline on bkl?
+    low_bkl: list[str] = [
+        key
+        for key in ("mocov3_text_eg2_desc", "mocov3_text_eg2_desc_seed100")
+        if key in summaries
+        and summaries[key]["test"]["recall/bkl"]["mean"]
+        < min(summaries[k]["test"]["recall/bkl"]["mean"] for k in BASE_ARM.runs)
+    ]
+    macros.append(r"\newif\ifEgBklLow")
+    if low_bkl:
+        macros.append(r"\EgBklLowtrue")
+        checks.append(f"bkl recall below the baseline range: {', '.join(low_bkl)}")
+    # Image-only encoders: DINOv3 (one distillation) against the three MoCo-v3 runs.
+    define(
+        name="DinoMinusBaseMax",
+        value=signed(
+            printed(rows=rows, key="dinov3_noise_ipc10", name=bal) - base_high, 2
+        ),
+    )
+
+    # Old design (SigLIP 2 drifts and scores the text) against the baseline mean.
+    old: list[float] = [
+        printed(rows=rows, key=key, name=bal)
+        for key in ("siglip2_noise_ipc10", "siglip2_text_desc", "siglip2_text_bank")
+    ]
+    define(name="OldBelowBaseMin", value=fmt(base_mean - max(old)))
+    define(name="OldBelowBaseMax", value=fmt(base_mean - min(old)))
+    # Image-only encoders (DINOv3, all three MoCo-v3 runs) minus image-text encoders
+    # (SigLIP 2, CLIP): lowest and highest gap between any two of these runs.
+    image_only: list[float] = [
+        printed(rows=rows, key=key, name=bal)
+        for key in ("dinov3_noise_ipc10", *BASE_ARM.runs)
+    ]
+    image_text: list[float] = [
+        printed(rows=rows, key=key, name=bal)
+        for key in ("siglip2_noise_ipc10", "clip_noise_ipc10")
+    ]
+    define(name="EncGapMin", value=fmt(min(image_only) - max(image_text)))
+    define(name="EncGapMax", value=fmt(max(image_only) - min(image_text)))
+
+    # Per-class test recall pooled over the available runs of each setting.
+    for stem, keys in [(BASE_ARM.stem, BASE_ARM.runs)] + [
+        (arm.stem, arm.runs) for arm in TEXT_ARMS
+    ]:
+        done: list[str] = [key for key in keys if key in summaries]
+        for name in names:
+            if not done:
+                for stat in ("", "Min", "Max"):
+                    define(name=f"Recall{stem}{stat}{name.title()}", value=PENDING_TEX)
+                continue
+            means: list[float] = [
+                summaries[key]["test"][f"recall/{name}"]["mean"] for key in done
+            ]
+            define(name=f"Recall{stem}{name.title()}", value=fmt(np.mean(means), 1))
+            define(name=f"Recall{stem}Min{name.title()}", value=fmt(min(means), 1))
+            define(name=f"Recall{stem}Max{name.title()}", value=fmt(max(means), 1))
+
+    # Share of each class in the test set.
+    test_total: int = sum(item["counts"]["test"] for item in classes)
+    for item in classes:
+        define(
+            name=f"TestShare{item['short_name'].title()}",
+            value=fmt(100 * item["counts"]["test"] / test_total, 1),
+        )
+
+    # Pooled test confusion, row-normalized (percent of the true class), and the share
+    # of all test predictions that go to each class.
+    by_label: list[str] = [
+        item["short_name"] for item in sorted(classes, key=lambda item: item["label"])
+    ]
+    for stem, keys in CONFUSION_GROUPS:
+        total: np.ndarray | None = pooled_confusion(
+            keys=[key for key in keys if key in summaries]
+        )
+        if not [key for key in keys if key in summaries]:
+            total = None
+        for true_index, true_name in enumerate(by_label):
+            for pred_index, pred_name in enumerate(by_label):
+                define(
+                    name=f"Conf{stem}{true_name.title()}To{pred_name.title()}",
+                    value=PENDING_TEX
+                    if total is None
+                    else fmt(
+                        100 * total[true_index, pred_index] / total[true_index].sum(),
+                        1,
+                    ),
+                )
+            define(
+                name=f"PredShare{stem}{true_name.title()}",
+                value=PENDING_TEX
+                if total is None
+                else fmt(100 * total[:, true_index].sum() / total.sum(), 1),
+            )
+
+    # Text-term cosine at step 0 of the full runs (budget of the run, from the logs).
+    cosine: dict[str, dict[int, float]] = log_start_cosine()
+    eg_cos: dict[int, float] = cosine.get("mocov3_text_eg2_desc", {})
+    sig_cos: dict[int, float] = {
+        label: value
+        for key in (
+            "mocov3_text_siglip2_desc",
+            "mocov3_text_siglip2_desc_seed100",
+            "mocov3_text_siglip2_desc_decay",
+        )
+        for label, value in cosine.get(key, {}).items()
+    }
+    sig_values: list[float] = [
+        value
+        for key in (
+            "mocov3_text_siglip2_desc",
+            "mocov3_text_siglip2_desc_seed100",
+            "mocov3_text_siglip2_desc_decay",
+        )
+        for value in cosine.get(key, {}).values()
+    ]
+    define(name="CosStartEgMin", value=f"{min(eg_cos.values()):.2f}")
+    define(name="CosStartEgMax", value=f"{max(eg_cos.values()):.2f}")
+    define(name="CosStartEgClasses", value=str(len(eg_cos)))
+    # Classes of the run without a local step-0 log line, and the machine that ran them.
+    eg_machines: dict[int, set[str]] = class_machines(
+        run=RUN_BY_KEY["mocov3_text_eg2_desc"]
+    )
+    no_log: list[str] = [
+        f"{by_label[label]} 在 "
+        + "/".join(MACHINES.get(gpu, (gpu, ""))[0] for gpu in sorted(gpus))
+        + " 上蒸餾，它的 log 沒有取回本機"
+        for label, gpus in sorted(eg_machines.items())
+        if label not in eg_cos
+    ]
+    define(name="CosStartEgNote", value=f"（{'；'.join(no_log)}）" if no_log else "")
+    define(name="CosStartSigMin", value=f"{min(sig_values):.2f}")
+    define(name="CosStartSigMax", value=f"{max(sig_values):.2f}")
+    define(
+        name="CosStartSigClassNames",
+        value="、".join(by_label[label] for label in sorted(sig_cos)),
+    )
+    define(name="CosStartSigRuns", value=str(len(sig_values)))
+
+    # Weight decay of the decay run, and the size of the class text bank.
+    decay_steps: set[int] = {
+        json.loads(path.read_text())["args"]["text_decay_steps"]
+        for path in (DISTILLED_DIR / "mocov3_text_siglip2_desc_decay").glob(
+            "run-*.json"
+        )
+    }
+    assert len(decay_steps) == 1, decay_steps
+    define(name="DecaySteps", value=f"{decay_steps.pop():,}")
+    bank_sizes: set[int] = set(
+        json.loads(TEXT_PROBE_Q5.read_text())["sources"]["class_bank"][
+            "texts_per_class"
+        ]
+    )
+    assert len(bank_sizes) == 1, bank_sizes
+    define(name="BankPerClass", value=str(bank_sizes.pop()))
+
+    # Cross-machine check of the distillation itself (pixel values 0-255).
+    xenv: dict[str, dict] = json.loads(XENV_DIFF.read_text())
+    same: dict = xenv["local-xenv-main-a vs local-xenv-main-b"]
+    cross: dict = xenv["gb10-xenv-main vs local-xenv-main-a"]
+    seed: dict = xenv["gb10-xenv-main vs gb10-xenv-seed1"]
+    xenv_steps: set[int] = {
+        json.loads(path.read_text())["args"]["steps"]
+        for folder in ("gb10/xenv-main", "gb10/xenv-seed1", "eg2-joint/xenv-main-a")
+        for path in (ROOT / "outputs" / "smoke" / folder).glob("run-*.json")
+    }
+    assert len(xenv_steps) == 1, xenv_steps
+    define(name="XenvSteps", value=str(xenv_steps.pop()))
+    define(name="XenvSameMax", value=str(same["max_abs"]))
+    define(name="XenvCrossMax", value=str(cross["max_abs"]))
+    define(name="XenvCrossMean", value=fmt(cross["mean_abs"], 1))
+    define(name="XenvSeedMean", value=fmt(seed["mean_abs"], 1))
+    define(
+        name="XenvRatioPct",
+        value=f"{100 * cross['mean_abs'] / seed['mean_abs']:.0f}",
     )
 
 
@@ -1358,7 +2338,8 @@ def main() -> None:
     main_table(rows=rows, macros=macros)
     probe_table(macros=macros)
     imagenette_table(macros=macros)
-    cost_table(classes=classes)
+    cost_table(classes=classes, macros=macros)
+    machine_table(classes=classes, macros=macros)
     for item in classes:
         macros.append(
             rf"\newcommand{{\Count{item['short_name'].title()}}}{{{item['counts']['train']:,}}}"
@@ -1367,10 +2348,14 @@ def main() -> None:
         rf"\newcommand{{\CountTotal}}{{{sum(item['counts']['train'] for item in classes):,}}}"
     )
     prose_macros(macros=macros, classes=classes, summaries=summaries, rows=rows)
+    text_term_macros(macros=macros, classes=classes, summaries=summaries, rows=rows)
     (TABLE_DIR / "numbers.tex").write_text("\n".join(macros) + "\n")
 
     class_counts_figure(classes=classes)
     recall_figure(summaries=summaries, classes=classes)
+    recall_text_figure(summaries=summaries, classes=classes)
+    text_band_figure(summaries=summaries)
+    confusion_figure(classes=classes, summaries=summaries)
     grids: list[str] = [
         run.key
         for run in DISTILLED_RUNS
@@ -1379,11 +2364,12 @@ def main() -> None:
     for run in DISTILLED_RUNS:
         if run.key not in grids:
             missing.append(f"distilled images of {run.key} (no grid figure)")
-    for name in GRID_CLASSES:
-        compare_figure(name=name, classes_by_name=classes_by_name)
+    compare_figure(classes_by_name=classes_by_name)
 
     print(f"[report] tables in {TABLE_DIR}, figures in {FIG_DIR}")
     print(f"[report] grid figures: {', '.join(grids) if grids else 'none'}")
+    for item in checks:
+        print(f"[check] {item}")
     if missing:
         print(f"[report] missing ({len(missing)}), rerun when they arrive:")
         for item in missing:
