@@ -4,7 +4,7 @@
 <!--CHART:dots_text-->
 <div class="strip row g32">
 <p class="t28" style="width:500px"><b>Reduced setting.</b> Text term on 10 of 100 views per step. EmbeddingGemma 2 gets at most 140 image tokens per view, not its default 280.</p>
-<p class="t28" style="width:500px"><b>Unequal pull.</b> Cosine at step 0: 0.66 to 0.69 for EmbeddingGemma 2, 0.14 to 0.15 for SigLIP 2 (nv). Same weight, different loss.</p>
+<p class="t28" style="width:500px"><b>Unequal loss.</b> Cosine at step 0: 0.66 to 0.69 for EmbeddingGemma 2, 0.14 to 0.15 for SigLIP 2 (nv). Same weight, different loss.</p>
 <p class="t28" style="width:500px"><b>Machines.</b> In each EmbeddingGemma 2 run, 6 of 7 classes ran on other GPUs than in the first baseline. SigLIP 2 descriptions: same GPUs.</p>
 </div>
 <p class="foot">Test balanced accuracy (%). Each dot: one distillation run, mean of 5 classifier seeds. Shaded band: the three no-text runs (42.78–44.28).<br>Validation (no text 44.04–47.30): EmbeddingGemma 2 44.36, 42.32; SigLIP 2 descriptions 45.04, 43.28. There the two do not separate.</p>

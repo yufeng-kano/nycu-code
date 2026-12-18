@@ -107,7 +107,7 @@ Kaggle 的 CLI 沒有裝在本機，要用時再向使用者提出。
 
 同一個設定在 Colab 的 A100 上：每 100 步 8.2 秒（第 1,000 到 1,500 步），一個類別約 14 分鐘，是本機的 2 倍快。A100 每小時扣 9.59 unit，一個類別約 2.2 unit。從建立 session 到開始計算約 6 分鐘。
 
-DermaMNIST 最大的類別 nv（4,693 張）記憶體峰值 13.7 GB，超過 nptu 的 11 GB 上限，只能在本機或 Colab 跑。
+DermaMNIST 最大的類別 nv（4,693 張）記憶體峰值 10.7 GiB（完整 10,000 步的執行紀錄，`peak_memory_mib` 10,971），貼著 nptu 的 11 GB 上限，沒有餘裕，只在本機或 Colab 跑。
 
 實驗 6、7（MoCo-v3 drifting 加第二個 encoder 的文字項，每步 10 個 view，`--text_views 10`，200 步的短測試推算，見 [distillation.md](distillation.md) 文字項一節）：
 

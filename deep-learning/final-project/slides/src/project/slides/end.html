@@ -5,10 +5,10 @@
 <div class="row g16 as"><p class="num">1</p><p class="t34">The pipeline reproduces the paper on ImageNette: 56.54 against 56.4.</p></div>
 <div class="row g16 as"><p class="num">2</p><p class="t34">No distilled set beats 10 random real images per class: highest DINOv3 46.10, random 46.24–49.45.</p></div>
 <div class="row g16 as"><p class="num">3</p><p class="t34">Image-only encoders distill about 10 points better than image-text encoders.</p></div>
-<div class="row g16 as"><p class="num">4</p><p class="t34">No text term beats the no-text baseline beyond the noise band. SigLIP 2 at constant weight lowers the score; EmbeddingGemma 2 does not, either because its text features guide better or because it pulls less.</p></div>
+<div class="row g16 as"><p class="num">4</p><p class="t34">No text term beats the no-text baseline beyond the noise band. On test, SigLIP 2 at constant weight lowers the score and EmbeddingGemma 2 does not: its text features guide better, or it pulls less. On validation the two do not separate.</p></div>
 </div>
 <p class="foot">All scores: balanced accuracy (%) on the DermaMNIST test set, except ImageNette (top-1 accuracy).</p>
-<aside>總結四點。第一，我們的流程在 ImageNette 上重現了論文。第二，在 DermaMNIST 每類 10 張的設定下，沒有一個蒸餾結果贏過隨機挑的真實影像。第三，只看影像的 encoder 比圖文 encoder 好大約 10 分。第四，文字項沒有贏過不加文字的基準。SigLIP 2 固定權重會變差，EmbeddingGemma 2 的兩次平均只比基準低 0.33，和不加文字分不出來，可能是它的文字特徵引導比較好，也可能只是它拉得比較輕，我們分不開。企劃的兩個預期都沒有出現，權重遞減的那組和基準一樣，少數類別 vasc 和 df 也沒有可靠的好處。謝謝大家。
+<aside>總結四點。第一，我們的流程在 ImageNette 上重現了論文。第二，在 DermaMNIST 每類 10 張的設定下，沒有一個蒸餾結果贏過隨機挑的真實影像。第三，只看影像的 encoder 比圖文 encoder 好大約 10 分。第四，文字項沒有贏過不加文字的基準。在測試集上，SigLIP 2 固定權重會變差，EmbeddingGemma 2 的兩次平均只比基準低 0.33，和不加文字分不出來，可能是它的文字特徵引導比較好，也可能只是它拉得比較輕，我們分不開。企劃的兩個預期都沒有出現，權重遞減的那組和基準一樣，少數類別 vasc 和 df 也沒有可靠的好處。謝謝大家。
 
 以下是可能被問到的問題。
 

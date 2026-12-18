@@ -43,7 +43,7 @@
 
 其他 encoder 的設定檔疊在這個檔案後面，只改 `--backbone` 和 `--out_dir`。
 
-最大類別 nv 有 4,693 張真實影像，記憶體峰值 13.7 GB（`torch.cuda.max_memory_allocated`，300 步的短測試），ImageNette 一類是 7.4 GB。nv 放不進 nptu 的 11 GB 上限。這是 DINOv3 的數字。
+最大類別 nv 有 4,693 張真實影像，記憶體峰值 10.7 GiB（完整 10,000 步的執行紀錄，`peak_memory_mib` 10,971），ImageNette 一類是 7.4 GB。nv 貼著 nptu 的 11 GB 上限，沒有餘裕，不在 nptu 跑。這是 DINOv3 的數字。
 
 MoCo-v3 的設定檔是 `configs/dermamnist_mocov3.args`，輸出到 `outputs/dermamnist/mocov3_noise_ipc10`。MoCo-v3 的位置編碼固定在 224 px，輸入必須是 224 px，`--res 224` 剛好符合。本機 300 步的短測試：
 
