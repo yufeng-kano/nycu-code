@@ -10,6 +10,7 @@
 #   dinov3      place the DINOv3 weights from XFER/dinov3.tar into the Hugging Face cache
 #   siglip2     download SigLIP 2 from Hugging Face (not gated, no token)
 #   mocov3      download MoCo-v3 ViT-B from Hugging Face (not gated, no token)
+#   eg2         build the EmbeddingGemma 2 environment (envs/eg2) and download its weights
 #   upload      unpack XFER/upload.tar (extra files under data/) into the project
 # Every weight is then loaded offline through the official get_extractor, the same path
 # as the distillation (jobs run with HF_HUB_OFFLINE=1).
@@ -159,5 +160,20 @@ get_extractor('mocov3', mode='cls_grid')
 "
   echo "mocov3 snapshot: $(ls "$HUB/models--nyu-visionx--moco-v3-vit-b/snapshots")"
   check_offline mocov3
+fi
+if needs eg2; then
+  uv sync --project "$ROOT/envs/eg2" --locked
+  scripts/download_eg2_weights.sh
+  PYTHONPATH="$ROOT/src/drifting-distillation:$ROOT/src" uv run --project "$ROOT/envs/eg2" python -c "
+import torch
+import transformers
+
+from dermadrift.embeddinggemma2 import EmbeddingGemma2Image
+
+encoder = EmbeddingGemma2Image(soft_tokens=140).to('$DEVICE')
+with torch.no_grad():
+    embedding = encoder(torch.rand(2, 3, 224, 224, device='$DEVICE'))
+print(f'eg2 OK: transformers {transformers.__version__}, torch {torch.__version__}, embedding {tuple(embedding.shape)}')
+"
 fi
 echo "setup OK"

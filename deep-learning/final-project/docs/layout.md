@@ -14,6 +14,7 @@ final-project/
   outputs/                   實驗輸出，不進 git
   report/                    報告和簡報的原始檔
   envs/eg2/                  EmbeddingGemma 2 的 uv 環境（見 upstream.md）
+  envs/gb10/{main,eg2}/      gb10c（aarch64、CUDA 13）的兩個 uv 環境，由 gb10_sync.sh 裝到那台機器（見 compute.md）
   pyproject.toml, uv.lock    uv 環境
 ```
 
@@ -39,6 +40,8 @@ scripts/gpu.sh scripts/run.sh dermadrift.distill --config configs/<name>.args
 
 設定檔是一個文字檔，內容就是命令列參數。
 
+gb10c 上的工作經過 `scripts/gb10_sync.sh`（傳程式和資料）、`scripts/gb10_setup.sh`（在 gb10c 上建環境、下載權重）、`scripts/gb10_run.sh`（啟動、狀態、log、抓結果、停止）、`scripts/gb10_cc.sh`（給 Triton 用的 C 編譯器），見 [compute.md](compute.md)。
+
 ## 輸出位置
 
 ```
@@ -49,7 +52,7 @@ outputs/tables/<dataset>.md, .csv      比較表，由 results_table.py 產生
 outputs/analysis/                      特徵分析的結果
 outputs/analysis/eg2_probe/            EmbeddingGemma 2 的特徵分析：summary.md、eval.json、embeddings/
 outputs/smoke/<工作線>/                短測試的輸出，不算正式結果
-outputs/logs/                          執行 log
+outputs/logs/                          執行 log（gb10c 的 log 由 gb10_run.sh --logs 抓成 gb10c-<名稱>.log）
 outputs/measurements/                  時間和記憶體的量測
 data/dermamnist/raw/                   官方的 npz 原檔，1.1 GB
 data/dermamnist/{train,val,test}/      轉換後的 DermaMNIST，一類一個資料夾
@@ -59,7 +62,7 @@ data/text/*.jsonl                      文字：類別名或 VLM 描述，一行
 data/text/*.pt                         文字特徵（SigLIP 2）
 data/text/*_eg2.pt                     文字特徵（EmbeddingGemma 2）
 report/make_figures.py                 報告的表和圖，全部從上面的結果檔產生
-report/main.tex                        報告（XeLaTeX），數字全部來自 tables/numbers.tex 的巨集
+report/main.tex                        報告（XeLaTeX），數字全部來自 tables/numbers.tex 的巨集。不限頁數；每一句都要有資訊，不寫鋪陳、重複和客套
 report/figures/*.pdf                   報告的圖（向量 PDF，印出寬度）
 report/tables/*.tex                    報告的表和數字巨集（numbers.tex）
 report/tables/results_table.md, .csv   results_table.py 的輸出，寫在這裡不寫 outputs/
@@ -94,7 +97,7 @@ cd report && xelatex main.tex && xelatex main.tex && xelatex main.tex
 
 | 工作線 | 檔案 |
 |---|---|
-| 環境與蒸餾 | `scripts/` 裡的環境、下載、執行、排隊、遠端機器（`colab_*`、`remote_*`、`guard_shared_gpu.py`）的 script，`src/dermadrift/distill.py`，`src/dermadrift/dermamnist.py`，`src/dermadrift/preload_weights.py`，`configs/` 裡的基準設定，`envs/eg2/`（EmbeddingGemma 2 的環境；`run_eg2.sh`、`download_eg2_weights.sh` 屬於上面的執行和下載 script） |
+| 環境與蒸餾 | `scripts/` 裡的環境、下載、執行、排隊、遠端機器（`colab_*`、`remote_*`、`gb10_*`、`guard_shared_gpu.py`）的 script，`src/dermadrift/distill.py`，`src/dermadrift/dermamnist.py`，`src/dermadrift/preload_weights.py`，`configs/` 裡的基準設定，`envs/gb10/`（gb10c 的環境），`envs/eg2/`（EmbeddingGemma 2 的環境；`run_eg2.sh`、`download_eg2_weights.sh` 屬於上面的執行和下載 script） |
 | 評估 | `src/dermadrift/evaluate.py`，`src/dermadrift/select_random.py`，`src/dermadrift/results_table.py`，`scripts/eval_imagenette.sh` |
 | 文字項 | `src/dermadrift/text_term.py`，`src/dermadrift/text_features.py`，`src/dermadrift/describe.py`，`src/dermadrift/text_probe.py`，`configs/` 裡的文字項設定，描述用的 prompt |
 | encoder 與類別吸引項 | `src/dermadrift/attraction_check.py`，新增的 extractor，`src/dermadrift/embeddinggemma2.py` |

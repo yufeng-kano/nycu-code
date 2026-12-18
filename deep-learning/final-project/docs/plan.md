@@ -34,13 +34,20 @@
 | 8 | DermaMNIST 基準 | EmbeddingGemma 2 | 無 | encoder 比較。要先決定用什麼代替 patch 特徵 |
 | 9 | DermaMNIST 基準 | CLIP | 無 | encoder 比較 |
 | 10 | 文字項，同一個 encoder 做兩件事 | SigLIP 2 | SigLIP 2，逐張描述和類別文字庫 | 已經跑的舊設計，當成附帶的比較 |
-| 11 | 文字權重遞減、類別吸引項 | 依結果決定 | 依結果決定 | 有時間才跑 |
+| 11 | MoCo-v3 基準換蒸餾 seed 重跑（`--seed 100`，輸出 `mocov3_noise_ipc10_seed100`；再用 `--seed 200` 跑第三次） | MoCo-v3 | 無 | 量蒸餾本身重跑一次會差多少，實驗 6、7 和基準的差距要和它比 |
+| 12 | 文字權重遞減：和實驗 7 相同，加 `--text_decay_steps 10000`（權重從 1 線性降到 0），輸出 `mocov3_text_siglip2_desc_decay` | MoCo-v3 | SigLIP 2，逐張描述 | 文字只在前期引導，後期交給真實影像，分數會不會回到基準 |
+| 13 | 實驗 7 換蒸餾 seed 重跑：加 `--seed 100`，輸出 `mocov3_text_siglip2_desc_seed100` | MoCo-v3 | SigLIP 2，逐張描述 | 文字對照組只跑過一次（40.84），重跑一次才知道它比基準低是不是雜訊 |
+| 14 | 實驗 6 換蒸餾 seed 重跑：加 `--seed 100`，輸出 `mocov3_text_eg2_desc_seed100`。類別 3、6、0 在 GB10，其餘在本機 | MoCo-v3 | EmbeddingGemma 2，逐張描述 | 主實驗只跑過一次，重跑一次才有它自己的雜訊範圍 |
+| 15 | 和實驗 7 相同，文字改用類別文字庫：`--text_features data/text/class_bank.pt`，輸出 `mocov3_text_siglip2_bank` | MoCo-v3 | SigLIP 2，類別文字庫 | 舊設計裡文字庫比沒有文字高 3.3 分，是唯一看到文字有幫助的地方；換成 MoCo-v3 drifting 後還成不成立 |
+| 16 | 類別吸引項 | 依結果決定 | 無 | 有時間才跑 |
 
 EmbeddingGemma 2 在 2026-12-18 通過檢查：自己的張量路徑和官方 `encode` 的 cosine 不低於 0.995，梯度能傳回像素。但它很慢：100 個 view 全部算文字項，一步約 3.7 秒，一個類別約 10 小時。所以實驗 6 和 7 用同一組縮減設定：
 
 - 每一步只拿 100 個 view 的前 10 個（每張合成影像一個 view）算文字項，10,000 步都算，權重固定 1.0。
 - EmbeddingGemma 2 的 vision token 預算用 140。驗證集上 210 筆試跑描述的 AUROC 在預算 70、140、280 分別是 59.9、63.1、68.6，SigLIP 2 是 61.5。全部 7,007 筆描述在預算 280 是 63.8，SigLIP 2 是 63.1；預算 140 沒量過。280 是模型預設值，但 7 類跑不完。
-- 實驗 6 在本機跑（只有本機有 EmbeddingGemma 2 的環境），實驗 7 的 6 個小類別在 nptu 跑。
+- 實驗 6 分三台機器跑：類別 0、1、3、5、6 在本機（RTX 3090 Ti），類別 2 在 Colab L4，類別 4 在 GB10（`docs/compute.md`）。實驗 7 的 6 個小類別在 nptu 跑，類別 5 在本機。
+- 不同機器不是同一條軌跡。同一個 seed、MoCo-v3 類別 3、300 步：同機器重跑的像素差最大 1/255；GB10 對本機最大 83、平均 12.5，約是換 seed（平均 45.2）的四分之一。差異來自數值捨入，程式、權重、資料的 checksum 都相同。Colab 和 nptu 沒有量過，應該是同一類差異。
+- 所以各組之間的比較，要用實驗 11 的重跑差距當雜訊範圍，不能當成逐像素可重現的結果。報告列出每一組每個類別在哪台機器跑。
 
 已知的限制：兩個 encoder 的 cosine 起點差很多（EmbeddingGemma 2 約 0.66，SigLIP 2 約 0.15），同樣的權重拉的力道不一樣。短測試裡文字項權重接近 0 時 cosine 也會上升，所以 cosine 上升不能當成文字項有效的證據，要看評估結果。
 

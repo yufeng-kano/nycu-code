@@ -29,7 +29,8 @@
 #     of setup are counted in.
 #   --needs is what the VM setup prepares, a comma list of imagenette, dermamnist (the
 #     local train split and classes.json, uploaded), dinov3 (weights uploaded from the
-#     local cache), siglip2 and mocov3 (downloaded on the VM); default imagenette,dinov3.
+#     local cache), siglip2 and mocov3 (downloaded on the VM), eg2 (the EmbeddingGemma 2
+#     environment envs/eg2 and its weights, for scripts/run_eg2.sh); default imagenette,dinov3.
 #   --upload uploads a local file or folder under data/ to the same path on the VM
 #     (e.g. text features for the text term).
 #   --no-setup skips the environment build, the data and the weights (driver tests only).
@@ -84,7 +85,7 @@ COMMAND=("$@")
 IFS=, read -r -a NEED_LIST <<<"$NEEDS"
 for NEED in "${NEED_LIST[@]}"; do
   case $NEED in
-    imagenette | dermamnist | dinov3 | siglip2 | mocov3) ;;
+    imagenette | dermamnist | dinov3 | siglip2 | mocov3 | eg2) ;;
     *) echo "error: unknown --needs item '$NEED'" >&2 && exit 2 ;;
   esac
 done
@@ -311,7 +312,8 @@ log "VM watchdog armed: release in ${WATCHDOG_SECONDS}s at the latest"
 LOCAL_HEAD=$(git rev-parse HEAD)
 LOCAL_STATUS=$(git status --porcelain -- .)
 tar -czf "$WORK/code.tgz" --exclude=__pycache__ --exclude='*.pyc' --exclude=.ruff_cache \
-  scripts configs src/dermadrift docs pyproject.toml uv.lock .gitignore
+  scripts configs src/dermadrift docs pyproject.toml uv.lock .gitignore \
+  envs/eg2/pyproject.toml envs/eg2/uv.lock
 retry 2 upload_file "$SESSION" "$WORK/code.tgz" "$VM_XFER/code.tgz"
 rm -f "$WORK/code.tgz"
 vm "$SESSION" 300 bash -c "mkdir -p $VM_ROOT $VM_JOB_DIR && tar -xzf $VM_XFER/code.tgz -C $VM_ROOT && rm $VM_XFER/code.tgz"
