@@ -7,7 +7,7 @@
 <p class="t30"><b>Goal.</b> Replace a whole training set with 10 synthetic images per class. A new classifier trained only on them should score as high as possible.</p>
 <p class="t30"><b>Picture.</b> Each point is one image, seen as the feature vector of a frozen pretrained encoder. Blue: real images. Orange: the other synthetic images. Black: the image being updated.</p>
 <p class="t30"><b>One step.</b> Move toward nearby real images and away from nearby synthetic ones: V = V<sup>+</sup> − V<sup>−</sup>. Only the pixels change.</p>
-<p class="t30 b blue">In words: look like the class, but do not all look the same.</p>
+<p class="t30 b acc">In words: look like the class, but do not all look the same.</p>
 </div>
 </div>
 <p class="foot">Figure from the Drifting paper (Deng et al., Generative Modeling via Drifting), cropped. Distillation paper: Dataset Distillation via Drifting, arXiv 2611.16642.</p>

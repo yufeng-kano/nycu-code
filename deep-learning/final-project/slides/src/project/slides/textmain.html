@@ -8,5 +8,5 @@
 <p class="t28" style="width:500px"><b>Machines.</b> Classes of one setting ran on different GPUs: 6 of 7 differ between EmbeddingGemma 2 and the first baseline.</p>
 </div>
 <p class="foot">Test balanced accuracy (%). Each dot: one distillation run, mean of 5 classifier seeds. Shaded band: the three no-text runs (42.78–44.28).<br>On validation, 3 of the 4 SigLIP 2 constant-weight runs are below the no-text runs; one is inside.</p>
-<aside>這是第二、三題的主圖。淺藍色是雜訊帶，也就是不加文字的三次。SigLIP 2 固定權重的四次全部在雜訊帶左邊，也就是都變差。把權重從 1 慢慢降到 0，兩次平均和基準幾乎一樣，傷害不見了，但也沒有變好。EmbeddingGemma 2 第一次比雜訊帶低一點，比 SigLIP 2 那四次都高，重跑結果寫在圖上標示的格子。下面灰框是這組比較的三個限制。這些都是測試集，驗證集上 SigLIP 2 固定權重四次裡有三次低於基準，一次在範圍裡。</aside>
+<aside>這是第二、三題的主圖。淺灰色的帶子是雜訊帶，也就是不加文字的三次。SigLIP 2 固定權重的四次全部在雜訊帶左邊，也就是都變差。把權重從 1 慢慢降到 0，兩次平均和基準幾乎一樣，傷害不見了，但也沒有變好。EmbeddingGemma 2 第一次比雜訊帶低一點，比 SigLIP 2 那四次都高，重跑結果寫在圖上標示的格子。下面灰框是這組比較的三個限制。這些都是測試集，驗證集上 SigLIP 2 固定權重四次裡有三次低於基準，一次在範圍裡。</aside>
 </section>

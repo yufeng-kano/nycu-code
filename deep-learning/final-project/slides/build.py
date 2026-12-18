@@ -15,8 +15,14 @@ EVAL: Path = REPO / "outputs" / "eval" / "dermamnist"
 SRC: Path = HERE / "src" / "project"
 OUT: Path = HERE / "deck" / "project"
 
-# EmbeddingGemma 2 gets a neutral purple: blue marks image-only encoders elsewhere in the deck
-NAVY, BLUE, ORANGE, GRAY, PURPLE = "#1B2A41", "#2A5FA8", "#B5541C", "#5F6B7A", "#6B4FA0"
+# Colours live in deck.css as classes: one accent, the rest black and grays.
+# Dot style = (marker class, value label class).
+INK, ACCENT, GRAY, HOLLOW = (
+    ("dink", ""),
+    ("dacc", "acc"),
+    ("dgray", "lgray"),
+    ("dhollow", "lgray"),
+)
 
 
 EG2_RERUN: bool = (EVAL / "mocov3_text_eg2_desc_seed100" / "summary.json").exists()
@@ -45,50 +51,50 @@ def bars_random() -> str:
         )
     ]
     rows = [
-        ("All 7,007 training images", test("full"), "bn", f2(test("full")), False),
+        ("All 7,007 training images", test("full"), "bink", f2(test("full")), False),
         (
             "Random draw 1",
             test("random_ipc10_s0"),
-            "bg",
+            "blight",
             f2(test("random_ipc10_s0")),
             False,
         ),
         (
             "Random draw 2",
             test("random_ipc10_s1"),
-            "bg",
+            "blight",
             f2(test("random_ipc10_s1")),
             False,
         ),
         (
             "Random draw 3",
             test("random_ipc10_s2"),
-            "bg",
+            "blight",
             f2(test("random_ipc10_s2")),
             False,
         ),
         (
             "DINOv3",
             test("dinov3_noise_ipc10"),
-            "bb",
+            "bacc",
             f2(test("dinov3_noise_ipc10")),
             True,
         ),
         (
             "MoCo-v3",
             moco[0],
-            "bb",
+            "bacc",
             f"{f2(moco[0])}  (reruns {f2(moco[1])}, {f2(moco[2])})",
             True,
         ),
         (
             "SigLIP 2",
             test("siglip2_noise_ipc10"),
-            "bo",
+            "bdark",
             f2(test("siglip2_noise_ipc10")),
             True,
         ),
-        ("CLIP", test("clip_noise_ipc10"), "bo", f2(test("clip_noise_ipc10")), True),
+        ("CLIP", test("clip_noise_ipc10"), "bdark", f2(test("clip_noise_ipc10")), True),
     ]
     html = ['<div class="plot" style="width:1664px;height:440px">', '<div class="col">']
     for label, value, cls, text, distilled in rows:
@@ -100,7 +106,8 @@ def bars_random() -> str:
         )
     html.append("</div>")
     low = min(test(f"random_ipc10_s{s}") for s in range(3))
-    x = 330 + 16 + 3 + low * scale
+    # label width + row gap + axis border width
+    x = 330 + 16 + 2 + low * scale
     # the line runs down to the DINOv3 row only, so it never crosses a value label
     html.append(
         f'<div class="vdash" style="left:{x:.0f}px;top:0px;height:{5 * 54}px"></div>'
@@ -114,7 +121,7 @@ def bars_random() -> str:
 
 
 def dot_plot(
-    rows: list[tuple[str, str, list[float], str]],
+    rows: list[tuple[str, str, list[float], tuple[str, str]]],
     band: tuple[float, float],
     lo: float,
     hi: float,
@@ -142,7 +149,7 @@ def dot_plot(
     html.append(
         f'<div class="band" style="left:{bx:.0f}px;top:0px;width:{(band[1] - band[0]) * scale:.0f}px;height:{height}px"></div>'
     )
-    for index, (label, sub, values, color) in enumerate(rows):
+    for index, (label, sub, values, (marker, text_cls)) in enumerate(rows):
         top = index * row_h
         html.append(f'<p class="rlab" style="top:{top + 8}px">{label}</p>')
         html.append(f'<p class="rsub" style="top:{top + 42}px">{sub}</p>')
@@ -151,11 +158,11 @@ def dot_plot(
             close = any(abs(x - other) < 70 for other, _ in xs if other != x)
             below = close and order % 2 == 1
             html.append(
-                f'<div class="dot" style="left:{x - 13:.0f}px;top:{top + row_h // 2 + 4}px;background:{color}"></div>'
+                f'<div class="dot {marker}" style="left:{x - 13:.0f}px;top:{top + row_h // 2 + 4}px"></div>'
             )
             label_top = top + row_h // 2 + 34 if below else top + row_h // 2 - 26
             html.append(
-                f'<p class="dlab" style="left:{x - 40:.0f}px;top:{label_top}px;color:{color}">{fmt(value)}</p>'
+                f'<p class="dlab {text_cls}" style="left:{x - 40:.0f}px;top:{label_top}px">{fmt(value)}</p>'
             )
         if pending_row == index:
             html.append(
@@ -220,32 +227,32 @@ def dots_text() -> str:
         f"[numbers] decay mean {decay_mean:.2f}; eg2 - base min {a['eg2'][0] - min(base):.2f}; decay2 - base max {max(a['decay']) - max(base):.2f}"
     )
     rows = [
-        ("No text term (baseline)", "3 distillation seeds = the band", base, NAVY),
+        ("No text term (baseline)", "3 distillation seeds = the band", base, INK),
         (
             "EmbeddingGemma 2 · descriptions",
             "2 runs"
             if EG2_RERUN
             else f"first run {f2(min(base) - a['eg2'][0])} below the band",
             a["eg2"],
-            PURPLE,
+            GRAY,
         ),
         (
             "SigLIP 2 · descriptions",
             "2 runs, both below the band",
             a["sig_desc"],
-            ORANGE,
+            GRAY,
         ),
         (
             "SigLIP 2 · class text bank",
             "2 runs, both below the band",
             a["sig_bank"],
-            ORANGE,
+            GRAY,
         ),
         (
             "SigLIP 2 · descriptions, weight 1 → 0",
             f"mean {f2(decay_mean)}, baseline mean {f2(base_mean)}",
             a["decay"],
-            GRAY,
+            HOLLOW,
         ),
     ]
     return dot_plot(
@@ -270,31 +277,31 @@ def dots_vasc() -> str:
             "No text term (baseline)",
             f"the band: {f1(min(base))}–{f1(max(base))}",
             base,
-            NAVY,
+            INK,
         ),
         (
             "EmbeddingGemma 2 · descriptions",
             "2 runs" if EG2_RERUN else "first run inside the band",
             a["eg2"],
-            PURPLE,
+            GRAY,
         ),
         (
             "SigLIP 2 · descriptions",
             "2 runs, both below the band",
             a["sig_desc"],
-            ORANGE,
+            ACCENT,
         ),
         (
             "SigLIP 2 · class text bank",
             "2 runs, both below the band",
             a["sig_bank"],
-            ORANGE,
+            ACCENT,
         ),
         (
             "SigLIP 2 · descriptions, weight 1 → 0",
             "1 run inside, 1 run below",
             a["decay"],
-            GRAY,
+            HOLLOW,
         ),
     ]
     return dot_plot(
@@ -319,9 +326,11 @@ def class_bars() -> str:
     html = ['<div class="col">']
     for item in order:
         n = item["counts"]["train"]
+        # the largest class carries the accent: it is the imbalance the title is about
+        bar = "bacc" if item is order[0] else "bdark"
         html.append(
             f'<div class="brow" style="height:46px"><p class="blab" style="width:90px">{item["short_name"]}</p>'
-            f'<div class="bax" style="height:46px"><div class="bb" style="width:{max(n * scale, 4):.0f}px;height:30px"></div>'
+            f'<div class="bax" style="height:46px"><div class="{bar}" style="width:{max(n * scale, 4):.0f}px;height:30px"></div>'
             f'<p class="bval" style="font-size:28px">{n:,} ({100 * n / total:.1f}%)</p></div></div>'
         )
     html.append("</div>")

@@ -2,23 +2,30 @@
 <p class="tag">METHOD · QUESTIONS 2 AND 3</p>
 <h2>The text term: a second frozen encoder pulls one view of each synthetic image toward the closest text of its class</h2>
 <div style="position:relative;width:1664px;height:350px;flex-shrink:0">
-<x-connector x1="300" y1="150" x2="400" y2="75" head="end" style="color:#7C8796;border-width:4px"></x-connector>
-<x-connector x1="300" y1="200" x2="400" y2="275" head="end" style="color:#7C8796;border-width:4px"></x-connector>
-<x-connector x1="960" y1="75" x2="1060" y2="75" head="end" style="color:#7C8796;border-width:4px"></x-connector>
-<x-connector x1="960" y1="275" x2="1060" y2="275" head="end" style="color:#7C8796;border-width:4px"></x-connector>
-<x-connector x1="1360" y1="75" x2="1440" y2="150" head="end" style="color:#7C8796;border-width:4px"></x-connector>
-<x-connector x1="1360" y1="275" x2="1440" y2="200" head="end" style="color:#7C8796;border-width:4px"></x-connector>
-<div class="node" style="position:absolute;left:0px;top:100px;width:300px;height:150px"><h3 class="ctr">Views</h3><p class="t28 ctr">of the synthetic images of one class</p></div>
-<div class="nodeb" style="position:absolute;left:400px;top:0px;width:560px;height:150px"><h3 class="ctr blue">MoCo-v3, frozen</h3><p class="t28 ctr">drift: toward real images, away from the other views</p></div>
-<div class="nodeo" style="position:absolute;left:400px;top:200px;width:560px;height:150px"><h3 class="ctr orange">Image-text encoder, frozen</h3><p class="t28 ctr">EmbeddingGemma 2 or SigLIP 2: view and texts in one space, cosine to the closest text</p></div>
-<div class="nodeb" style="position:absolute;left:1060px;top:0px;width:300px;height:150px"><h3 class="ctr blue">Drift loss</h3><p class="t28 ctr">as in the paper</p></div>
-<div class="nodeo" style="position:absolute;left:1060px;top:200px;width:300px;height:150px"><h3 class="ctr orange">Text loss</h3><p class="t28 ctr">(1 − cosine) × weight</p></div>
-<div class="node" style="position:absolute;left:1440px;top:100px;width:224px;height:150px"><h3 class="ctr">Sum</h3><p class="t28 ctr">update the pixels</p></div>
+<x-connector x1="300" y1="150" x2="400" y2="75" head="end" style="color:#86868B;border-width:4px"></x-connector>
+<x-connector x1="300" y1="200" x2="400" y2="275" head="end" style="color:#86868B;border-width:4px"></x-connector>
+<x-connector x1="960" y1="75" x2="1060" y2="75" head="end" style="color:#86868B;border-width:4px"></x-connector>
+<x-connector x1="960" y1="275" x2="1060" y2="275" head="end" style="color:#86868B;border-width:4px"></x-connector>
+<x-connector x1="1360" y1="75" x2="1440" y2="150" head="end" style="color:#86868B;border-width:4px"></x-connector>
+<x-connector x1="1360" y1="275" x2="1440" y2="200" head="end" style="color:#86868B;border-width:4px"></x-connector>
+<div class="node" style="position:absolute;left:0px;top:100px;width:300px;height:150px"><h3 class="ctr">Views</h3><p class="t26 ctr">of the synthetic images of one class</p></div>
+<div class="node" style="position:absolute;left:400px;top:0px;width:560px;height:150px"><h3 class="ctr">MoCo-v3, frozen</h3><p class="t26 ctr">drift: toward real images, away from the other views</p></div>
+<div class="node" style="position:absolute;left:400px;top:200px;width:560px;height:150px"><h3 class="ctr acc">Image-text encoder, frozen</h3><p class="t26 ctr">EmbeddingGemma 2 or SigLIP 2: view and texts in one space, cosine to the closest text</p></div>
+<div class="node" style="position:absolute;left:1060px;top:0px;width:300px;height:150px"><h3 class="ctr">Drift loss</h3><p class="t26 ctr">as in the paper</p></div>
+<div class="node" style="position:absolute;left:1060px;top:200px;width:300px;height:150px"><h3 class="ctr acc">Text loss</h3><p class="t26 ctr">(1 − cosine) × weight</p></div>
+<div class="node" style="position:absolute;left:1440px;top:100px;width:224px;height:150px"><h3 class="ctr">Sum</h3><p class="t26 ctr">update the pixels</p></div>
 </div>
 <div class="row as">
-<p class="t28 lcol" style="width:832px"><b>Starting hypothesis</b> (not a result). An image-text encoder such as CLIP already links images to words, so a text term could steer the images toward their class early and speed up convergence.<br><b>Texts.</b> A description of each of the 7,007 training images by a vision-language model (VLM): only what is visible, no disease names. Or a class text bank of 4 sentences per class.</p>
-<p class="t28 rcol" style="width:832px"><b>Weight.</b> 1 for all 10,000 steps, or decaying linearly from 1 to 0. <b>Reduced setting.</b> Only 10 of the 100 views per step go through the text encoder. <b>SigLIP 2 here</b> only computes the text term, as the comparison for EmbeddingGemma 2; MoCo-v3 still drifts.</p>
+<div class="col g12 lcol" style="width:832px">
+<p class="t28"><b>What we expected</b> (proposal, not a result). Text guides the coarse shape early, real images add the detail later; text should help the minority classes most.</p>
+<p class="t28"><b>Texts.</b> A description of each of the 7,007 training images by a vision-language model (VLM): only what is visible, no disease names. Or a class text bank of 4 sentences per class.</p>
+</div>
+<div class="col g12 rcol" style="width:832px">
+<p class="t28"><b>Weight.</b> 1 for all 10,000 steps, or decaying linearly from 1 to 0.</p>
+<p class="t28"><b>Reduced setting.</b> Only 10 of the 100 views per step go through the text encoder.</p>
+<p class="t28"><b>SigLIP 2 here</b> only computes the text term, as the comparison for EmbeddingGemma 2; MoCo-v3 still drifts.</p>
+</div>
 </div>
 <p class="foot">Cosine similarity: 1 = same direction, 0 = unrelated. EmbeddingGemma 2: Google’s multimodal embedding model. SigLIP 2: an image-text encoder.<br>Both text encoders stay frozen; the gradient of the text loss flows back to the pixels.</p>
-<aside>先講為什麼要加文字。我們當初的想法是，像 CLIP 這種圖文 encoder 本來就把影像和文字對在一起，加一個文字項，應該可以在一開始就把影像拉向對的類別，收斂會比較快。這是當初的假設，不是實驗結論，後面會看到加了文字的最終分數並沒有比較高。第二、三題要加一個文字項。做法是拆成兩個 encoder。MoCo-v3 照論文做 drifting，另外載入一個凍結的圖文 encoder，只負責文字項。SigLIP 2 在這裡不負責 drifting，只是 EmbeddingGemma 2 的對照組。它看同一批 view，在同一個類別的文字裡找 cosine 最高的一句，loss 是 1 減 cosine，乘上權重，加到 drifting 的 loss 上。文字有兩種。一種是請視覺語言模型替每張訓練影像寫一段外觀描述，不准寫病名。另一種是每類 4 句的類別文字庫。文字 encoder 比較 EmbeddingGemma 2 和 SigLIP 2。因為 EmbeddingGemma 2 很慢，每步 100 個 view 只送 10 個進文字 encoder，所有文字組都用這個縮減設定。</aside>
+<aside>先講為什麼要加文字。我們在企劃階段有兩個預期。第一，文字先帶出大概的形狀，細節再交給真實影像。第二，資料很不平衡，我們預期文字對少數類別幫助最大。這是當初的預期，不是實驗結論。後面會看到結果沒有照預期走。文字只在前期作用的那一組，分數和沒加文字一樣。少數類別 vasc 的 recall，沒加文字是 63 到 72，加了 SigLIP 2 的文字後是 49 和 50。第二、三題要加一個文字項。做法是拆成兩個 encoder。MoCo-v3 照論文做 drifting，另外載入一個凍結的圖文 encoder，只負責文字項。SigLIP 2 在這裡不負責 drifting，只是 EmbeddingGemma 2 的對照組。它看同一批 view，在同一個類別的文字裡找 cosine 最高的一句，loss 是 1 減 cosine，乘上權重，加到 drifting 的 loss 上。文字有兩種。一種是請視覺語言模型替每張訓練影像寫一段外觀描述，不准寫病名。另一種是每類 4 句的類別文字庫。文字 encoder 比較 EmbeddingGemma 2 和 SigLIP 2。因為 EmbeddingGemma 2 很慢，每步 100 個 view 只送 10 個進文字 encoder，所有文字組都用這個縮減設定。</aside>
 </section>
