@@ -502,7 +502,7 @@ def print_runs(label: str, names: list[str], rows: list[list[float]]) -> None:
 
 
 def bars_noise() -> str:
-    """The three no-text MoCo-v3 runs, one bar each; the highest carries the accent."""
+    """The three no-text MoCo-v3 runs, one bar each."""
     names = ["First run", "Seed 100", "Seed 200"]
     values = [score(run=r) for r in BASE_RUNS]
     print(
@@ -511,7 +511,7 @@ def bars_noise() -> str:
     )
     return range_bars(
         names=names,
-        styles=["bar-acc" if v == max(values) else "bar-ink" for v in values],
+        styles=["bar-ink" for _ in values],
         panels=[("", [[v] for v in values])],
         header="Balanced accuracy on test (%) · MoCo-v3, no text term, one bar per run",
         scale_end=50.0,
