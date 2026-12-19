@@ -39,7 +39,10 @@ ARMS: tuple[tuple[str, str], ...] = (
 
 
 def score(run: str, key: str = "balanced_accuracy", split: str = "test") -> float:
-    return json.loads((EVAL / run / "summary.json").read_text())[split][key]["mean"]
+    """One run's score, rounded as the report prints it, so that means over runs
+    are means of the printed values and agree with the report's figures."""
+    value = json.loads((EVAL / run / "summary.json").read_text())[split][key]["mean"]
+    return round(value, 2)
 
 
 def pin(text: str, cls: str, left: float, top: float, width: float, align: str) -> str:

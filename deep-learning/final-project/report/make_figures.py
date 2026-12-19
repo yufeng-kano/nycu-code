@@ -28,10 +28,11 @@ Outputs:
   figures/recall.pdf             per-class test recall of the encoders vs random selection
   figures/recall_text.pdf        per-class test recall of the text-term settings vs the
                                  three no-text MoCo-v3 runs
-  figures/text_band.pdf          test balanced accuracy of every text-term run vs the band
-                                 of the three no-text MoCo-v3 runs
-  figures/overview.pdf           page-one summary: every setting's runs against the random picks
-                                 and the no-text MoCo-v3 runs
+  figures/text_band.pdf          test balanced accuracy of every text-term run vs the three
+                                 no-text MoCo-v3 runs: bars at the mean, lowest-to-highest
+                                 lines, one dot per run
+  figures/overview.pdf           page-one summary: one bar per setting at the mean of its runs,
+                                 lowest-to-highest lines, dashed line at the no-text mean
   figures/pipeline.pdf           boxes and arrows of one distillation step and the text term
   figures/confusion.pdf          pooled test confusion of the no-text MoCo-v3 runs and each
                                  text-term setting minus it
@@ -55,7 +56,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
-from matplotlib import font_manager
+from matplotlib import font_manager, patheffects
 from matplotlib.patches import FancyBboxPatch, Rectangle
 from PIL import Image
 
@@ -122,6 +123,9 @@ INK: str = "#0b0b0b"
 INK_SECONDARY: str = "#52514e"
 GRID: str = "#e4e3df"
 RANDOM_FILL: str = "#d9d8d4"
+# Bars of the text-term settings in the two body figures: BLUE at 65 % over white,
+# pre-blended so the fill is opaque like the other bars.
+TEXT_FILL: str = "#71aaeb"
 TEXT_WIDTH: float = 16.6 / 2.54  # A4 with 2.2 cm side margins, in inches
 
 GRID_CLASSES: list[str] = [
@@ -896,89 +900,100 @@ def recall_text_figure(summaries: dict[str, dict], classes: list[dict]) -> None:
     plt.close(figure)
 
 
+def range_bars(
+    axis: plt.Axes,
+    rows: list[tuple[float, list[float], str]],
+    dots: bool,
+) -> None:
+    """Horizontal bars at the mean of each row's runs and a line with end caps from the
+    lowest to the highest run, as on the slides (slides/build.py range_bars).
+
+    rows: (y, the runs' means as the tables print them, bar fill). A row with one run
+    gets no line. dots=True also draws every run as a dot on the line. The mean stands
+    in a column just right of the axes.
+    """
+    halo: list = [patheffects.withStroke(linewidth=2.4, foreground="white")]
+    for y, values, fill in rows:
+        if not values:
+            continue
+        mean: float = float(np.mean(values))
+        axis.barh(y=y, width=mean, height=0.62, color=fill, linewidth=0, zorder=2)
+        if len(values) > 1:
+            axis.errorbar(
+                x=mean,
+                y=y,
+                xerr=[[mean - min(values)], [max(values) - mean]],
+                fmt="none",
+                ecolor=INK,
+                elinewidth=0.9,
+                capsize=2.2,
+                capthick=0.9,
+                zorder=4,
+                path_effects=halo,
+            )
+        if dots:
+            axis.plot(
+                values,
+                [y] * len(values),
+                color=INK,
+                marker="o",
+                markersize=3.0,
+                markeredgecolor="white",
+                markeredgewidth=0.5,
+                linestyle="none",
+                zorder=5,
+            )
+        axis.text(
+            x=1.015,
+            y=y,
+            s=fmt(mean),
+            transform=axis.get_yaxis_transform(),
+            ha="left",
+            va="center",
+            fontsize=6.5,
+            color=INK_SECONDARY,
+        )
+
+
 def text_band_figure(summaries: dict[str, dict]) -> None:
-    """Test balanced accuracy of every run of the text-term settings, against the
-    band of the three no-text MoCo-v3 runs. Error bar: std over training seeds."""
-    rows: list[tuple[str, tuple[str, ...], str, str]] = [
-        (
-            BODY_RANDOM_LABEL,
-            tuple(run.key for run in RANDOM_RUNS),
-            INK_SECONDARY,
-            "o",
-        ),
-        (BODY_BASE_LABEL, BASE_ARM.runs, BASE_ARM.color, BASE_ARM.marker),
-        *[
-            (BODY_TEXT_LABELS[arm.stem], arm.runs, arm.color, arm.marker)
-            for arm in TEXT_ARMS
-        ],
+    """Test balanced accuracy of the text-term settings against the no-text MoCo-v3
+    runs: bar at the mean of a setting's runs, line from the lowest to the highest
+    run, one dot per run, dashed line at the no-text mean."""
+    rows: list[tuple[str, tuple[str, ...], str]] = [
+        (BODY_RANDOM_LABEL, tuple(run.key for run in RANDOM_RUNS), RANDOM_FILL),
+        (BODY_BASE_LABEL, BASE_ARM.runs, INK_SECONDARY),
+        *[(BODY_TEXT_LABELS[arm.stem], arm.runs, TEXT_FILL) for arm in TEXT_ARMS],
     ]
     figure, axis = plt.subplots(figsize=(TEXT_WIDTH, 2.25))
-    if all(key in summaries for key in BASE_ARM.runs):
-        means: list[float] = [
-            summaries[key]["test"]["balanced_accuracy"]["mean"] for key in BASE_ARM.runs
+    labels: list[str] = []
+    bars: list[tuple[float, list[float], str]] = []
+    for row, (label, keys, fill) in enumerate(rows):
+        # Each run's mean as the tables print it, so the bar is the mean of the macros.
+        values: list[float] = [
+            float(fmt(summaries[key]["test"]["balanced_accuracy"]["mean"]))
+            for key in keys
+            if key in summaries
         ]
-        axis.axvspan(min(means), max(means), color="#cfeee6", zorder=0, linewidth=0)
+        waiting: int = len(keys) - len(values)
+        labels.append(label + (f"（{waiting} 次 pending）" if waiting else ""))
+        bars.append((float(row), values, fill))
+    range_bars(axis=axis, rows=bars, dots=True)
+    if all(key in summaries for key in BASE_ARM.runs):
         axis.axvline(
-            float(np.mean(means)),
-            color=AQUA,
+            float(np.mean(bars[1][1])),
+            color=INK,
             linewidth=0.8,
             linestyle=(0, (3, 2)),
-            zorder=1,
+            zorder=3,
         )
-        axis.text(
-            x=float(np.mean(means)),
-            y=-0.85,
-            s="綠色帶：基準最低到最高的一次；虛線：基準的平均",
-            ha="center",
-            va="bottom",
-            fontsize=7,
-            color=INK_SECONDARY,
-            bbox={"facecolor": "white", "edgecolor": "none", "pad": 0.6},
-        )
-    pending_x: float = 44.6
-    for row, (label, keys, color, marker) in enumerate(rows):
-        spread: np.ndarray = (
-            np.linspace(-0.18, 0.18, num=len(keys)) if len(keys) > 1 else np.zeros(1)
-        )
-        for position, key in zip(spread, keys, strict=True):
-            run: Run = RUN_BY_KEY[key]
-            if key not in summaries:
-                axis.text(
-                    x=pending_x,
-                    y=row + position,
-                    s=f"pending: {'rerun, seed ' + str(run.distill_seed) if run.distill_seed else 'not evaluated yet'}",
-                    ha="left",
-                    va="center",
-                    fontsize=6.5,
-                    color="#c0392b",
-                )
-                continue
-            result: dict = summaries[key]["test"]["balanced_accuracy"]
-            # Filled: default distillation seed (and the random sets); hollow: seed 100;
-            # a cross: seed 200 (baseline only).
-            run_marker: str = "x" if run.distill_seed == 200 else marker
-            axis.errorbar(
-                x=result["mean"],
-                y=row + position,
-                xerr=result["std"],
-                color=color,
-                marker=run_marker,
-                markersize=5.0 if run_marker in "^vPx" else 4.2,
-                markerfacecolor="white" if run.distill_seed == 100 else color,
-                markeredgecolor=color,
-                markeredgewidth=0.9,
-                elinewidth=0.8,
-                capsize=0,
-                linestyle="none",
-                zorder=3,
-            )
     axis.set_yticks(range(len(rows)))
-    axis.set_yticklabels([row[0] for row in rows])
-    axis.set_ylim(len(rows) - 0.5, -0.8)
-    axis.set_xlim(34.5, 52.5)
-    axis.set_xlabel("測試集 balanced accuracy (%)，5 個訓練種子的平均 ± 標準差")
+    axis.set_yticklabels(labels)
+    axis.set_ylim(len(rows) - 0.5, -0.5)
+    axis.set_xlim(0, 52)
+    axis.set_xlabel("測試集 balanced accuracy (%)")
     axis.grid(axis="y", visible=False)
-    # No legend: the markers are explained in the caption.
+    axis.set_axisbelow(True)
+    axis.tick_params(axis="y", length=0)
     figure.tight_layout()
     # Type 3: PingFang TC is a font collection, which Type 42 embedding drops.
     with plt.rc_context({"pdf.fonttype": 3}):
@@ -987,130 +1002,92 @@ def text_band_figure(summaries: dict[str, dict]) -> None:
 
 
 def overview_figure(summaries: dict[str, dict]) -> None:
-    """Page-one summary: one row per setting, marker at the mean of its runs, line from
-    its lowest to its highest run; bands for the random picks and the no-text MoCo-v3."""
+    """Page-one summary: one bar per setting at the mean of its runs, a line from its
+    lowest to its highest run, dashed line at the no-text MoCo-v3 mean."""
 
     def runs(keys: tuple[str, ...]) -> str:
         return f"{len(keys)} 次"
 
     random_keys: tuple[str, ...] = tuple(run.key for run in RANDOM_RUNS)
-    groups: list[tuple[str, list[tuple[str, tuple[str, ...], str, str]]]] = [
+    groups: list[tuple[str, list[tuple[str, tuple[str, ...]]]]] = [
         (
             "真實影像",
             [
-                (
-                    f"{BODY_RANDOM_LABEL}（{len(random_keys)} 組）",
-                    random_keys,
-                    INK_SECONDARY,
-                    "o",
-                )
+                ("全部訓練資料", (FULL_RUN.key,)),
+                (f"{BODY_RANDOM_LABEL}（{len(random_keys)} 組）", random_keys),
             ],
         ),
         (
             "蒸餾，沒有文字項",
             [
-                (f"{label}（{runs(keys)}）", keys, color, marker)
-                for label, keys, color, marker in (
-                    (
-                        "DINOv3",
-                        ("dinov3_noise_ipc10",),
-                        RUN_BY_KEY["dinov3_noise_ipc10"].color,
-                        RUN_BY_KEY["dinov3_noise_ipc10"].marker,
-                    ),
-                    (BODY_BASE_LABEL, BASE_ARM.runs, BASE_ARM.color, BASE_ARM.marker),
-                    (
-                        "SigLIP 2",
-                        ("siglip2_noise_ipc10",),
-                        RUN_BY_KEY["siglip2_noise_ipc10"].color,
-                        RUN_BY_KEY["siglip2_noise_ipc10"].marker,
-                    ),
-                    (
-                        "CLIP",
-                        ("clip_noise_ipc10",),
-                        RUN_BY_KEY["clip_noise_ipc10"].color,
-                        RUN_BY_KEY["clip_noise_ipc10"].marker,
-                    ),
+                (f"{label}（{note}{runs(keys)}）", keys)
+                for label, note, keys in (
+                    ("DINOv3", "", ("dinov3_noise_ipc10",)),
+                    ("MoCo-v3", "基準，", BASE_ARM.runs),
+                    ("SigLIP 2", "", ("siglip2_noise_ipc10",)),
+                    ("CLIP", "", ("clip_noise_ipc10",)),
                 )
             ],
         ),
         (
             f"MoCo-v3 加文字項（各 {runs(TEXT_ARMS[0].runs)}）",
-            [
-                (BODY_TEXT_LABELS[arm.stem], arm.runs, arm.color, arm.marker)
-                for arm in TEXT_ARMS
-            ],
+            [(BODY_TEXT_LABELS[arm.stem], arm.runs) for arm in TEXT_ARMS],
         ),
     ]
     assert len({len(arm.runs) for arm in TEXT_ARMS}) == 1
-    figure, axis = plt.subplots(figsize=(TEXT_WIDTH, 2.55))
-    for keys, fill, name in (
-        (random_keys, RANDOM_FILL, "隨機挑選"),
-        (BASE_ARM.runs, "#cfeee6", "基準"),
-    ):
-        means: list[float] = [
-            summaries[key]["test"]["balanced_accuracy"]["mean"] for key in keys
-        ]
-        axis.axvspan(min(means), max(means), color=fill, zorder=0, linewidth=0)
-        axis.text(
-            x=(min(means) + max(means)) / 2,
-            y=-1.0,
-            s=name,
-            ha="center",
-            va="bottom",
-            fontsize=7.0,
-            color=INK_SECONDARY,
-        )
+    fills: list[str] = [RANDOM_FILL, INK_SECONDARY, TEXT_FILL]  # one fill per group
+    figure, axis = plt.subplots(figsize=(TEXT_WIDTH, 2.5))
     ticks: list[float] = []
     labels: list[str] = []
+    bars: list[tuple[float, list[float], str]] = []
     position: float = 0.0
-    for title, rows in groups:
+    for (title, rows), fill in zip(groups, fills, strict=True):
         axis.text(
-            x=31.3,
-            y=position - 0.05,
+            x=0.4,
+            y=position,
             s=title,
             ha="left",
             va="center",
             fontsize=6.5,
             color=INK_SECONDARY,
         )
-        position += 0.85
-        for label, keys, color, marker in rows:
+        position += 0.8
+        for label, keys in rows:
+            # Each run's mean as the tables print it, so the bar is the mean of the macros.
             values: list[float] = [
-                summaries[key]["test"]["balanced_accuracy"]["mean"]
+                float(fmt(summaries[key]["test"]["balanced_accuracy"]["mean"]))
                 for key in keys
                 if key in summaries
             ]
-            if values:
-                axis.plot(
-                    [min(values), max(values)],
-                    [position] * 2,
-                    color=color,
-                    linewidth=1.2,
-                    zorder=2,
-                )
-                axis.plot(
-                    float(np.mean(values)),
-                    position,
-                    color=color,
-                    marker=marker,
-                    markersize=5.0 if marker in "^vP" else 4.2,
-                    markeredgecolor="white",
-                    markeredgewidth=0.5,
-                    linestyle="none",
-                    zorder=3,
-                )
+            waiting: int = len(keys) - len(values)
+            bars.append((position, values, fill))
             ticks.append(position)
-            labels.append(label)
+            labels.append(label + (f"（{waiting} 次 pending）" if waiting else ""))
             position += 1.0
-        position += 0.2
+        position += 0.15
+    range_bars(axis=axis, rows=bars, dots=False)
+    if all(key in summaries for key in BASE_ARM.runs):
+        axis.axvline(
+            float(
+                np.mean(
+                    [
+                        float(fmt(summaries[key]["test"]["balanced_accuracy"]["mean"]))
+                        for key in BASE_ARM.runs
+                    ]
+                )
+            ),
+            color=INK,
+            linewidth=0.8,
+            linestyle=(0, (3, 2)),
+            zorder=3,
+        )
     axis.set_yticks(ticks)
     axis.set_yticklabels(labels)
-    axis.set_ylim(position - 0.9, -0.95)
-    axis.set_xlim(31, 51)
-    axis.set_xlabel(
-        "測試集 balanced accuracy (%)；點：各次蒸餾的平均，橫線：最低到最高的一次"
-    )
+    axis.set_ylim(position - 0.65, -0.45)
+    axis.set_xlim(0, 70)
+    axis.set_xlabel("測試集 balanced accuracy (%)")
     axis.grid(axis="y", visible=False)
+    axis.set_axisbelow(True)
     axis.tick_params(axis="y", length=0)
     figure.tight_layout()
     # Type 3: PingFang TC is a font collection, which Type 42 embedding drops.

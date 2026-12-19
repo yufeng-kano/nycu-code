@@ -118,7 +118,7 @@
 \begin{figure}[H]
 \centering
 \includegraphics[width=\linewidth]{figures/overview.pdf}
-\caption{DermaMNIST 測試集上每一種設定的分數（balanced accuracy，\%）。每一次蒸餾的影像都拿來訓練 \EvalSeeds 次分類器、取平均；點是同一設定各次蒸餾的平均，橫線是最低到最高的一次。灰色帶是三組隨機挑選的真實影像。綠色帶是基準範圍：基準（沒有文字項的 MoCo-v3）\BaseRuns 次的最低到最高。用全部訓練資料是 \FullTestBalMean，在圖的右邊外面。各種文字設定見第 \ref{sec:text} 節。}
+\caption{DermaMNIST 測試集上每一種設定的分數（balanced accuracy，\%）。每一次蒸餾的影像都拿來訓練 \EvalSeeds 次分類器、取平均；長條是同一設定各次蒸餾或各組隨機挑選的平均，黑線是最低到最高的一次。基準（沒有文字項的 MoCo-v3）長條上的黑線是基準範圍（\BaseRuns 次的最低到最高），虛線是基準的平均。用全部訓練資料是 \FullTestBalMean（最上面一條）。各種文字設定見第 \ref{sec:text} 節。}
 \label{fig:overview}
 \end{figure}
 
@@ -300,14 +300,14 @@ DINOv3 和 MoCo-v3 的分數比 SigLIP 2 和 CLIP 高 \EncGapMin 到 \EncGapMax 
 \subsection{\texorpdfstring{\ifTextBeatsBase\todo{改寫標題}\else 文字項沒有讓分數超出重跑差距\fi}{文字項和重跑差距}}\label{sec:textresult}
 \ifTextBeatsBase\todo{有文字項的組明顯高於基準，改寫這段}\else
 加上文字項之後，分數沒有變好。
-圖 \ref{fig:band} 的綠色帶是基準範圍（基準 \BaseRuns 次的最低到最高）。
-\ifAboveAsWritten 四種文字設定各蒸餾 \TextArmRuns 次，\TextRunCount 個點裡只有一個在基準範圍右邊，高出 \MocoSiglipDecayRerunMinusBaseMaxAbs 分，遠小於重跑差距 \BaseSpread 分；其餘都在範圍內或左邊。\else\todo{高於基準範圍的不只權重遞減的一次，改寫這句}\fi
+基準範圍是基準 \BaseRuns 次的最低到最高，\BaseTestBalMin 到 \BaseTestBalMax（表 \ref{tab:encoders}）；圖 \ref{fig:band} 畫出每一次。
+\ifAboveAsWritten 四種文字設定各蒸餾 \TextArmRuns 次，\TextRunCount 次裡只有一次高於基準範圍，高出 \MocoSiglipDecayRerunMinusBaseMaxAbs 分，遠小於重跑差距 \BaseSpread 分；其餘都在範圍內或低於範圍。\else\todo{高於基準範圍的不只權重遞減的一次，改寫這句}\fi
 所以不能說文字項有幫助。
 \fi
 \begin{figure}[H]
 \centering
 \includegraphics[width=\linewidth]{figures/text_band.pdf}
-\caption{MoCo-v3 加文字項的每一次蒸餾，和基準範圍（綠色帶）比較。點是測試集 balanced accuracy 的 \EvalSeeds 個訓練種子平均，橫線是 ± 標準差，和圖 \ref{fig:overview} 的橫線不同。實心是第一個蒸餾種子，空心是第二個，× 是基準的第三個。最上面一列是三組隨機挑選。}
+\caption{MoCo-v3 加文字項的每一次蒸餾，和基準範圍比較。每個點是一次蒸餾（隨機挑選是一組），值是測試集 balanced accuracy 的 \EvalSeeds 個訓練種子平均。長條是點的平均，黑線是最低到最高的一次，和圖 \ref{fig:overview} 相同；基準長條上的黑線是基準範圍，虛線是基準的平均。最上面一列是三組隨機挑選。}
 \label{fig:band}
 \end{figure}
 
