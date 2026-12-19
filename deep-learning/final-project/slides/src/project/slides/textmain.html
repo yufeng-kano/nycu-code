@@ -1,12 +1,20 @@
-<section id="textmain" data-transition="fade" style="gap:28px">
-<p class="tag">RESULTS · QUESTIONS 2 AND 3</p>
-<h2>No text-term setting beats the no-text baseline beyond the noise band</h2>
-<!--CHART:dots_text-->
-<div class="strip row g32">
-<p class="t28" style="width:500px"><b>Reduced setting.</b> Text term on 10 of 100 views per step. EmbeddingGemma 2 gets at most 140 image tokens per view, not its default 280.</p>
-<p class="t28" style="width:500px"><b>Unequal loss.</b> Cosine at step 0: 0.66 to 0.69 for EmbeddingGemma 2, 0.14 to 0.15 for SigLIP 2 (nv). Same weight, different loss.</p>
-<p class="t28" style="width:500px"><b>Machines.</b> In each EmbeddingGemma 2 run, 6 of 7 classes ran on other GPUs than in the first baseline. SigLIP 2 descriptions: same GPUs.</p>
+<section id="textmain" data-transition="fade">
+<h2>On test, no text term beats the no-text baseline</h2>
+<div class="stage"><!--CHART:dots_text--></div>
+<div class="under">
+<p>Each text setting distilled twice, the baseline three times. Reduced setting.</p>
 </div>
-<p class="foot">Test balanced accuracy (%). Each dot: one distillation run, mean of 5 classifier seeds. Shaded band: the three no-text runs (42.78–44.28).<br>Validation (no text 44.04–47.30): EmbeddingGemma 2 44.36, 42.32; SigLIP 2 descriptions 45.04, 43.28. There the two do not separate.</p>
-<aside>這是第二和第三題的主圖。淺灰色的帶子是雜訊帶，也就是不加文字的三次。每一組文字項都蒸餾了兩次。SigLIP 2 固定權重的四次全部在雜訊帶左邊，也就是都變差。EmbeddingGemma 2 的兩次，一次在帶子裡，一次比帶子低 0.42，兩次平均只比基準平均低 0.33，遠小於重跑本身的 1.5 分，所以和不加文字分不出來。EmbeddingGemma 2 的兩次都比 SigLIP 2 那四次高，最接近的一對差 1.52，大約就是一條雜訊帶的寬度。這可能是它的文字特徵引導比較好，也可能只是它拉得比較輕，它的 cosine 起點高很多，同樣的權重，loss 只有 SigLIP 2 的大約 2.6 分之一，拉力我們沒有量，下面中間的灰框就是這一點。把 SigLIP 2 的權重從 1 慢慢降到 0，一次比下緣低 0.04，一次比上緣高 0.13，兩次都在邊緣，不算變好。兩次平均 43.58，基準平均 43.51，傷害不見了，但也沒有變好。這就是企劃第一個預期的結果，我們預期文字前期帶出形狀，後期交給真實影像會更好，結果和不加文字一樣。這些都是測試集。驗證集上 EmbeddingGemma 2 兩次是 44.36 和 42.32，SigLIP 2 逐張描述是 45.04 和 43.28，兩個文字 encoder 在驗證集分不開。</aside>
+<aside>這是第二題的主圖，分數都是測試集的平衡準確率。每個點是一次蒸餾，數值是 5 個分類器種子的平均。淺灰色的帶子是雜訊帶，也就是不加文字的三次，從 42.78 到 44.28。每一組文字項都蒸餾了兩次，基準蒸餾了三次。
+
+先看 SigLIP 2 固定權重的兩組，逐張描述和類別文字庫。四次全部在雜訊帶左邊，也就是都變差。
+
+再看 EmbeddingGemma 2。一次在帶子裡，一次比帶子低 0.42。兩次平均只比基準平均低 0.33，遠小於重跑本身的 1.5 分，所以和不加文字分不出來。
+
+最下面一列是 SigLIP 2 逐張描述，權重從 1 線性降到 0。一次比下緣低 0.04，一次比上緣高 0.13，兩次都在邊緣，不算變好。兩次平均 43.58，基準平均 43.51，傷害不見了，但也沒有變好。這回答企劃的第一個預期。我們原本預期文字前期帶出形狀，後期交給真實影像會更好，結果和不加文字一樣。
+
+這些都是縮減設定。每步 100 個 view 只有 10 個送進文字 encoder。EmbeddingGemma 2 每個 view 最多 140 個影像 token，不是預設的 280。
+
+還有機器的差別。EmbeddingGemma 2 的每一次，7 個類別裡有 6 個和第一次基準用的 GPU 不同。SigLIP 2 逐張描述那幾次用的是同樣的 GPU。
+
+驗證集上，不加文字是 44.04 到 47.30。EmbeddingGemma 2 是 44.36 和 42.32，SigLIP 2 逐張描述是 45.04 和 43.28。兩個文字 encoder 在驗證集分不開，下一頁會講。</aside>
 </section>

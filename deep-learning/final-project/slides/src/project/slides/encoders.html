@@ -1,26 +1,13 @@
 <section id="encoders" data-transition="fade">
-<p class="tag">RESULTS · QUESTION 1</p>
-<h2>Image-only encoders beat image-text encoders by about 10 points as the drifting encoder</h2>
-<div class="row as">
-<div class="col g8 lcol" style="width:1060px">
-<div class="row"><div style="width:156px;flex:none"></div><p class="t26 ctr mut" style="width:408px">nv (moles), first 4</p><div style="width:32px;flex:none"></div><p class="t26 ctr mut" style="width:408px">vasc (vascular lesions), first 4</p></div>
-<div class="row g16">
-<div class="col g8" style="width:140px;flex:none">
-<div class="row ac" style="height:96px"><p class="t26 b rt" style="width:140px">Real</p></div>
-<div class="row ac" style="height:96px"><p class="t26 b rt" style="width:140px">DINOv3</p></div>
-<div class="row ac" style="height:96px"><p class="t26 b rt" style="width:140px">MoCo-v3</p></div>
-<div class="row ac" style="height:96px"><p class="t26 b rt" style="width:140px">SigLIP 2</p></div>
-<div class="row ac" style="height:96px"><p class="t26 b rt" style="width:140px">CLIP</p></div>
-</div>
-<img src="/_blob/86c96d773643c520c77d07a2fe0541b6" alt="Grid of skin-lesion images: rows are real images from the first random selection and images distilled with DINOv3, MoCo-v3, SigLIP 2 and CLIP; columns are the first four images of nv and of vasc" style="width:848px;height:512px">
-</div>
-</div>
-<div class="col g24 rcol grow">
-<div class="col g8"><div class="row ac g24"><p class="mid acc">42.8–46.1</p><p class="t28 b acc">image-only</p></div><div class="row ac g24"><p class="mid mut">33.5–33.8</p><p class="t28 b mut">image-text</p></div><p class="t28 mut">about 10 points apart</p></div>
-<p class="t28"><b>Lost in nv for both</b>: recall 22.5 (SigLIP 2) and 19.1 (CLIP), against 59.7 for random images. SigLIP 2 loses even more in vasc: 24.1 against 84.4.</p>
-<p class="t28 mut">Same direction in the paper on ImageNet-1k: MoCo-v3 27.0, DINOv3 21.3, SigLIP 2 14.9, CLIP 6.1.</p>
-</div>
-</div>
-<p class="foot">Image-only: self-supervised on images, no labels or text. Image-text: trained on image–caption pairs. Recall: the share of a class’s test images<br>classified correctly. Test balanced accuracy (%); MoCo-v3 distilled 3 times.</p>
-<aside>第一題的第二個發現，encoder 分成兩群。DINOv3 和 MoCo-v3 只用影像自監督訓練，沒看過標籤和文字。SigLIP 2 和 CLIP 是用大量圖片和文字配對訓練的。兩群差大約 10 分。兩個圖文 encoder 的 nv recall 都只有 20 左右，隨機挑選有 59.7。SigLIP 2 掉更多的是 vasc，只有 24.1，隨機是 84.4。左邊是真實影像和四種 encoder 蒸餾出的影像，可以對照著看。不過只看影像，我們沒有找到圖文 encoder 變差的明顯原因。論文在 ImageNet-1k 上也是同一個方向，只看影像的 encoder 比較好。</aside>
+<h2>Image-only encoders distill about 10 points better</h2>
+<div class="stage"><!--CHART:bars_encoders--></div>
+<aside>這是第一題的第二個發現，四個 encoder 分成兩群，差大約 10 分。
+
+DINOv3 和 MoCo-v3 是只看影像的 encoder，用自監督的方式訓練，沒看過標籤，也沒看過文字。SigLIP 2 和 CLIP 是圖文 encoder，用大量的圖片和說明文字配對訓練。
+
+圖上是測試集的平衡準確率。只看影像的兩個是 42.8 到 46.1，這個範圍包含 MoCo-v3 的三次蒸餾，圖上 MoCo-v3 這條是第一次。圖文的兩個只有 33.5 到 33.8。虛線是隨機挑選裡最低的那一組，四個 encoder 都在它左邊。驗證集上差距一樣在，只看影像的兩個是 44 到 48，圖文的兩個是 29 到 32。
+
+圖文 encoder 主要輸在 nv，也就是一般的痣。這裡用 recall 來看，recall 是某一類的測試影像裡，有多少比例被分對。nv 的 recall，SigLIP 2 是 22.5，CLIP 是 19.1，隨機挑選是 59.7。SigLIP 2 在 vasc 掉得更多，只有 24.1，隨機挑選是 84.4。vasc 是血管病灶。我們看過四個 encoder 蒸餾出來的 nv 和 vasc 影像，沒有找到圖文 encoder 變差的明顯原因。
+
+論文在 ImageNet-1k 上也是只看影像的比較好，方向一樣，但順序不同。論文裡 MoCo-v3 是 27.0，DINOv3 是 21.3，SigLIP 2 是 14.9，CLIP 是 6.1。我們在測試集上是 DINOv3 比 MoCo-v3 高，但 DINOv3 只蒸餾一次。驗證集上 DINOv3 是 47.79，MoCo-v3 三次是 44.04 到 47.30，最高那次只差 0.5，所以這兩個的順序我們不下結論。</aside>
 </section>

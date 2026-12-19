@@ -1,0 +1,20 @@
+<section id="scoring" data-transition="fade">
+<h2>Every 70-image set is scored the same way</h2>
+<div class="stage stage-center">
+<div class="diagram">
+<div class="node" style="width:360px;height:200px"><p class="node-title">70 images</p><p class="node-label">10 per class</p></div>
+<p class="arrow">→</p>
+<div class="node" style="width:420px;height:200px"><p class="node-title">ResNet-18</p><p class="node-label">from scratch, 5 seeds</p></div>
+<p class="arrow">→</p>
+<div class="node" style="width:420px;height:200px"><p class="node-title acc">Balanced accuracy</p><p class="node-label">on the test set</p></div>
+</div>
+</div>
+<div class="under">
+<p>Every class counts equally: always guessing nv scores only 14.3%.</p>
+</div>
+<aside>每一組 70 張的影像，都用同一套方式評分。每類 10 張，一共 70 張，只用這 70 張從頭訓練一個 ResNet-18，訓練 2000 輪，並且用 CutMix。CutMix 是從另一張圖剪一塊貼上來，標籤照面積比例混合。我們換 5 個分類器種子，各訓練一次再取平均。
+
+分數是測試集 2005 張影像上的平衡準確率，英文叫 balanced accuracy。它是每個類別各自答對的比例，再對七類取平均，所以每一類一樣重要。如果全部都猜 nv，一般的準確率有百分之 66.9，但平衡準確率只有百分之 14.3，也就是七分之一。後面所有分數都是平衡準確率。
+
+比較的參考點有兩個。一個是每類隨機挑 10 張真實影像，我們抽了三次。另一個是用全部 7007 張訓練影像，這是上限。它的設定不一樣，只訓練 300 輪，換 3 個種子，所以標題說的是每一組 70 張的影像。</aside>
+</section>

@@ -1,13 +1,10 @@
-<section id="cover" data-transition="fade">
-<p class="eyebrow">深度學習 DEEP LEARNING · FINAL PROJECT</p>
+<section id="cover" class="cover" data-transition="fade">
 <h1>Distilling skin-lesion images with Drifting</h1>
-<p class="t40">Which pretrained encoder distills best, does a text term help, and which text encoder?</p>
-<div class="col g12">
+<div class="col" style="gap:12px">
 <img src="/_blob/3b3c3c38b71cf066187886529eb6e672" alt="Seven synthetic skin-lesion images, one per class, distilled from random noise with DINOv3" style="width:1664px;height:224px">
-<div class="row g16"><p class="t26 ctr mut" style="width:224px">nv</p><p class="t26 ctr mut" style="width:224px">mel</p><p class="t26 ctr mut" style="width:224px">bkl</p><p class="t26 ctr mut" style="width:224px">bcc</p><p class="t26 ctr mut" style="width:224px">akiec</p><p class="t26 ctr mut" style="width:224px">vasc</p><p class="t26 ctr mut" style="width:224px">df</p></div>
-<p class="t26 mut">Synthetic images that Drifting made from random noise with the DINOv3 encoder, one per class</p>
+<div class="chart row" style="gap:16px"><p class="chart-label ctr" style="width:224px">nv</p><p class="chart-label ctr" style="width:224px">mel</p><p class="chart-label ctr" style="width:224px">bkl</p><p class="chart-label ctr" style="width:224px">bcc</p><p class="chart-label ctr" style="width:224px">akiec</p><p class="chart-label ctr" style="width:224px">vasc</p><p class="chart-label ctr" style="width:224px">df</p></div>
 </div>
-<div class="grow"></div>
-<p class="t40 b">黃毓峰 315834011</p>
-<aside>大家好，我們的期末專案是把論文 Dataset Distillation via Drifting 用在皮膚鏡影像上。資料集蒸餾的意思是，把一整個訓練集濃縮成每類只有幾張的合成影像，再只用這幾張去訓練分類器。上面七張就是我們從雜訊蒸餾出來的影像，每個類別一張。我們問三件事。哪個預訓練 encoder 蒸餾最好。加一個文字項有沒有幫助。文字項用 EmbeddingGemma 2 還是 SigLIP 2 比較好。文字項就是多加一個 loss，讓合成影像在特徵上靠近描述這個類別的文字。</aside>
+<p>Which encoder distills best, and does a text term help?</p>
+<p class="mut"><span class="tc">黃毓峰</span> 315834011 · Deep Learning final project</p>
+<aside>大家好，我們的期末專案是把論文 Dataset Distillation via Drifting 用在皮膚鏡影像上。資料集蒸餾的意思是，把整個訓練集濃縮成每類只有幾張的合成影像，再只用這幾張去訓練分類器。畫面上這七張，是我們用 DINOv3 這個 encoder，從隨機雜訊蒸餾出來的影像，每個類別一張。我們問三件事。第一，哪個預訓練 encoder 蒸餾得最好。第二，加一個文字項有沒有幫助。第三，文字項用 EmbeddingGemma 2 還是 SigLIP 2 來算比較好。文字項就是多加一個 loss，讓合成影像在特徵上靠近描述這個類別的文字。</aside>
 </section>

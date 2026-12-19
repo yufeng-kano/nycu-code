@@ -1,0 +1,21 @@
+<section id="textenc" data-transition="fade">
+<h2>EmbeddingGemma 2 versus SigLIP 2: two readings</h2>
+<div class="stage"><!--CHART:dots_valtest--></div>
+<div class="under">
+<p>On validation the two do not separate.</p>
+<p>Better guidance, or it just pulls less.</p>
+</div>
+<aside>這頁回答第三題，文字 encoder 要用 EmbeddingGemma 2 還是 SigLIP 2。測試集上，SigLIP 2 固定權重會讓分數變差，EmbeddingGemma 2 不會。藍點是 EmbeddingGemma 2，灰點是 SigLIP 2 逐張描述，兩組都是固定權重，各蒸餾兩次。灰色的帶子是不加文字的三次。左邊是測試集，右邊是驗證集，用同一個刻度。
+
+測試集上，EmbeddingGemma 2 的兩次，都比圖上 SigLIP 2 逐張描述的兩次高，也比上一頁類別文字庫的兩次高。但最接近的一對只差 1.52，大約就是一條雜訊帶的寬度。
+
+驗證集上，不加文字是 44.04 到 47.30。EmbeddingGemma 2 是 44.36 和 42.32，SigLIP 2 逐張描述是 45.04 和 43.28。兩組交錯，分不出高低。
+
+所以我們不能說 EmbeddingGemma 2 是比較好的文字 encoder。測試集上的差距有兩種解釋，我們分不開，投影片最後一行寫的就是這兩種。
+
+第一種，它算出的文字特徵真的引導得比較好。
+
+第二種，它只是拉得比較輕。它的 cosine 一開始就有 0.66 到 0.69，SigLIP 2 在 nv 只有 0.14 到 0.15，SigLIP 2 的起點我們只記錄了 nv 這一類。cosine 是兩個特徵方向有多接近，1 是同一個方向。同樣的權重，它的 loss 只有 SigLIP 2 的大約 2.6 分之一。實際的拉力我們沒有量。
+
+還有一個短測試。只跑 df 200 步，權重 10 的負 6 次方，cosine 上升得和權重 1 差不多。所以 cosine 上升，不能拿來衡量文字項拉了多少。它沒有變差，可能只是因為它對影像改得比較少。兩種解釋都還成立。</aside>
+</section>

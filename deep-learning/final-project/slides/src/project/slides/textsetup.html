@@ -1,0 +1,26 @@
+<section id="textsetup" data-transition="fade">
+<h2>Four text settings, and what we expected</h2>
+<div class="stage stage-center">
+<div class="diagram" style="gap:32px">
+<div class="node" style="width:392px;height:240px;padding:16px"><p class="node-title">EmbeddingGemma&nbsp;2</p><p class="node-label">descriptions, weight 1</p></div>
+<div class="node" style="width:392px;height:240px;padding:16px"><p class="node-title">SigLIP&nbsp;2 descriptions</p><p class="node-label">descriptions, weight 1</p></div>
+<div class="node" style="width:392px;height:240px;padding:16px"><p class="node-title">SigLIP&nbsp;2 class bank</p><p class="node-label">4 texts per class, weight 1</p></div>
+<div class="node" style="width:392px;height:240px;padding:16px"><p class="node-title">SigLIP&nbsp;2, weight&nbsp;1&nbsp;→&nbsp;0</p><p class="node-label">descriptions, weight 1 to 0</p></div>
+</div>
+</div>
+<div class="under">
+<p>Reduced setting: text on 10 of 100 views</p>
+<p class="mut">We expected: text shapes early, helps rare classes</p>
+</div>
+<aside>這頁是我們跑的四種文字設定，還有原本的預期。
+
+文字有兩種來源。第一種是逐張描述，我們請一個視覺語言模型，替 7007 張訓練影像各寫一段描述，只寫看得到的外觀，不准寫病名。第二種是類別文字庫，每一類 4 句。
+
+權重也有兩種。一種是 10000 步全程固定是 1。另一種是從 1 線性降到 0。
+
+四種設定由左到右。第一種，EmbeddingGemma 2 算逐張描述，權重固定。第二種，SigLIP 2 算逐張描述，權重固定，這是 EmbeddingGemma 2 的對照組。第三種，SigLIP 2 算類別文字庫，權重固定。第四種，SigLIP 2 算逐張描述，權重從 1 降到 0。後面結果圖的四列，就是這四種，名字一樣。
+
+再來是縮減設定。EmbeddingGemma 2 跑得很慢，所以每一步的 100 個 view 裡，只送 10 個進文字 encoder，也就是每張合成影像一個 view。四種設定都用這個縮減設定，所以彼此可以比。
+
+最後是企劃階段的兩個預期。第一，文字先帶出大概的形狀，細節再交給真實影像，最右邊權重遞減的那組就是在測這一點。第二，資料很不平衡，我們預期文字對少數類別幫助最大。這兩點是當初的預期，不是結果。後面幾頁會看到，兩個預期都沒有出現。</aside>
+</section>

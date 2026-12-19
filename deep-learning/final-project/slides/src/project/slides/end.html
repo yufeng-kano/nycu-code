@@ -1,14 +1,26 @@
 <section id="end" data-transition="fade">
-<p class="tag">CONCLUSION</p>
-<h2>On DermaMNIST at 10 images per class, distillation does not beat random images, image-only encoders distill best, and no text term beats the baseline</h2>
-<div class="col g32" style="margin-top:12px">
-<div class="row g16 as"><p class="num">1</p><p class="t34">The pipeline reproduces the paper on ImageNette: 56.54 against 56.4.</p></div>
-<div class="row g16 as"><p class="num">2</p><p class="t34">No distilled set beats 10 random real images per class: highest DINOv3 46.10, random 46.24–49.45.</p></div>
-<div class="row g16 as"><p class="num">3</p><p class="t34">Image-only encoders distill about 10 points better than image-text encoders.</p></div>
-<div class="row g16 as"><p class="num">4</p><p class="t34">No text term beats the no-text baseline beyond the noise band. On test, SigLIP 2 at constant weight lowers the score and EmbeddingGemma 2 does not: its text features guide better, or it pulls less. On validation the two do not separate.</p></div>
+<h2>What we found</h2>
+<div class="lines">
+<p class="big-body">Reproduced the paper on ImageNette</p>
+<p class="big-body">No distilled set beats random images on test</p>
+<p class="big-body">Image-only encoders lead by about 10 points</p>
+<p class="big-body">No text term beats the baseline (reduced setting, on test)</p>
 </div>
-<p class="foot">All scores: balanced accuracy (%) on the DermaMNIST test set, except ImageNette (top-1 accuracy).</p>
-<aside>總結四點。第一，我們的流程在 ImageNette 上重現了論文。第二，在 DermaMNIST 每類 10 張的設定下，沒有一個蒸餾結果贏過隨機挑的真實影像。第三，只看影像的 encoder 比圖文 encoder 好大約 10 分。第四，文字項沒有贏過不加文字的基準。在測試集上，SigLIP 2 固定權重會變差，EmbeddingGemma 2 的兩次平均只比基準低 0.33，和不加文字分不出來，可能是它的文字特徵引導比較好，也可能只是它拉得比較輕，我們分不開。企劃的兩個預期都沒有出現，權重遞減的那組和基準一樣，少數類別 vasc 和 df 也沒有可靠的好處。謝謝大家。
+<aside>總結四點。
+
+第一，我們的流程在 ImageNette 上重現了論文，我們自己的影像是 56.54，論文是 56.4。
+
+第二，在 DermaMNIST 每類 10 張的設定下，測試集上沒有一個蒸餾結果贏過隨機挑的真實影像。最好的 DINOv3 是 46.10，隨機挑選是 46.24 到 49.45。驗證集上 DINOv3 比三組隨機都高，所以我們只說沒有贏。
+
+第三，只看影像的 encoder 比圖文 encoder 好大約 10 分。
+
+第四，在縮減設定下，文字項沒有贏過不加文字的基準。在測試集上，SigLIP 2 固定權重會變差，EmbeddingGemma 2 的兩次平均只比基準低 0.33，和不加文字分不出來。可能是它的文字特徵引導比較好，也可能只是它拉得比較輕，我們分不開。驗證集上兩個文字 encoder 分不出高低。
+
+企劃的兩個預期都沒有出現。權重遞減的那組和基準一樣，少數類別 vasc 和 df 也沒有可靠的好處。
+
+除了 ImageNette 是 top-1 準確率，其他分數都是 DermaMNIST 測試集的平衡準確率。
+
+謝謝大家。
 
 以下是可能被問到的問題。
 
@@ -16,11 +28,11 @@
 
 為什麼隨機挑選這麼強。隨機挑的是真的病灶，顏色，大小和構圖差異大。蒸餾出的影像在類別之間很像，而且 drifting 每類分開算，沒有任何力把不同類別推開。設定也沿用 ImageNet，沒有調。這些是觀察，沒有驗證。
 
-為什麼 SigLIP 2 文字項會讓分數變差。原因沒有找到。一個可能是描述本身的類別訊號弱，全部描述當分類器，AUROC 在 SigLIP 2 只有 63.1，在 EmbeddingGemma 2 預算 280 是 63.8。另一個可能是 SigLIP 2 的 cosine 起點低，loss 大，權重 1 對它來說太強，影像被改太多。兩點都沒有驗證。
+為什麼 SigLIP 2 文字項會讓分數變差。原因沒有找到。一個可能是描述本身的類別訊號弱，把全部描述當分類器，AUROC 在 SigLIP 2 只有 63.1，在 EmbeddingGemma 2 預算 280 是 63.8。另一個可能是 SigLIP 2 的 cosine 起點低，loss 大，權重 1 對它來說太強，影像被改太多。兩點都沒有驗證。
 
 為什麼每步只用 10 個 view 算文字項。因為速度。EmbeddingGemma 2 每步算 100 個 view 要 7.3 秒，一個類別大約 20 小時，截止前跑不完。這是預算 140 的量測，量的時候 GPU 上還有別的工作，可能偏高。所以每步只送 10 個 view，所有文字組都用同一個縮減設定，彼此還是可以比。
 
-EmbeddingGemma 2 是不是比較好的文字 encoder，我們不能這樣說。測試集上它的兩次都比 SigLIP 2 固定權重的四次高，但最接近的一對只差 1.52，和基準重跑的差距差不多。而且它的 cosine 一開始就有 0.66 到 0.69，SigLIP 2 在 nv 只有 0.14 到 0.15，同樣的權重，它的 loss 只有 SigLIP 2 的大約 2.6 分之一，拉力我們沒有量。一個只跑 df 200 步的短測試裡，權重 10 的負 6 次方，cosine 上升得和權重 1 差不多。所以它沒有變差，可能只是因為它對影像改得比較少。兩種解釋都還成立。
+EmbeddingGemma 2 是不是比較好的文字 encoder。我們不能這樣說。測試集上它的兩次都比 SigLIP 2 固定權重的四次高，但最接近的一對只差 1.52，和基準重跑的差距差不多。而且它的 cosine 一開始就有 0.66 到 0.69，SigLIP 2 在 nv 只有 0.14 到 0.15，同樣的權重，它的 loss 只有 SigLIP 2 的大約 2.6 分之一，拉力我們沒有量。一個只跑 df 200 步的短測試裡，權重 10 的負 6 次方，cosine 上升得和權重 1 差不多。所以它沒有變差，可能只是因為它對影像改得比較少。兩種解釋都還成立。
 
-驗證集也一樣嗎。大致一樣，但不完全。驗證集上基準是 44.04 到 47.30。SigLIP 2 固定權重四次裡有三次低於這個範圍，一次在範圍裡。權重遞減的兩次一次在範圍裡，一次低於範圍。EmbeddingGemma 2 一次在範圍裡，重跑那次 42.32 低於範圍。EmbeddingGemma 2 比 SigLIP 2 高的順序，在驗證集上不成立，逐張描述的兩組在驗證集分不開。</aside>
+驗證集也一樣嗎。大致一樣，但不完全。驗證集上基準是 44.04 到 47.30。SigLIP 2 固定權重四次裡有三次低於這個範圍，一次在範圍裡。權重遞減的兩次，一次在範圍裡，一次低於範圍。EmbeddingGemma 2 一次在範圍裡，重跑那次 42.32 低於範圍。EmbeddingGemma 2 比 SigLIP 2 高的順序，在驗證集上不成立，逐張描述的兩組在驗證集分不開。</aside>
 </section>

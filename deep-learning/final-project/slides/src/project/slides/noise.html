@@ -1,16 +1,8 @@
 <section id="noise" data-transition="fade">
-<p class="tag">RESULTS · HOW MUCH IS NOISE</p>
-<h2>Distilling the same no-text baseline three times spreads 1.50 points: that is our noise band</h2>
-<div class="row g64" style="margin-top:24px">
-<div class="col g8" style="width:420px"><p class="t30 mut">MoCo-v3, default seed</p><p class="big">44.28</p></div>
-<div class="col g8" style="width:420px"><p class="t30 mut">MoCo-v3, seed 100</p><p class="big">43.47</p></div>
-<div class="col g8" style="width:420px"><p class="t30 mut">MoCo-v3, seed 200</p><p class="big">42.78</p></div>
+<h2>Rerunning the same baseline moves it 1.5 points</h2>
+<div class="stage"><!--CHART:dots_noise--></div>
+<div class="under">
+<p>A text term counts only if it lands clearly above this band.</p>
 </div>
-<div class="strip col g12">
-<p class="t30">Only the distillation seed was changed on purpose. Each number is itself a mean of 5 classifier seeds (their standard deviation: 1.20–2.41).</p>
-<p class="t30">nv also changed machine: the local 3090 Ti in the first run, Colab L4 in both reruns. So the spread includes a machine change.</p>
-</div>
-<p class="t40 b acc">A text-term setting counts as a gain only if it lands clearly above this band, not inside it or at its edge.</p>
-<p class="foot">Test balanced accuracy (%). MoCo-v3 drifting, no text term, from noise, 10 images per class. Band: 42.78–44.28.</p>
-<aside>可跳過，下一頁的圖上也有這條雜訊帶。在看文字項之前，要先知道多少差距算雜訊。我們把沒有文字項的 MoCo-v3 只換蒸餾種子，跑了三次，44.28，43.47，42.78，最高減最低差 1.5 分。第一次的 nv 在本機 3090 Ti 上跑，兩次重跑的 nv 在 Colab L4 上跑，所以這個差距也包含換機器。後面每一組文字項都和這條雜訊帶比。要明顯高過雜訊帶上緣 44.28，才算真的有幫助。落在雜訊帶裡或只高一點點，就分不出來。</aside>
+<aside>在看文字項之前，我們要先知道多少差距只是雜訊。我們把沒有文字項的 MoCo-v3 基準組，只換蒸餾種子，跑了三次，一樣是從雜訊開始，每類 10 張。結果是 44.28，43.47，42.78，最高減最低差 1.5 分，也就是圖上灰色這條帶子，從 42.78 到 44.28，我們叫它雜訊帶，下一頁的圖上也有。這三個數字本身都是 5 個分類器種子的平均，分類器種子之間的標準差是 1.20 到 2.41。另外，nv 這一類也換了機器。第一次在本機的 3090 Ti 上跑，兩次重跑都在 Colab 的 L4 上跑。所以這條帶子也包含換機器的影響。後面每一組文字項都和這條帶子比。要明顯高過上緣，也就是藍色那個點 44.28，才算真的有幫助。落在帶子裡面，或剛好在邊緣，都和雜訊分不開。</aside>
 </section>

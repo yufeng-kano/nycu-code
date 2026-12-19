@@ -1,13 +1,10 @@
 <section id="imagenette" data-transition="fade">
-<p class="tag">RESULTS · REPRODUCTION</p>
-<h2>Our pipeline reproduces the paper on ImageNette: 56.54% against the paper’s 56.4%</h2>
-<div class="row g64" style="margin-top:40px">
-<div class="col g12" style="width:480px"><p class="t30 mut">Paper</p><p class="big">56.4</p><p class="t30 mut">± 0.8</p></div>
-<div class="col g12" style="width:520px"><p class="t30 mut">Official released images, our evaluation</p><p class="big">56.09</p><p class="t30 mut">± 0.94</p></div>
-<div class="col g12" style="width:520px"><p class="t30 acc b">Our own distilled images</p><p class="bigb">56.54</p><p class="t30 mut">± 0.41</p></div>
+<h2>First check: we reproduce the paper on ImageNette</h2>
+<div class="split">
+<div class="split-visual"><!--CHART:bars_inet--></div>
+<div class="words">
+<p>Same setting and evaluator as the paper</p>
 </div>
-<div class="grow"></div>
-<p class="t40 b">So the distillation code and the evaluator match the paper before we change the dataset.</p>
-<p class="foot">ImageNette: a 10-class subset of ImageNet. DINOv3, from noise, 10 images per class, ResNet-18 from scratch, official evaluator,<br>top-1 accuracy (%). Ours: mean ± standard deviation over classifier seeds 42–44. Paper: as reported.</p>
-<aside>可跳過，只講最後一句。換資料集之前，先確認程式沒有錯。我們在 ImageNette，也就是 ImageNet 的 10 類子集上，照論文設定自己蒸餾一次。論文是 56.4，我們自己蒸餾的影像是 56.54，官方釋出的影像用同一個評估程式是 56.09，三個數字相差不到 0.5，都在論文的 ±0.8 之內。所以後面在 DermaMNIST 上看到的結果，不是因為程式寫錯。</aside>
+</div>
+<aside>換資料集之前，我們先確認自己的程式沒有寫錯。我們用 ImageNette 來檢查，它是從 ImageNet 挑出來的 10 個類別。設定完全照論文，用 DINOv3，從雜訊開始，每類 10 張，ResNet-18 從頭訓練，用官方的評估程式，看準確率，也就是第一名猜對的比例。論文報告的是 56.4，正負 0.8。論文作者釋出的影像，放進我們的評估流程，是 56.09，正負 0.94。我們自己蒸餾的影像是 56.54，正負 0.41，就是圖上藍色那條。這兩組的正負是分類器種子 42 到 44 的標準差，論文的數字照它報告的寫。三個數字彼此差不到 0.5，都在論文的正負 0.8 之內。所以在這個設定下，我們的蒸餾程式和評估流程都和論文一致。要提醒一點，後面 DermaMNIST 用的是我們自己寫的評估程式，那一套沒有和公開數字比對過，限制那一頁會再講。</aside>
 </section>
