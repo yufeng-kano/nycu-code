@@ -29,3 +29,4 @@
 - [No subscription for bulk generation](no-subscription-for-bulk-generation.md) — bulk LLM/VLM data generation only via API key in project .env, never Claude Code CLI (ban risk)
 - [Keep prompt cache warm](keep-prompt-cache-warm.md) — long sessions: recurring check-in under the cache TTL that does real monitoring, compact status output, delegate heavy reading
 - [zsh: no word splitting](zsh-no-word-splitting.md) — Bash tool is zsh: unquoted $VAR with a multi-word command is one argument; write commands out or use arrays
+- [Slides are not documents](slides-not-documents.md) — decks: large type, few words, details in notes, no big standalone numbers
