@@ -1,8 +1,8 @@
 <section id="noise" data-transition="fade">
 <h2>Rerunning the same baseline moves it 1.5 points</h2>
-<div class="stage"><!--CHART:dots_noise--></div>
+<div class="stage"><!--CHART:bars_noise--></div>
 <div class="under">
-<p>A text term counts only if it lands clearly above this band.</p>
+<p>A text term counts only if it lands clearly above the spread of these runs.</p>
 </div>
-<aside>在看文字項之前，我們要先知道多少差距只是雜訊。我們把沒有文字項的 MoCo-v3 基準組，只換蒸餾種子，跑了三次，一樣是從雜訊開始，每類 10 張。結果是 44.28，43.47，42.78，最高減最低差 1.5 分，也就是圖上灰色這條帶子，從 42.78 到 44.28，我們叫它雜訊帶，下一頁的圖上也有。這三個數字本身都是 5 個分類器種子的平均，分類器種子之間的標準差是 1.20 到 2.41。另外，nv 這一類也換了機器。第一次在本機的 3090 Ti 上跑，兩次重跑都在 Colab 的 L4 上跑。所以這條帶子也包含換機器的影響。後面每一組文字項都和這條帶子比。要明顯高過上緣，也就是藍色那個點 44.28，才算真的有幫助。落在帶子裡面，或剛好在邊緣，都和雜訊分不開。</aside>
+<aside>在看文字項之前，我們要先知道多少差距只是雜訊。我們把沒有文字項的 MoCo-v3 基準組，只換蒸餾種子，跑了三次，一樣是從雜訊開始，每類 10 張。結果是 44.28，43.47，42.78，最高減最低差 1.5 分，也就是圖上這三條的範圍，從 42.78 到 44.28，我們叫它重跑的範圍，下一頁的圖上是不加文字那條上的細線。這三個數字本身都是 5 個分類器種子的平均，分類器種子之間的標準差是 1.20 到 2.41。另外，nv 這一類也換了機器。第一次在本機的 3090 Ti 上跑，兩次重跑都在 Colab 的 L4 上跑。所以這個範圍也包含換機器的影響。後面每一組文字項都和這個範圍比。要明顯高過上緣，也就是藍色那條 44.28，才算真的有幫助。落在範圍裡面，或剛好在邊緣，都和雜訊分不開。</aside>
 </section>

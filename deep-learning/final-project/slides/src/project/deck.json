@@ -47,7 +47,7 @@
    "start": "imagenette"
   },
   "text": {
-   "description": "The text term from a second frozen encoder, measured against the noise band of the no-text baseline.",
+   "description": "The text term from a second frozen encoder, measured against the rerun spread of the no-text baseline.",
    "start": "textterm"
   },
   "wrap": {

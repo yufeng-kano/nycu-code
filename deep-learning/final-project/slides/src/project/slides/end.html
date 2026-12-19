@@ -4,7 +4,7 @@
 <p class="big-body">Reproduced the paper on ImageNette</p>
 <p class="big-body">No distilled set beats random images on test</p>
 <p class="big-body">Image-only encoders lead by about 10 points</p>
-<p class="big-body">No text term beats the baseline (reduced setting, on test)</p>
+<p class="big-body">No text term clearly helps (reduced setting, on test)</p>
 </div>
 <aside>總結四點。
 
@@ -14,7 +14,7 @@
 
 第三，只看影像的 encoder 比圖文 encoder 好大約 10 分。
 
-第四，在縮減設定下，文字項沒有贏過不加文字的基準。在測試集上，SigLIP 2 固定權重會變差，EmbeddingGemma 2 的兩次平均只比基準低 0.33，和不加文字分不出來。可能是它的文字特徵引導比較好，也可能只是它拉得比較輕，我們分不開。驗證集上兩個文字 encoder 分不出高低。
+第四，在縮減設定下，文字項沒有明顯贏過不加文字的基準。在測試集上，SigLIP 2 固定權重會變差，EmbeddingGemma 2 的兩次平均只比基準低 0.33，和不加文字分不出來。可能是它的文字特徵引導比較好，也可能只是它拉得比較輕，我們分不開。驗證集上兩個文字 encoder 分不出高低。
 
 企劃的兩個預期都沒有出現。權重遞減的那組和基準一樣，少數類別 vasc 和 df 也沒有可靠的好處。
 

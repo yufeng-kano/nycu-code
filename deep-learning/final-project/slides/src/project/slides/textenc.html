@@ -1,13 +1,13 @@
 <section id="textenc" data-transition="fade">
 <h2>EmbeddingGemma 2 versus SigLIP 2: two readings</h2>
-<div class="stage"><!--CHART:dots_valtest--></div>
+<div class="stage"><!--CHART:bars_valtest--></div>
 <div class="under">
 <p>On validation the two do not separate.</p>
 <p>Better guidance, or it just pulls less.</p>
 </div>
-<aside>這頁回答第三題，文字 encoder 要用 EmbeddingGemma 2 還是 SigLIP 2。測試集上，SigLIP 2 固定權重會讓分數變差，EmbeddingGemma 2 不會。藍點是 EmbeddingGemma 2，灰點是 SigLIP 2 逐張描述，兩組都是固定權重，各蒸餾兩次。灰色的帶子是不加文字的三次。左邊是測試集，右邊是驗證集，用同一個刻度。
+<aside>這頁回答第三題，文字 encoder 要用 EmbeddingGemma 2 還是 SigLIP 2。測試集上，SigLIP 2 固定權重會讓分數變差，EmbeddingGemma 2 和不加文字分不出來。藍色那條是 EmbeddingGemma 2，灰色那條是 SigLIP 2 逐張描述，兩組都是固定權重，各蒸餾兩次。黑色那條是不加文字的三次。每一條是幾次的平均，細線從最低的那次畫到最高的那次，虛線是不加文字的平均。左邊是測試集，右邊是驗證集，用同一個刻度。
 
-測試集上，EmbeddingGemma 2 的兩次，都比圖上 SigLIP 2 逐張描述的兩次高，也比上一頁類別文字庫的兩次高。但最接近的一對只差 1.52，大約就是一條雜訊帶的寬度。
+測試集上，EmbeddingGemma 2 的兩次，都比圖上 SigLIP 2 逐張描述的兩次高，也比上一頁類別文字庫的兩次高。但最接近的一對只差 1.52，大約就是基準重跑範圍的寬度。
 
 驗證集上，不加文字是 44.04 到 47.30。EmbeddingGemma 2 是 44.36 和 42.32，SigLIP 2 逐張描述是 45.04 和 43.28。兩組交錯，分不出高低。
 

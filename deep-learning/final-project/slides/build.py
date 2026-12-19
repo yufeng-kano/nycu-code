@@ -11,7 +11,6 @@ Labels use the chart-* classes of deck.css (28px or more).
 import json
 import shutil
 import sys
-from dataclasses import dataclass
 from pathlib import Path
 from statistics import mean, stdev
 
@@ -37,7 +36,6 @@ ARMS: tuple[tuple[str, str], ...] = (
     ("SigLIP 2 class bank", "mocov3_text_siglip2_bank"),
     ("SigLIP 2, weight 1 → 0", "mocov3_text_siglip2_desc_decay"),
 )
-DOT: int = 36  # dot diameter in px, must match .dot in deck.css
 
 
 def score(run: str, key: str = "balanced_accuracy", split: str = "test") -> float:
@@ -56,183 +54,6 @@ def mark(cls: str, left: float, top: float, width: float, height: float) -> str:
         f'<div class="{cls}" style="left:{left:.0f}px;top:{top:.0f}px;'
         f'width:{width:.0f}px;height:{height:.0f}px"></div>'
     )
-
-
-@dataclass
-class Panel:
-    """One x axis of a dot chart: a value list per row, a shaded band, the axis range."""
-
-    title: str
-    values: list[list[float]]
-    styles: list[str]
-    band: tuple[float, float]
-    band_label: str
-    lo: float
-    hi: float
-    step: float
-    width: int
-    show_values: bool
-
-
-def dot_chart(
-    names: list[str],
-    panels: list[Panel],
-    verdicts: list[str],
-    header: str,
-    name_w: int,
-    row_h: int,
-    gap: int,
-) -> str:
-    """Rows of dots, one row per name, over one or more panels side by side.
-
-    The band (for example the no-text runs) is shaded behind the rows. A verdict
-    column is drawn right of the last panel when verdicts are given.
-    """
-    total_w = (
-        name_w
-        + sum(p.width for p in panels)
-        + gap * (len(panels) - 1)
-        + (gap + 420 if verdicts else 0)
-    )
-    top = 0
-    html: list[str] = []
-    if header:
-        html.append(
-            pin(
-                text=header,
-                cls="chart-label",
-                left=0,
-                top=top,
-                width=total_w,
-                align="left",
-            )
-        )
-        top += 56
-    if any(p.band_label for p in panels):
-        top += 64
-    elif any(p.title for p in panels):
-        top += 48
-    y0 = top
-    height = len(names) * row_h
-    for index, name in enumerate(names):
-        html.append(
-            pin(
-                text=name,
-                cls="chart-name",
-                left=0,
-                top=y0 + index * row_h + row_h / 2 - 19,
-                width=name_w - 24,
-                align="left",
-            )
-        )
-    x = name_w
-    for panel in panels:
-        scale = panel.width / (panel.hi - panel.lo)
-        if panel.title:
-            html.append(
-                pin(
-                    text=panel.title,
-                    cls="chart-name",
-                    left=x,
-                    top=y0 - 48,
-                    width=panel.width,
-                    align="left",
-                )
-            )
-        tick = panel.lo
-        while tick <= panel.hi + 1e-9:
-            tx = x + (tick - panel.lo) * scale
-            html.append(mark(cls="gridline", left=tx, top=y0, width=0, height=height))
-            html.append(
-                pin(
-                    text=f"{tick:g}",
-                    cls="chart-label",
-                    left=tx - 50,
-                    top=y0 + height + 10,
-                    width=100,
-                    align="center",
-                )
-            )
-            tick += panel.step
-        bx = x + (panel.band[0] - panel.lo) * scale
-        bw = (panel.band[1] - panel.band[0]) * scale
-        html.append(mark(cls="band", left=bx, top=y0, width=bw, height=height))
-        if panel.band_label:
-            html.append(
-                pin(
-                    text=panel.band_label,
-                    cls="chart-label",
-                    left=bx + bw / 2 - 200,
-                    top=y0 - 60,
-                    width=400,
-                    align="center",
-                )
-            )
-        for index, (values, style) in enumerate(zip(panel.values, panel.styles)):
-            cy = y0 + index * row_h + row_h / 2
-            xs = [x + (v - panel.lo) * scale for v in sorted(values)]
-            # two dots at the same spot move apart a little, so both stay visible;
-            # dots that only overlap stay on the row's baseline (the white ring separates them)
-            shifts = [0.0] * len(xs)
-            for i in range(1, len(xs)):
-                if xs[i] - xs[i - 1] < 4:
-                    shifts[i - 1], shifts[i] = -8.0, 8.0
-            for value, dx, shift in zip(sorted(values), xs, shifts):
-                html.append(
-                    mark(
-                        cls=f"dot {style}",
-                        left=dx - DOT / 2,
-                        top=cy - DOT / 2 + shift,
-                        width=DOT,
-                        height=DOT,
-                    )
-                )
-                if panel.show_values:
-                    html.append(
-                        pin(
-                            text=f"{value:.2f}",
-                            cls="chart-value",
-                            left=dx - 60,
-                            top=cy - DOT / 2 - 42,
-                            width=120,
-                            align="center",
-                        )
-                    )
-        x += panel.width + gap
-    for index, verdict in enumerate(verdicts):
-        html.append(
-            pin(
-                text=verdict,
-                cls="chart-verdict",
-                left=x + 8,
-                top=y0 + index * row_h + row_h / 2 - 18,
-                width=412,
-                align="left",
-            )
-        )
-    full_h = y0 + height + 56
-    return (
-        f'<div class="chart" style="width:{total_w:.0f}px;height:{full_h:.0f}px">'
-        + "".join(html)
-        + "</div>"
-    )
-
-
-def verdict(values: list[float], band: tuple[float, float]) -> str:
-    """Where a pair of runs lands against the band, in a few words."""
-    below = sum(v < band[0] for v in values)
-    above = sum(v > band[1] for v in values)
-    inside = len(values) - below - above
-    if above:
-        # a run above the band by less than the band's own width is not a gain
-        if max(values) - band[1] < band[1] - band[0]:
-            return "at the edge, not a gain"
-        return "above the band"
-    if below == len(values):
-        return "below the band"
-    if inside == len(values):
-        return "inside the band"
-    return "one inside, one below"
 
 
 def class_bars() -> str:
@@ -526,214 +347,260 @@ def bars_encoders() -> str:
     )
 
 
-def dots_noise() -> str:
-    """The three no-text runs on one axis, with the band they span shaded."""
-    runs = [
-        (score(run=r), name)
-        for r, name in zip(BASE_RUNS, ("first run", "seed 100", "seed 200"))
-    ]
-    values = [v for v, _ in runs]
-    lo, hi, width, x0, band_h = 42.0, 45.0, 1200, 60, 250
-    scale = width / (hi - lo)
-    band = (min(values), max(values))
-    print(
-        f"[numbers] base {values} mean {mean(values):.2f} spread {band[1] - band[0]:.2f}"
-    )
-    top0 = 56
+def range_bars(
+    names: list[str],
+    styles: list[str],
+    panels: list[tuple[str, list[list[float]]]],
+    header: str,
+    scale_end: float,
+    digits: int,
+    reference: bool,
+) -> str:
+    """Horizontal bars at the mean of each row's runs, with a line from the lowest to the
+    highest run, over one or two panels that share the name column.
+
+    panels: (title, runs per row). scale_end: the value at the right end of every panel.
+    With reference=True the first row is the no-text baseline: a gap follows it and a
+    dashed line marks its mean in each panel. A row whose runs span less than the line
+    width (equal runs) gets no line.
+    One panel: the values stand in one column right of the scale end, as in bar_chart.
+    Two panels: the values stand in one column just right of the panel's highest run and
+    dashed line, so they are not read as part of the next panel.
+    """
+    row_h, bar_h, cap_h, stroke, gap = 64, 40, 12, 3, 56
+    if len(panels) == 1:
+        name_w, bar_max, panel_w = 380, 1000, 1000 + 24 + 110
+    else:
+        # the full 1664px content width, split between the name column and the panels
+        name_w = 350
+        bar_max = (1664 - name_w - gap) // 2 - 16 - 100
+        panel_w = bar_max + 16 + 100
+    scale = bar_max / scale_end
+    total_w = name_w + len(panels) * panel_w + (len(panels) - 1) * gap
     html: list[str] = [
         pin(
-            text="Balanced accuracy on test (%)",
+            text=header,
             cls="chart-label",
             left=0,
             top=0,
-            width=1200,
+            width=total_w,
             align="left",
         )
     ]
-    tick = lo
-    while tick <= hi + 1e-9:
-        tx = x0 + (tick - lo) * scale
-        html.append(mark(cls="gridline", left=tx, top=top0, width=0, height=band_h))
-        html.append(
-            pin(
-                text=f"{tick:g}",
-                cls="chart-label",
-                left=tx - 50,
-                top=top0 + band_h + 10,
-                width=100,
-                align="center",
-            )
-        )
-        tick += 0.5
-    bx = x0 + (band[0] - lo) * scale
-    bw = (band[1] - band[0]) * scale
-    html.append(mark(cls="band", left=bx, top=top0, width=bw, height=band_h))
-    cy = top0 + band_h / 2
-    for value, name in runs:
-        dx = x0 + (value - lo) * scale
-        # the upper edge is the mark a text term has to clear: the slide's one accent
-        style = "dot-acc" if value == band[1] else "dot-ink"
-        html.append(
-            mark(
-                cls=f"dot {style}",
-                left=dx - DOT / 2,
-                top=cy - DOT / 2,
-                width=DOT,
-                height=DOT,
-            )
-        )
-        html.append(
-            pin(
-                text=f"{value:.2f}",
-                cls="chart-value",
-                left=dx - 60,
-                top=cy - DOT / 2 - 44,
-                width=120,
-                align="center",
-            )
-        )
+    top0 = 56 + (48 if any(title for title, _ in panels) else 0)
+    tops: list[float] = []
+    top = top0
+    for index, name in enumerate(names):
+        top += 16 if reference and index == 1 else 0
+        tops.append(top)
         html.append(
             pin(
                 text=name,
-                cls="chart-label",
-                left=dx - 90,
-                top=cy + DOT / 2 + 10,
-                width=180,
-                align="center",
+                cls="chart-name",
+                left=0,
+                top=top + row_h / 2 - 19,
+                width=name_w - 24,
+                align="right",
             )
         )
-    html.append(
-        pin(
-            text=f"noise band, {band[1] - band[0]:.2f} points",
-            cls="chart-label",
-            left=bx + bw / 2 - 200,
-            top=top0 + band_h - 48,
-            width=400,
-            align="center",
-        )
-    )
+        top += row_h
+    x = name_w
+    for title, rows in panels:
+        if title:
+            html.append(
+                pin(
+                    text=title,
+                    cls="chart-name",
+                    left=x + 12,
+                    top=top0 - 48,
+                    width=panel_w,
+                    align="left",
+                )
+            )
+        ref = mean(rows[0]) if reference else 0.0
+        if len(panels) == 1:
+            value_x, value_w, align = x + bar_max + 24, 110, "right"
+        else:
+            # one left-aligned column just right of the panel's highest run and dashed line
+            value_x = x + max(ref, *[max(runs) for runs in rows]) * scale + 16
+            value_w, align = 100, "left"
+        for row_top, runs, style in zip(tops, rows, styles):
+            html.append(
+                mark(
+                    cls=f"pin {style}",
+                    left=x,
+                    top=row_top + (row_h - bar_h) / 2,
+                    width=mean(runs) * scale,
+                    height=bar_h,
+                )
+            )
+            html.append(
+                pin(
+                    text=f"{mean(runs):.{digits}f}",
+                    cls="chart-value",
+                    left=value_x,
+                    top=row_top + row_h / 2 - 18,
+                    width=value_w,
+                    align=align,
+                )
+            )
+        if reference:
+            html.append(
+                mark(
+                    cls="refline",
+                    left=x + ref * scale,
+                    top=top0,
+                    width=0,
+                    height=top - top0,
+                )
+            )
+        # whiskers last, so they sit on top of bars and the dashed line; each is drawn
+        # twice, a 1px white outline first, so the ink line still reads over an ink bar
+        for row_top, runs in zip(tops, rows):
+            cy = row_top + row_h / 2
+            lo, hi = x + min(runs) * scale, x + max(runs) * scale
+            if hi - lo < stroke:
+                continue
+            for cls, pad in (("err-halo", 1), ("err", 0)):
+                html.append(
+                    mark(
+                        cls=cls,
+                        left=lo - pad,
+                        top=cy - stroke / 2 - pad,
+                        width=hi - lo + 2 * pad,
+                        height=stroke + 2 * pad,
+                    )
+                )
+                for end in (lo, hi):
+                    html.append(
+                        mark(
+                            cls=cls,
+                            left=end - stroke / 2 - pad,
+                            top=cy - cap_h / 2 - pad,
+                            width=stroke + 2 * pad,
+                            height=cap_h + 2 * pad,
+                        )
+                    )
+        html.append(mark(cls="vaxis", left=x, top=top0, width=0, height=top - top0))
+        x += panel_w + gap
     return (
-        f'<div class="chart" style="width:{x0 + width + 60}px;height:{top0 + band_h + 56}px">'
+        f'<div class="chart" style="width:{total_w}px;height:{top:.0f}px">'
         + "".join(html)
         + "</div>"
     )
 
 
-def dots_text() -> str:
-    """Each text arm's two runs against the band of the three no-text runs, on test."""
-    base = [score(run=r) for r in BASE_RUNS]
-    band = (min(base), max(base))
-    values = [[score(run=r), score(run=f"{r}_seed100")] for _, r in ARMS]
-    eg2, decay = values[0], values[3]
+def print_runs(label: str, names: list[str], rows: list[list[float]]) -> None:
+    """Mean, lowest and highest run of every row, for the build log."""
     print(
-        f"[numbers] eg2 {eg2} lowest below band by {band[0] - min(eg2):.2f}; "
-        f"decay {decay} mean {mean(decay):.2f}, above band by {max(decay) - band[1]:.2f}; "
-        f"base mean {mean(base):.2f}"
-    )
-    panel = Panel(
-        title="",
-        values=values,
-        styles=["dot-gray", "dot-gray", "dot-gray", "dot-hollow"],
-        band=band,
-        band_label="no text term, 3 runs",
-        lo=38.0,
-        hi=45.0,
-        step=1.0,
-        width=760,
-        show_values=True,
-    )
-    return dot_chart(
-        names=[name for name, _ in ARMS],
-        panels=[panel],
-        # "below the band" is visible in the chart, so only the other verdicts are written
-        verdicts=[
-            "" if text == "below the band" else text
-            for text in (verdict(values=v, band=band) for v in values)
-        ],
-        header="Balanced accuracy (%)",
-        name_w=440,
-        row_h=92,
-        gap=40,
+        f"[numbers] {label}:",
+        "; ".join(
+            f"{name} mean {mean(runs):.2f} range {min(runs):.2f}-{max(runs):.2f}"
+            for name, runs in zip(names, rows)
+        ),
     )
 
 
-def dots_valtest() -> str:
-    """EmbeddingGemma 2 and SigLIP 2 descriptions on test and on validation, same axis."""
+def bars_noise() -> str:
+    """The three no-text MoCo-v3 runs, one bar each; the highest carries the accent."""
+    names = ["First run", "Seed 100", "Seed 200"]
+    values = [score(run=r) for r in BASE_RUNS]
+    print(
+        f"[numbers] base {[round(v, 2) for v in values]} mean {mean(values):.2f} "
+        f"spread {max(values) - min(values):.2f}"
+    )
+    return range_bars(
+        names=names,
+        styles=["bar-acc" if v == max(values) else "bar-ink" for v in values],
+        panels=[("", [[v] for v in values])],
+        header="Balanced accuracy on test (%) · MoCo-v3, no text term, one bar per run",
+        scale_end=50.0,
+        digits=2,
+        reference=False,
+    )
+
+
+def bars_text() -> str:
+    """The no-text baseline and each text arm on test: mean, lowest to highest run."""
+    names = ["No text term", *[name for name, _ in ARMS]]
+    rows = [
+        [score(run=r) for r in BASE_RUNS],
+        *[[score(run=r), score(run=f"{r}_seed100")] for _, r in ARMS],
+    ]
+    print_runs(label="text arms, test", names=names, rows=rows)
+    return range_bars(
+        names=names,
+        styles=["bar-ink"] + ["bar-gray"] * len(ARMS),
+        panels=[("", rows)],
+        header=(
+            "Balanced accuracy on test (%) · bar: mean of the runs · "
+            "line: lowest to highest run · dashed: no-text mean"
+        ),
+        scale_end=50.0,
+        digits=2,
+        reference=True,
+    )
+
+
+def bars_valtest() -> str:
+    """No text term, EmbeddingGemma 2 and SigLIP 2 descriptions on test and on validation."""
     arms = [ARMS[0], ARMS[1]]
-    panels: list[Panel] = []
+    names = ["No text term", *[name for name, _ in arms]]
+    panels: list[tuple[str, list[list[float]]]] = []
     for split, title in (("test", "On test"), ("val", "On validation")):
-        base = [score(run=r, split=split) for r in BASE_RUNS]
-        values = [
-            [score(run=r, split=split), score(run=f"{r}_seed100", split=split)]
-            for _, r in arms
+        rows = [
+            [score(run=r, split=split) for r in BASE_RUNS],
+            *[
+                [score(run=r, split=split), score(run=f"{r}_seed100", split=split)]
+                for _, r in arms
+            ],
         ]
-        print(f"[numbers] {split}: base {[round(v, 2) for v in base]}; arms {values}")
-        panels.append(
-            Panel(
-                title=title,
-                values=values,
-                styles=["dot-acc", "dot-gray"],
-                band=(min(base), max(base)),
-                band_label="",
-                lo=38.0,
-                hi=48.0,
-                step=2.0,
-                width=540,
-                show_values=False,
-            )
-        )
-    return dot_chart(
-        names=[name for name, _ in arms],
+        print_runs(label=split, names=names, rows=rows)
+        panels.append((title, rows))
+    return range_bars(
+        names=names,
+        styles=["bar-ink", "bar-acc", "bar-gray"],
         panels=panels,
-        verdicts=[],
-        header="Balanced accuracy (%) · shaded band: no text term",
-        name_w=440,
-        row_h=110,
-        gap=120,
+        header=(
+            "Balanced accuracy (%) · bar: mean of the runs · "
+            "line: lowest to highest run · dashed: no-text mean"
+        ),
+        scale_end=50.0,
+        digits=2,
+        reference=True,
     )
 
 
-def dots_minority() -> str:
+def bars_minority() -> str:
     """Recall of the two smallest classes, vasc and df, for the baseline and each text arm."""
-    panels: list[Panel] = []
-    for cls, lo, hi, step in (("vasc", 40.0, 75.0, 5.0), ("df", 20.0, 55.0, 5.0)):
+    names = ["No text term", *[name for name, _ in ARMS]]
+    classes = json.loads((REPO / "data" / "dermamnist" / "classes.json").read_text())[
+        "classes"
+    ]
+    panels: list[tuple[str, list[list[float]]]] = []
+    for cls in ("vasc", "df"):
         key = f"recall/{cls}"
-        base = [score(run=r, key=key) for r in BASE_RUNS]
-        values = [
-            [score(run=r, key=key), score(run=f"{r}_seed100", key=key)] for _, r in ARMS
+        rows = [
+            [score(run=r, key=key) for r in BASE_RUNS],
+            *[
+                [score(run=r, key=key), score(run=f"{r}_seed100", key=key)]
+                for _, r in ARMS
+            ],
         ]
-        print(
-            f"[numbers] {cls} recall: base {[round(v, 1) for v in base]}; arms {values}"
-        )
-        n_test = next(
-            c["counts"]["test"]
-            for c in json.loads(
-                (REPO / "data" / "dermamnist" / "classes.json").read_text()
-            )["classes"]
-            if c["short_name"] == cls
-        )
-        panels.append(
-            Panel(
-                title=f"{cls} · {n_test} test images",
-                values=values,
-                styles=["dot-gray", "dot-gray", "dot-gray", "dot-hollow"],
-                band=(min(base), max(base)),
-                band_label="",
-                lo=lo,
-                hi=hi,
-                step=step,
-                width=520,
-                show_values=False,
-            )
-        )
-    return dot_chart(
-        names=[name for name, _ in ARMS],
+        print_runs(label=f"{cls} recall", names=names, rows=rows)
+        n_test = next(c["counts"]["test"] for c in classes if c["short_name"] == cls)
+        panels.append((f"{cls} · {n_test} test images", rows))
+    return range_bars(
+        names=names,
+        styles=["bar-ink"] + ["bar-gray"] * len(ARMS),
         panels=panels,
-        verdicts=[],
-        header="Recall on test (%) · shaded band: no text term",
-        name_w=440,
-        row_h=76,
-        gap=120,
+        header=(
+            "Recall on test (%) · bar: mean of the runs · "
+            "line: lowest to highest run · dashed: no-text mean"
+        ),
+        scale_end=80.0,
+        digits=1,
+        reference=True,
     )
 
 
@@ -743,10 +610,10 @@ def main() -> None:
         "bars_inet": bars_inet(),
         "bars_random": bars_random(),
         "bars_encoders": bars_encoders(),
-        "dots_noise": dots_noise(),
-        "dots_text": dots_text(),
-        "dots_valtest": dots_valtest(),
-        "dots_minority": dots_minority(),
+        "bars_noise": bars_noise(),
+        "bars_text": bars_text(),
+        "bars_valtest": bars_valtest(),
+        "bars_minority": bars_minority(),
     }
     if OUT.exists():
         shutil.rmtree(OUT)

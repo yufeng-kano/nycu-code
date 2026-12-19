@@ -1,15 +1,15 @@
 <section id="vasc" data-transition="fade">
 <h2>No reliable gain for the two smallest classes</h2>
-<div class="stage"><!--CHART:dots_minority--></div>
+<div class="stage"><!--CHART:bars_minority--></div>
 <div class="under">
 <p>vasc: SigLIP 2 at constant weight lowers recall in all 4 runs.</p>
 <p>df: EmbeddingGemma 2 is higher on test, lower on validation.</p>
 </div>
-<aside>這頁回答企劃的第二個預期，文字對少數類別幫助最大。訓練集最小的兩類是 vasc 和 df。vasc 是血管病灶，訓練集 99 張。df 是皮膚纖維瘤，訓練集 80 張。圖上看的是 recall，也就是一個類別的測試影像有多少比例被分對。每個點是一次蒸餾，5 個分類器種子的平均。灰色的帶子是不加文字的三次。
+<aside>這頁回答企劃的第二個預期，文字對少數類別幫助最大。訓練集最小的兩類是 vasc 和 df。vasc 是血管病灶，訓練集 99 張。df 是皮膚纖維瘤，訓練集 80 張。圖上看的是 recall，也就是一個類別的測試影像有多少比例被分對。每一條是同一組幾次蒸餾的平均，每次是 5 個分類器種子的平均，細線從最低的那次畫到最高的那次。黑色那條是不加文字的三次，虛線是它的平均。
 
-先看左邊的 vasc。SigLIP 2 固定權重的四次，vasc recall 都在 44.8 到 51.7，基準是 63.4 到 71.7。把兩次逐張描述合起來看，有百分之 25.5 的 vasc 影像被判成 nv，基準只有百分之 16.8，所以少掉的 vasc 主要被判成 nv。權重遞減後，一次回到雜訊帶裡，另一次還在雜訊帶下面，所以遞減不一定能救回 vasc。EmbeddingGemma 2 的兩次 vasc 都是 66.2，在雜訊帶裡，沒有變差也沒有變好。vasc 沒有任何一組文字項高過基準。
+先看左邊的 vasc。SigLIP 2 固定權重的四次，vasc recall 都在 44.8 到 51.7，基準是 63.4 到 71.7。把兩次逐張描述合起來看，有百分之 25.5 的 vasc 影像被判成 nv，基準只有百分之 16.8，所以少掉的 vasc 主要被判成 nv。權重遞減後，一次回到基準重跑的範圍裡，另一次還在範圍下面，所以遞減不一定能救回 vasc。EmbeddingGemma 2 的兩次 vasc 都是 66.2，所以那條沒有細線，在基準重跑的範圍裡，沒有變差也沒有變好。vasc 沒有任何一組文字項高過基準。
 
-再看右邊的 df。測試集上 EmbeddingGemma 2 兩次是 37.4 和 40.9，比基準的 28.7 到 36.5 高。但 df 測試集只有 23 張，和基準平均比，每個分類器只多答對一到兩張。驗證集上這兩次是 38.3 和 40.0，反而低於基準的 41.7 到 55.0。SigLIP 2 那幾組也有兩次高過基準，逐張描述的 39.1 和權重遞減重跑的 45.2，所以 df 高過基準不是 EmbeddingGemma 2 獨有。
+再看右邊的 df。圖上有三組文字的條比黑色那條長。測試集上 EmbeddingGemma 2 兩次是 37.4 和 40.9，比基準的 28.7 到 36.5 高。但 df 測試集只有 23 張，和基準平均比，每個分類器只多答對一到兩張。驗證集上這兩次是 38.3 和 40.0，反而低於基準的 41.7 到 55.0。SigLIP 2 那幾組也有兩次高過基準，逐張描述第一次的 39.1 和權重遞減重跑的 45.2，也就是那兩列細線的右端，所以 df 高過基準不是 EmbeddingGemma 2 獨有。
 
 所以少數類別沒有看到可靠的好處，企劃的第二個預期沒有出現。
 
