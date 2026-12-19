@@ -10,11 +10,11 @@ SigLIP 2 & 3090 Ti & 6 & 27.8 & 6.0 & 3090 Ti & 31.2 & 10.7 \\
 MoCo-v3 & 5070 Ti & 6 & 21.3 & 5.9 & 3090 Ti & 30.4 & 10.6 \\
 CLIP & 5070 Ti & 6 & 21.1* & 6.8 & 3090 Ti & 29.2 & 10.6 \\
 \midrule
-\multicolumn{8}{@{}l}{\color{muted}MoCo-v3 換蒸餾種子重跑（同上一段的 MoCo-v3，只換種子）} \\
+\multicolumn{8}{@{}l}{\color{muted}MoCo-v3 換蒸餾種子重跑（設定同上一段的 MoCo-v3）} \\
 MoCo-v3，種子 100 & 5070 Ti & 6 & 21.3 & 5.9 & L4 & 68.5 & 10.7 \\
 MoCo-v3，種子 200 & 5070 Ti & 6 & 21.3 & 5.9 & L4 & 67.8 & 10.7 \\
 \midrule
-\multicolumn{8}{@{}l}{\color{muted}MoCo-v3 drifting，另一個凍結的圖文 encoder 算文字項} \\
+\multicolumn{8}{@{}l}{\color{muted}MoCo-v3 drifting，文字項 encoder（EG2 或 SigLIP 2）算文字項} \\
 EG2，逐張描述 & 3090 Ti & 4 & 93.2 & 16.3 & 3090 Ti & 150.9 & 14.2 \\
  & GB10 & 1 & 215.7 & 16.5 &  &  &  \\
  & L4 & 1 & 212.6 & 16.5 &  &  &  \\

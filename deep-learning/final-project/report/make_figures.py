@@ -30,6 +30,9 @@ Outputs:
                                  three no-text MoCo-v3 runs
   figures/text_band.pdf          test balanced accuracy of every text-term run vs the band
                                  of the three no-text MoCo-v3 runs
+  figures/overview.pdf           page-one summary: every setting's runs against the random picks
+                                 and the no-text MoCo-v3 runs
+  figures/pipeline.pdf           boxes and arrows of one distillation step and the text term
   figures/confusion.pdf          pooled test confusion of the no-text MoCo-v3 runs and each
                                  text-term setting minus it
   figures/grid_<run>.pdf         10 synthetic images of nv, mel, df next to real images, per run
@@ -53,7 +56,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib import font_manager
-from matplotlib.patches import Rectangle
+from matplotlib.patches import FancyBboxPatch, Rectangle
 from PIL import Image
 
 ROOT: Path = Path(__file__).resolve().parent.parent
@@ -114,6 +117,7 @@ AQUA: str = "#00b894"
 VIOLET: str = "#6a4ce2"
 GREEN: str = "#008a17"
 MAGENTA: str = "#c2185b"
+BROWN: str = "#9c5b2e"
 INK: str = "#0b0b0b"
 INK_SECONDARY: str = "#52514e"
 GRID: str = "#e4e3df"
@@ -191,7 +195,7 @@ DISTILLED_RUNS: list[Run] = [
         group="encoder",
         drift="SigLIP 2",
         text="無",
-        color=ORANGE,
+        color=BROWN,
         marker="s",
     ),
     Run(
@@ -211,7 +215,7 @@ DISTILLED_RUNS: list[Run] = [
         group="encoder",
         drift="CLIP",
         text="無",
-        color=VIOLET,
+        color=INK,
         marker="D",
     ),
     Run(
@@ -351,8 +355,8 @@ ALL_EVAL_RUNS: list[Run] = RANDOM_RUNS + [FULL_RUN] + DISTILLED_RUNS
 RUN_BY_KEY: dict[str, Run] = {run.key: run for run in ALL_EVAL_RUNS}
 GROUP_TITLES: dict[str, str] = {
     "encoder": "蒸餾，沒有文字項：換 drifting 的 encoder",
-    "moco_rerun": "MoCo-v3 換蒸餾種子重跑（同上一段的 MoCo-v3，只換種子）",
-    "text": "MoCo-v3 drifting，另一個凍結的圖文 encoder 算文字項",
+    "moco_rerun": "MoCo-v3 換蒸餾種子重跑（設定同上一段的 MoCo-v3）",
+    "text": "MoCo-v3 drifting，文字項 encoder（EG2 或 SigLIP 2）算文字項",
     "old_text": "舊設計：SigLIP 2 同時負責 drifting 和文字項",
 }
 
@@ -403,6 +407,16 @@ TEXT_ARMS: list[Arm] = [
     ),
 ]
 ARM_BY_STEM: dict[str, Arm] = {arm.stem: arm for arm in TEXT_ARMS}
+# Row names of the two body figures (overview and text band), in the report's own
+# terms and identical in both; the appendix figures keep the short English Arm labels.
+BODY_BASE_LABEL: str = "MoCo-v3，沒有文字項（基準）"
+BODY_RANDOM_LABEL: str = "每類隨機挑選的真實影像"
+BODY_TEXT_LABELS: dict[str, str] = {
+    "EgArm": "+ EmbeddingGemma 2 文字項，逐張描述",
+    "SigArm": "+ SigLIP 2 文字項，逐張描述",
+    "DecayArm": "+ SigLIP 2 文字項，逐張描述，權重遞減",
+    "BankArm": "+ SigLIP 2 文字項，類別文字庫",
+}
 # Pooled confusion matrices quoted in the text: arm stem and its runs.
 CONFUSION_GROUPS: list[tuple[str, tuple[str, ...]]] = [
     ("Random", tuple(run.key for run in RANDOM_RUNS)),
@@ -430,7 +444,8 @@ COMPARE_PER_CLASS: int = 5
 
 plt.rcParams.update(
     {
-        "font.family": "SF Pro Text",
+        # PingFang TC draws the Chinese labels of the body figures.
+        "font.family": ["SF Pro Text", "PingFang TC"],
         "font.size": 7.5,
         "axes.titlesize": 7.5,
         "axes.labelsize": 7.5,
@@ -886,13 +901,16 @@ def text_band_figure(summaries: dict[str, dict]) -> None:
     band of the three no-text MoCo-v3 runs. Error bar: std over training seeds."""
     rows: list[tuple[str, tuple[str, ...], str, str]] = [
         (
-            "random real images",
+            BODY_RANDOM_LABEL,
             tuple(run.key for run in RANDOM_RUNS),
             INK_SECONDARY,
             "o",
         ),
-        ("MoCo-v3, no text", BASE_ARM.runs, BASE_ARM.color, BASE_ARM.marker),
-        *[(arm.label, arm.runs, arm.color, arm.marker) for arm in TEXT_ARMS],
+        (BODY_BASE_LABEL, BASE_ARM.runs, BASE_ARM.color, BASE_ARM.marker),
+        *[
+            (BODY_TEXT_LABELS[arm.stem], arm.runs, arm.color, arm.marker)
+            for arm in TEXT_ARMS
+        ],
     ]
     figure, axis = plt.subplots(figsize=(TEXT_WIDTH, 2.25))
     if all(key in summaries for key in BASE_ARM.runs):
@@ -909,12 +927,13 @@ def text_band_figure(summaries: dict[str, dict]) -> None:
         )
         axis.text(
             x=float(np.mean(means)),
-            y=-0.75,
-            s="band: lowest to highest no-text MoCo-v3 run; dashed: their mean",
+            y=-0.85,
+            s="綠色帶：基準最低到最高的一次；虛線：基準的平均",
             ha="center",
             va="bottom",
-            fontsize=6.5,
+            fontsize=7,
             color=INK_SECONDARY,
+            bbox={"facecolor": "white", "edgecolor": "none", "pad": 0.6},
         )
     pending_x: float = 44.6
     for row, (label, keys, color, marker) in enumerate(rows):
@@ -957,11 +976,308 @@ def text_band_figure(summaries: dict[str, dict]) -> None:
     axis.set_yticklabels([row[0] for row in rows])
     axis.set_ylim(len(rows) - 0.5, -0.8)
     axis.set_xlim(34.5, 52.5)
-    axis.set_xlabel("test balanced accuracy (%), mean ± std over 5 training seeds")
+    axis.set_xlabel("測試集 balanced accuracy (%)，5 個訓練種子的平均 ± 標準差")
     axis.grid(axis="y", visible=False)
     # No legend: the markers are explained in the caption.
     figure.tight_layout()
-    figure.savefig(FIG_DIR / "text_band.pdf")
+    # Type 3: PingFang TC is a font collection, which Type 42 embedding drops.
+    with plt.rc_context({"pdf.fonttype": 3}):
+        figure.savefig(FIG_DIR / "text_band.pdf")
+    plt.close(figure)
+
+
+def overview_figure(summaries: dict[str, dict]) -> None:
+    """Page-one summary: one row per setting, marker at the mean of its runs, line from
+    its lowest to its highest run; bands for the random picks and the no-text MoCo-v3."""
+
+    def runs(keys: tuple[str, ...]) -> str:
+        return f"{len(keys)} 次"
+
+    random_keys: tuple[str, ...] = tuple(run.key for run in RANDOM_RUNS)
+    groups: list[tuple[str, list[tuple[str, tuple[str, ...], str, str]]]] = [
+        (
+            "真實影像",
+            [
+                (
+                    f"{BODY_RANDOM_LABEL}（{len(random_keys)} 組）",
+                    random_keys,
+                    INK_SECONDARY,
+                    "o",
+                )
+            ],
+        ),
+        (
+            "蒸餾，沒有文字項",
+            [
+                (f"{label}（{runs(keys)}）", keys, color, marker)
+                for label, keys, color, marker in (
+                    (
+                        "DINOv3",
+                        ("dinov3_noise_ipc10",),
+                        RUN_BY_KEY["dinov3_noise_ipc10"].color,
+                        RUN_BY_KEY["dinov3_noise_ipc10"].marker,
+                    ),
+                    (BODY_BASE_LABEL, BASE_ARM.runs, BASE_ARM.color, BASE_ARM.marker),
+                    (
+                        "SigLIP 2",
+                        ("siglip2_noise_ipc10",),
+                        RUN_BY_KEY["siglip2_noise_ipc10"].color,
+                        RUN_BY_KEY["siglip2_noise_ipc10"].marker,
+                    ),
+                    (
+                        "CLIP",
+                        ("clip_noise_ipc10",),
+                        RUN_BY_KEY["clip_noise_ipc10"].color,
+                        RUN_BY_KEY["clip_noise_ipc10"].marker,
+                    ),
+                )
+            ],
+        ),
+        (
+            f"MoCo-v3 加文字項（各 {runs(TEXT_ARMS[0].runs)}）",
+            [
+                (BODY_TEXT_LABELS[arm.stem], arm.runs, arm.color, arm.marker)
+                for arm in TEXT_ARMS
+            ],
+        ),
+    ]
+    assert len({len(arm.runs) for arm in TEXT_ARMS}) == 1
+    figure, axis = plt.subplots(figsize=(TEXT_WIDTH, 2.55))
+    for keys, fill, name in (
+        (random_keys, RANDOM_FILL, "隨機挑選"),
+        (BASE_ARM.runs, "#cfeee6", "基準"),
+    ):
+        means: list[float] = [
+            summaries[key]["test"]["balanced_accuracy"]["mean"] for key in keys
+        ]
+        axis.axvspan(min(means), max(means), color=fill, zorder=0, linewidth=0)
+        axis.text(
+            x=(min(means) + max(means)) / 2,
+            y=-1.0,
+            s=name,
+            ha="center",
+            va="bottom",
+            fontsize=7.0,
+            color=INK_SECONDARY,
+        )
+    ticks: list[float] = []
+    labels: list[str] = []
+    position: float = 0.0
+    for title, rows in groups:
+        axis.text(
+            x=31.3,
+            y=position - 0.05,
+            s=title,
+            ha="left",
+            va="center",
+            fontsize=6.5,
+            color=INK_SECONDARY,
+        )
+        position += 0.85
+        for label, keys, color, marker in rows:
+            values: list[float] = [
+                summaries[key]["test"]["balanced_accuracy"]["mean"]
+                for key in keys
+                if key in summaries
+            ]
+            if values:
+                axis.plot(
+                    [min(values), max(values)],
+                    [position] * 2,
+                    color=color,
+                    linewidth=1.2,
+                    zorder=2,
+                )
+                axis.plot(
+                    float(np.mean(values)),
+                    position,
+                    color=color,
+                    marker=marker,
+                    markersize=5.0 if marker in "^vP" else 4.2,
+                    markeredgecolor="white",
+                    markeredgewidth=0.5,
+                    linestyle="none",
+                    zorder=3,
+                )
+            ticks.append(position)
+            labels.append(label)
+            position += 1.0
+        position += 0.2
+    axis.set_yticks(ticks)
+    axis.set_yticklabels(labels)
+    axis.set_ylim(position - 0.9, -0.95)
+    axis.set_xlim(31, 51)
+    axis.set_xlabel(
+        "測試集 balanced accuracy (%)；點：各次蒸餾的平均，橫線：最低到最高的一次"
+    )
+    axis.grid(axis="y", visible=False)
+    axis.tick_params(axis="y", length=0)
+    figure.tight_layout()
+    # Type 3: PingFang TC is a font collection, which Type 42 embedding drops.
+    with plt.rc_context({"pdf.fonttype": 3}):
+        figure.savefig(FIG_DIR / "overview.pdf")
+    plt.close(figure)
+
+
+def pipeline_figure(args: dict, num_classes: int, text_views: int) -> None:
+    """Boxes and arrows of one distillation step, the optional text term, and scoring."""
+    figure, axis = plt.subplots(figsize=(TEXT_WIDTH, 2.5))
+    axis.set_xlim(0, 100)
+    axis.set_ylim(-7.5, 44)
+    axis.axis("off")
+    views: int = args["num_images"] * args["augs_per_batch"]
+
+    def box(x: float, y: float, text: str, fill: str, width: float = 17.0) -> None:
+        axis.add_patch(
+            FancyBboxPatch(
+                xy=(x - width / 2, y - 4.2),
+                width=width,
+                height=8.4,
+                boxstyle="round,pad=0.3,rounding_size=1.2",
+                facecolor=fill,
+                edgecolor=INK_SECONDARY,
+                linewidth=0.6,
+                zorder=2,
+            )
+        )
+        axis.text(x, y, text, ha="center", va="center", fontsize=6.3, zorder=3)
+
+    def arrow(
+        start: tuple[float, float],
+        end: tuple[float, float],
+        label: str = "",
+        dashed: bool = False,
+        offset: tuple[float, float] = (0.0, 1.6),
+    ) -> None:
+        axis.annotate(
+            "",
+            xy=end,
+            xytext=start,
+            arrowprops={
+                "arrowstyle": "-|>",
+                "color": INK_SECONDARY,
+                "linewidth": 0.7,
+                "linestyle": (0, (3, 2)) if dashed else "-",
+                "shrinkA": 0,
+                "shrinkB": 0,
+                "mutation_scale": 7,
+            },
+            zorder=1,
+        )
+        if label:
+            axis.text(
+                (start[0] + end[0]) / 2 + offset[0],
+                (start[1] + end[1]) / 2 + offset[1],
+                label,
+                ha="center",
+                va="bottom",
+                fontsize=6.0,
+                color=INK_SECONDARY,
+            )
+
+    drift_fill: str = "#e8f1fc"
+    text_fill: str = "#fbe9f1"
+    # Text-term region behind the lower row.
+    axis.add_patch(
+        FancyBboxPatch(
+            xy=(19.5, -7.0),
+            width=79.5,
+            height=15.6,
+            boxstyle="round,pad=0.2,rounding_size=1.5",
+            facecolor="#fdf6f9",
+            edgecolor=MAGENTA,
+            linewidth=0.6,
+            linestyle=(0, (3, 2)),
+            zorder=0,
+        )
+    )
+    axis.text(
+        98.5,
+        -6.3,
+        "文字項（只在文字設定裡）",
+        ha="right",
+        va="bottom",
+        fontsize=6.0,
+        color=MAGENTA,
+        style="italic",
+    )
+    box(
+        9,
+        20,
+        f"一個類別的\n{args['num_images']} 張合成影像\n（從雜訊開始）",
+        "white",
+    )
+    box(
+        29.5,
+        20,
+        f"{views} 個 view\n（每張做 {args['augs_per_batch']} 次\n隨機增強）",
+        "white",
+    )
+    box(50, 20, "凍結的 encoder：\nDINOv3、MoCo-v3、\nSigLIP 2 或 CLIP", drift_fill)
+    box(50, 33.5, "同一類的\n真實影像", "white", width=15.0)
+    box(
+        70.5,
+        20,
+        "移動方向 V：\n拉向真實影像，\n推離其他 view",
+        drift_fill,
+    )
+    box(91.5, 20, "loss", "white", width=10.0)
+    box(
+        50,
+        2.5,
+        "凍結的圖文 encoder：\nEmbeddingGemma 2\n或 SigLIP 2",
+        text_fill,
+        width=20.0,
+    )
+    box(
+        73.5,
+        2.5,
+        "1 − 和同類最接近\n文字的 cosine，\n乘上權重",
+        text_fill,
+        width=20.0,
+    )
+    arrow((17.8, 20), (20.7, 20))
+    arrow((38.3, 20), (41.2, 20))
+    arrow((58.8, 20), (61.7, 20))
+    arrow((50, 29.0), (50, 24.5))
+    arrow((79.3, 20), (86.2, 20))
+    arrow(
+        (29.5, 15.5),
+        (41.0, 7.0),
+        f"{views} 個裡的 {text_views} 個",
+        offset=(-6.5, -1.5),
+    )
+    arrow((60.3, 2.5), (63.2, 2.5))
+    arrow((83.8, 5.0), (91.5, 15.5))
+    # Gradient back to the pixels, over the top of the figure.
+    axis.plot([91.5, 91.5, 9.5], [24.2, 39.5, 39.5], color=BLUE, linewidth=0.8)
+    axis.annotate(
+        "",
+        xy=(9.5, 24.2),
+        xytext=(9.5, 39.5),
+        arrowprops={
+            "arrowstyle": "-|>",
+            "color": BLUE,
+            "linewidth": 0.8,
+            "shrinkA": 0,
+            "shrinkB": 0,
+            "mutation_scale": 7,
+        },
+        zorder=1,
+    )
+    axis.text(
+        11.5,
+        40.0,
+        f"梯度只更新像素；重複 {args['steps']:,} 步，再換下一個類別（共 {num_classes} 類）",
+        ha="left",
+        va="bottom",
+        fontsize=6.0,
+        color=BLUE,
+    )
+    figure.tight_layout(pad=0.1)
+    # Type 3: PingFang TC is a font collection, which Type 42 embedding drops.
+    with plt.rc_context({"pdf.fonttype": 3}):
+        figure.savefig(FIG_DIR / "pipeline.pdf")
     plt.close(figure)
 
 
@@ -996,9 +1312,11 @@ def confusion_figure(classes: list[dict], summaries: dict[str, dict]) -> None:
 
     base: np.ndarray | None = normalized(keys=BASE_ARM.runs)
     arms: list[Arm] = TEXT_ARMS
-    figure, axes = plt.subplots(
-        nrows=1, ncols=1 + len(arms), figsize=(TEXT_WIDTH, 2.05)
-    )
+    # Two rows of three: (a) top left, (b)-(e) on the remaining cells but the bottom left,
+    # so each matrix is large enough to read at print size.
+    figure, grid = plt.subplots(nrows=2, ncols=3, figsize=(TEXT_WIDTH, 5.0))
+    grid[1, 0].axis("off")
+    axes: list[plt.Axes] = [grid[0, 0], grid[0, 1], grid[0, 2], grid[1, 1], grid[1, 2]]
     panels: list[tuple[str, np.ndarray | None, bool]] = [
         ("(a) MoCo-v3, no text\n(3 runs pooled), row %", base, False)
     ]
@@ -1018,11 +1336,11 @@ def confusion_figure(classes: list[dict], summaries: dict[str, dict]) -> None:
             )
         )
     for axis, (title, matrix, difference) in zip(axes, panels, strict=True):
-        axis.set_title(title, loc="left", fontsize=6.5)
+        axis.set_title(title, loc="left", fontsize=7)
         axis.set_xticks(range(len(names)))
         axis.set_yticks(range(len(names)))
-        axis.set_xticklabels(names, rotation=90, fontsize=6)
-        axis.set_yticklabels(names if axis is axes[0] else [], fontsize=6)
+        axis.set_xticklabels(names, rotation=90, fontsize=7)
+        axis.set_yticklabels(names, fontsize=7)
         axis.tick_params(length=0, pad=1.5)
         axis.grid(visible=False)
         for spine in axis.spines.values():
@@ -1058,13 +1376,13 @@ def confusion_figure(classes: list[dict], summaries: dict[str, dict]) -> None:
                     s=f"{value:+.0f}" if difference else f"{value:.0f}",
                     ha="center",
                     va="center",
-                    fontsize=5.2,
+                    fontsize=6.5,
                     color="white" if dark else INK,
                 )
-    axes[0].set_ylabel("true class", fontsize=6.5, labelpad=1)
     for axis in axes:
-        axis.set_xlabel("predicted", fontsize=6.5, labelpad=1)
-    figure.tight_layout(w_pad=0.6)
+        axis.set_ylabel("true class", fontsize=7, labelpad=1)
+        axis.set_xlabel("predicted", fontsize=7, labelpad=1)
+    figure.tight_layout(w_pad=1.0, h_pad=1.0)
     figure.savefig(FIG_DIR / "confusion.pdf")
     plt.close(figure)
 
@@ -1072,7 +1390,7 @@ def confusion_figure(classes: list[dict], summaries: dict[str, dict]) -> None:
 def class_counts_figure(classes: list[dict]) -> None:
     order: list[dict] = sorted(classes, key=lambda item: item["counts"]["train"])
     total: int = sum(item["counts"]["train"] for item in classes)
-    figure, axis = plt.subplots(figsize=(TEXT_WIDTH * 0.46, 1.7))
+    figure, axis = plt.subplots(figsize=(TEXT_WIDTH * 0.46, 1.45))
     counts: list[int] = [item["counts"]["train"] for item in order]
     axis.barh(range(len(order)), counts, height=0.62, color=BLUE, zorder=2)
     for position, count in enumerate(counts):
@@ -1185,7 +1503,7 @@ def grid_figure(run: Run, classes_by_name: dict[str, dict]) -> bool:
     axis.text(
         x=REAL_PER_ROW / 2,
         y=-0.12,
-        s="real (random set s0)",
+        s="real (random set 1)",
         ha="center",
         va="bottom",
         fontsize=7,
@@ -1230,7 +1548,7 @@ def compare_figure(classes_by_name: dict[str, dict]) -> None:
         return done, cells
 
     rows: list[tuple[str, bool, list[np.ndarray | None]]] = [
-        ("real, random set s0", *images(run_key="random_ipc10_s0"))
+        ("real, random set 1", *images(run_key="random_ipc10_s0"))
     ]
     rows += [
         (run.label, *images(run_key=run.key)) for run in DISTILLED_RUNS if run.compare
@@ -1406,33 +1724,40 @@ def probe_table(macros: list[str]) -> None:
 
 
 def imagenette_table(macros: list[str]) -> None:
-    rows: list[tuple[str, str, str]] = [("論文", PAPER_IMAGENETTE, "—")]
+    rows: list[tuple[str, str]] = [("論文", PAPER_IMAGENETTE)]
     macros.append(rf"\newcommand{{\InetPaper}}{{{PAPER_IMAGENETTE}}}")
+    seeds: tuple[int, ...] = (42, 43, 44)
+    macros.append(
+        rf"\newcommand{{\InetSeedList}}{{{'、'.join(str(seed) for seed in seeds)}}}"
+    )
     for folder, label, stem in (
         ("official_dinov3_noise_ipc10", "官方釋出的影像", "InetOfficial"),
         ("own_dinov3_noise_ipc10", "自己蒸餾的影像", "InetOwn"),
     ):
         paths: list[Path] = [
-            IMAGENETTE_EVAL_DIR / folder / f"hard_seed{seed}.json"
-            for seed in (42, 43, 44)
+            IMAGENETTE_EVAL_DIR / folder / f"hard_seed{seed}.json" for seed in seeds
         ]
         if not all(path.exists() for path in paths):
             missing.append(
                 f"ImageNette evaluation {folder} ({sum(path.exists() for path in paths)} of 3 seeds)"
             )
-            rows.append((label, PENDING_TEX, PENDING_TEX))
+            rows.append((label, PENDING_TEX))
             macros.append(rf"\newcommand{{\{stem}}}{{{PENDING_TEX}}}")
+            macros.append(rf"\newcommand{{\{stem}Seeds}}{{{PENDING_TEX}}}")
             continue
         values: list[float] = [
             json.loads(path.read_text())["final_top1"] for path in paths
         ]
         mean: str = pm(mean=float(np.mean(values)), std=float(np.std(values, ddof=1)))
-        rows.append((label, mean, "、".join(fmt(value) for value in values)))
+        rows.append((label, mean))
         macros.append(rf"\newcommand{{\{stem}}}{{{mean}}}")
+        macros.append(
+            rf"\newcommand{{\{stem}Seeds}}{{{'、'.join(fmt(value) for value in values)}}}"
+        )
     lines: list[str] = [
-        r"\begin{tabular}{@{}l r r@{}}",
+        r"\begin{tabular}{@{}l r@{}}",
         r"\toprule",
-        r"影像 & top-1（\%） & 訓練種子 42、43、44 \\",
+        r"影像 & top-1（\%），平均 ± 標準差 \\",
         r"\midrule",
         *[" & ".join(row) + r" \\" for row in rows],
         r"\bottomrule",
@@ -1682,7 +2007,7 @@ def minority_table(
             rf"\newcommand{{\PointsPerImage{name.title()}}}{{{fmt(100 / by_name[name]['counts']['test'], 1)}}}"
         )
     lines.append(
-        r"無（基準三次的範圍） & "
+        r"無（基準範圍） & "
         + " & ".join(
             f"{fmt(band[name][0], 1)}–{fmt(band[name][1], 1)}" for name in smallest
         )
@@ -2233,7 +2558,7 @@ def relation_phrase(values: list[float], low: float, high: float) -> str:
     if len(set(sides)) == 1 and len(values) > 1:
         count: str = {2: "兩", 3: "三"}.get(len(values), str(len(values)))
         if sides[0] == "inside":
-            return f"{count}次都在基準三次的範圍內"
+            return f"{count}次都在基準範圍內"
         word: str = "低於基準最低" if sides[0] == "below" else "高於基準最高"
         sign: str = "低" if sides[0] == "below" else "高"
         return f"{count}次都{word}的一次（{sign} {' 和 '.join(gaps)} 分）"
@@ -2242,7 +2567,7 @@ def relation_phrase(values: list[float], low: float, high: float) -> str:
         if side == "below"
         else f"比基準最高的一次高 {gap} 分"
         if side == "above"
-        else "在基準三次的範圍內"
+        else "在基準範圍內"
         for side, gap in zip(sides, gaps, strict=True)
     ]
     if len(words) == 1:
@@ -2410,15 +2735,64 @@ def text_term_macros(
     define(name="EgMinMinusSigConstMaxAbs", value=fmt(abs(min(eg) - max(sig_const))))
     if min(eg) > max(sig_const):
         relation: str = (
-            f"EmbeddingGemma 2 的兩次都高於 SigLIP 2 固定權重的 {len(sig_const)} 次"
+            f"EmbeddingGemma 2 的兩次都高於 SigLIP 2 權重固定的 {len(sig_const)} 次"
         )
     elif max(eg) < min(sig_const):
         relation = (
-            f"EmbeddingGemma 2 的兩次都低於 SigLIP 2 固定權重的 {len(sig_const)} 次"
+            f"EmbeddingGemma 2 的兩次都低於 SigLIP 2 權重固定的 {len(sig_const)} 次"
         )
     else:
-        relation = "EmbeddingGemma 2 和 SigLIP 2 固定權重的範圍重疊"
+        relation = "EmbeddingGemma 2 和 SigLIP 2 權重固定的範圍重疊"
     define(name="EgRelSig", value=relation)
+    # The same against the SigLIP 2 per-image descriptions only (same text source).
+    define(name="EgMinMinusSigDescMaxAbs", value=fmt(abs(min(eg) - max(sig))))
+    if min(eg) > max(sig):
+        relation = f"EmbeddingGemma 2 的兩次都高於 SigLIP 2 逐張描述的 {len(sig)} 次"
+    elif max(eg) < min(sig):
+        relation = f"EmbeddingGemma 2 的兩次都低於 SigLIP 2 逐張描述的 {len(sig)} 次"
+    else:
+        relation = "EmbeddingGemma 2 和 SigLIP 2 逐張描述的範圍重疊"
+    define(name="EgRelSigDesc", value=relation)
+
+    # Orderings the report states in words; each flag turns its sentence red if the data change.
+    spread: float = base_high - base_low
+    flags: dict[str, tuple[bool, str]] = {
+        # Every SigLIP 2 run at constant weight is below the lowest baseline run.
+        "SigConstBelowAsWritten": (
+            max(sig_const) < base_low,
+            "a constant-weight SigLIP 2 run is no longer below the baseline range",
+        ),
+        # The decaying weight: mean inside the baseline range, each run within 0.5 of it.
+        "DecayInBandAsWritten": (
+            base_low <= float(np.mean(arm_values["DecayArm"])) <= base_high
+            and all(
+                base_low - 0.5 < value < base_high + 0.5
+                for value in arm_values["DecayArm"]
+            ),
+            "the decaying-weight runs are no longer at the baseline range",
+        ),
+        # EmbeddingGemma 2: mean within the rerun spread of the baseline mean, and above
+        # every constant-weight SigLIP 2 run.
+        "EgNoHarmAsWritten": (
+            abs(float(np.mean(eg)) - base_mean) < spread and min(eg) > max(sig_const),
+            "EmbeddingGemma 2 is no longer level with the baseline and above SigLIP 2",
+        ),
+    }
+    # On validation: SigLIP 2 descriptions are never below the baseline range by more
+    # than the baseline's own validation spread.
+    flags["SigValMildAsWritten"] = (
+        all(
+            base_val[1] - value < base_val[2] - base_val[1]
+            for value in val_values["SigArm"]
+        ),
+        "SigLIP 2 descriptions now drop clearly on validation",
+    )
+    for flag, (holds, message) in flags.items():
+        macros.append(rf"\newif\if{flag}")
+        if holds:
+            macros.append(rf"\{flag}true")
+        else:
+            checks.append(f"{message}; rewrite the red sentence")
 
     # Headlines that hold only while no text-term setting beats the baseline: a computed
     # flag, so a result that lands clearly above the band turns them red instead of
@@ -2507,6 +2881,166 @@ def text_term_macros(
     ]
     define(name="EncGapMin", value=fmt(min(image_only) - max(image_text)))
     define(name="EncGapMax", value=fmt(max(image_only) - min(image_text)))
+    # The text says: image-only above image-text; inside each group the gap is about
+    # the baseline's rerun spread (DINOv3 vs the best MoCo-v3 run within 1.5 times it,
+    # SigLIP 2 vs CLIP within it); no distilled run beats the lowest random pick.
+    random_low: float = min(
+        printed(rows=rows, key=run.key, name=bal) for run in RANDOM_RUNS
+    )
+    distilled: list[float] = [
+        printed(rows=rows, key=run.key, name=bal)
+        for run in DISTILLED_RUNS
+        if run.key in rows
+    ]
+    for flag, holds, message in (
+        (
+            "EncGroupsAsWritten",
+            min(image_only) > max(image_text)
+            and max(image_only)
+            - max(printed(rows=rows, key=k, name=bal) for k in BASE_ARM.runs)
+            < 1.5 * (base_high - base_low)
+            and max(image_text) - min(image_text) < base_high - base_low,
+            "the encoder groups or their order inside a group changed",
+        ),
+        (
+            "BelowRandomAsWritten",
+            max(distilled) < random_low,
+            "a distilled run now beats the lowest random pick",
+        ),
+        (
+            # Validation: DINOv3 above every random pick, the MoCo-v3 runs overlap them.
+            "ValEncAsWritten",
+            printed(rows=rows, key="dinov3_noise_ipc10", name="val_balanced_accuracy")
+            > max(
+                printed(rows=rows, key=run.key, name="val_balanced_accuracy")
+                for run in RANDOM_RUNS
+            )
+            and max(
+                printed(rows=rows, key=key, name="val_balanced_accuracy")
+                for key in BASE_ARM.runs
+            )
+            >= min(
+                printed(rows=rows, key=run.key, name="val_balanced_accuracy")
+                for run in RANDOM_RUNS
+            ),
+            "the validation order of DINOv3, MoCo-v3 and the random picks changed",
+        ),
+    ):
+        macros.append(rf"\newif\if{flag}")
+        if holds:
+            macros.append(rf"\{flag}true")
+        else:
+            checks.append(f"{message}; rewrite the red sentence")
+
+    # Number of random picks, and of distillations of each other encoder (one each).
+    define(name="RandomSets", value=str(len(RANDOM_RUNS)))
+    single: set[int] = {
+        sum(1 for run in DISTILLED_RUNS if run.key == key and key in rows)
+        for key in ("dinov3_noise_ipc10", "siglip2_noise_ipc10", "clip_noise_ipc10")
+    }
+    assert len(single) == 1, "DINOv3, SigLIP 2 and CLIP differ in their number of runs"
+    define(name="SingleEncoderRuns", value=str(single.pop()))
+    # Every text setting has the same number of distillation runs.
+    arm_run_counts: set[int] = {len(arm.runs) for arm in TEXT_ARMS}
+    assert len(arm_run_counts) == 1, "the text settings differ in their number of runs"
+    define(name="TextArmRuns", value=str(arm_run_counts.pop()))
+    # Old design against the baseline mean on validation too.
+    old_val: list[float] = [
+        printed(rows=rows, key=key, name=val)
+        for key in ("siglip2_noise_ipc10", "siglip2_text_desc", "siglip2_text_bank")
+    ]
+    base_val_mean: float = float(fmt(base_val[0]))
+    define(name="OldValBelowBaseMin", value=fmt(base_val_mean - max(old_val)))
+    define(name="OldValBelowBaseMax", value=fmt(base_val_mean - min(old_val)))
+
+    # Per-class orderings the text states in words (test recall, 5-seed means).
+    def recall(key: str, name: str) -> float:
+        return summaries[key]["test"][f"recall/{name}"]["mean"]
+
+    random_recall: dict[str, list[float]] = {
+        name: [recall(key=run.key, name=name) for run in RANDOM_RUNS] for name in names
+    }
+    base_recall: dict[str, list[float]] = {
+        name: [recall(key=key, name=name) for key in BASE_ARM.runs] for name in names
+    }
+    sig_const_keys: tuple[str, ...] = (
+        ARM_BY_STEM["SigArm"].runs + ARM_BY_STEM["BankArm"].runs
+    )
+    eg_keys: tuple[str, ...] = ARM_BY_STEM["EgArm"].runs
+    decay_first, decay_rerun = ARM_BY_STEM["DecayArm"].runs
+    # Largest per-class drop of the constant-weight SigLIP 2 runs from the baseline mean.
+    sig_drop: dict[str, float] = {
+        name: float(np.mean(base_recall[name]))
+        - float(np.mean([recall(key=key, name=name) for key in sig_const_keys]))
+        for name in names
+    }
+    # DINOv3 and the pooled baseline against the mean of the random picks.
+    dino_gap: dict[str, float] = {
+        name: float(np.mean(random_recall[name]))
+        - recall(key="dinov3_noise_ipc10", name=name)
+        for name in names
+    }
+    base_gap: dict[str, float] = {
+        name: float(np.mean(random_recall[name])) - float(np.mean(base_recall[name]))
+        for name in names
+    }
+    dino_nv: float = recall(key="dinov3_noise_ipc10", name="nv")
+
+    def inside(value: float, name: str) -> bool:
+        return min(base_recall[name]) <= value <= max(base_recall[name])
+
+    for flag, holds, message in (
+        (
+            # vasc is the class the constant-weight SigLIP 2 runs lose most.
+            "SigVascAsWritten",
+            max(sig_drop, key=lambda name: sig_drop[name]) == "vasc",
+            "vasc is no longer the class SigLIP 2 at constant weight loses most",
+        ),
+        (
+            # DINOv3 on nv: inside the random range, above its mean; it loses most on bcc.
+            "DinoClassAsWritten",
+            min(random_recall["nv"]) <= dino_nv <= max(random_recall["nv"])
+            and dino_nv > float(np.mean(random_recall["nv"]))
+            and max(dino_gap, key=lambda name: dino_gap[name]) == "bcc",
+            "DINOv3's nv recall or its worst class changed",
+        ),
+        (
+            # Appendix D and A: per-class statements about the minority classes.
+            "MinorityAsWritten",
+            all(
+                recall(key=key, name="vasc") < min(base_recall["vasc"])
+                for key in sig_const_keys
+            )
+            and all(
+                inside(value=recall(key=key, name="vasc"), name="vasc")
+                and recall(key=key, name="df") > max(base_recall["df"])
+                and recall(key=key, name="akiec") < min(base_recall["akiec"])
+                for key in eg_keys
+            )
+            and inside(value=recall(key=decay_first, name="vasc"), name="vasc")
+            and inside(value=recall(key=decay_first, name="df"), name="df")
+            and recall(key=decay_rerun, name="vasc") < min(base_recall["vasc"])
+            and recall(key=decay_rerun, name="df") > max(base_recall["df"])
+            and set(sorted(base_gap, key=lambda name: base_gap[name])[-2:])
+            == {"vasc", "df"},
+            "a per-class statement about vasc, df or akiec no longer holds",
+        ),
+        (
+            # Both EmbeddingGemma 2 runs are above both SigLIP 2 description runs, and
+            # the closest pair is about the rerun spread (within half a point of it).
+            "EgCloseAsWritten",
+            min(eg) > max(sig) and abs((min(eg) - max(sig)) - spread) < 0.5,
+            (
+                "the closest EmbeddingGemma 2 / SigLIP 2 description pair is no longer"
+                " above and about the rerun spread"
+            ),
+        ),
+    ):
+        macros.append(rf"\newif\if{flag}")
+        if holds:
+            macros.append(rf"\{flag}true")
+        else:
+            checks.append(f"{message}; rewrite the red sentence")
 
     # Per-class test recall pooled over the available runs of each setting.
     for stem, keys in [(BASE_ARM.stem, BASE_ARM.runs)] + [
@@ -2598,6 +3132,8 @@ def text_term_macros(
         value=fmt((1 - np.mean(sig_values)) / (1 - np.mean(eg_values)), 1),
     )
     define(name="LossStartEg", value=fmt(1 - np.mean(eg_values)))
+    define(name="CosStartEgMean", value=fmt(np.mean(eg_values)))
+    define(name="CosStartSigMean", value=fmt(np.mean(sig_values)))
     define(name="LossStartSig", value=fmt(1 - np.mean(sig_values)))
 
     # Weight decay of the decay runs, and the size of the class text bank.
@@ -2752,6 +3288,16 @@ def main() -> None:
     recall_figure(summaries=summaries, classes=classes)
     recall_text_figure(summaries=summaries, classes=classes)
     text_band_figure(summaries=summaries)
+    overview_figure(summaries=summaries)
+    pipeline_figure(
+        args=json.loads(
+            min((DISTILLED_DIR / "dinov3_noise_ipc10").glob("run-*.json")).read_text()
+        )["args"],
+        num_classes=len(classes),
+        text_views=json.loads(
+            min((DISTILLED_DIR / "mocov3_text_eg2_desc").glob("run-*.json")).read_text()
+        )["args"]["text_views"],
+    )
     confusion_figure(classes=classes, summaries=summaries)
     grids: list[str] = [
         run.key
